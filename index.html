@@ -88,7 +88,7 @@ footer{color:var(--mut);font-size:.78rem;text-align:center;margin-top:10px}
  </div>
  <div id="bar"></div>
  <section id="admin" hidden></section>
- <footer>Carte carrée 16×16 (256 cases) · Clic gauche : bâtir/sélectionner · Glisser gauche : tourner · Glisser droit ou WASD : déplacer · + / − : zoom rapide · Touche R : pivoter · Trouvailles : <span id="eg">0</span></footer>
+ <footer>Carte rectangulaire 14×20 (280 cases) · Clic gauche : bâtir/sélectionner · Glisser gauche : tourner · Glisser droit ou WASD : déplacer · + / − : zoom rapide · Touche R : pivoter · Trouvailles : <span id="eg">0</span></footer>
 </div>
 <div id="modal"><div class="card" id="card"></div></div>
 <div id="toast"></div>
@@ -106,14 +106,14 @@ const firebaseConfig = {
   authDomain: "projet-histoire-af152.firebaseapp.com",
   projectId: "projet-histoire-af152"
 };
-const ADMIN = "asselinj24@emm.qc.ca", KEY = "nf3d_save_v7";
+const ADMIN = "asselinj24@emm.qc.ca", KEY = "nf3d_save_v8";
 
 /* ===== SAISONS ===== */
 const SEASONS = [
-  { name: "🌸 Printemps", skyTop: 0x3c8bc9, skyBot: 0xbde2f7, fog: 0xb6def5, water: 0x1a5f94, leaf1: 0x3b873e, leaf2: 0x58a84c, snow: false, ice: false, sun: 0xfff8e7, sunInt: 1.05 },
-  { name: "☀️ Été",       skyTop: 0x2271b5, skyBot: 0x9bd3f2, fog: 0x95cfeed, water: 0x124d80, leaf1: 0x26632a, leaf2: 0x377d3b, snow: false, ice: false, sun: 0xfff1c4, sunInt: 1.16 },
-  { name: "🍁 Automne",   skyTop: 0x627c99, skyBot: 0xd9c7b2, fog: 0xcfc4b8, water: 0x234e6e, leaf1: 0xd95b26, leaf2: 0xe89b25, snow: false, ice: false, sun: 0xffd299, sunInt: 0.92 },
-  { name: "❄️ Hiver",     skyTop: 0x8cb3d1, skyBot: 0xe6f0f7, fog: 0xe1ecf5, water: 0x89b5d4, leaf1: 0xddebf2, leaf2: 0xeef6fa, snow: true,  ice: true,  sun: 0xeef6ff, sunInt: 0.88 }
+  { name: "🌸 Printemps", skyTop: 0x3c8bc9, skyBot: 0xbde2f7, fog: 0xb6def5, water: 0x1a5f94, leaf1: 0x3b873e, leaf2: 0x58a84c, mtn: 0x526b5c, snow: false, ice: false, sun: 0xfff8e7, sunInt: 1.05 },
+  { name: "☀️ Été",       skyTop: 0x2271b5, skyBot: 0x9bd3f2, fog: 0x95cfeed, water: 0x124d80, leaf1: 0x26632a, leaf2: 0x377d3b, mtn: 0x45614d, snow: false, ice: false, sun: 0xfff1c4, sunInt: 1.16 },
+  { name: "🍁 Automne",   skyTop: 0x627c99, skyBot: 0xd9c7b2, fog: 0xcfc4b8, water: 0x234e6e, leaf1: 0xd95b26, leaf2: 0xe89b25, mtn: 0x695a4b, snow: false, ice: false, sun: 0xffd299, sunInt: 0.92 },
+  { name: "❄️ Hiver",     skyTop: 0x8cb3d1, skyBot: 0xe6f0f7, fog: 0xe1ecf5, water: 0x89b5d4, leaf1: 0xddebf2, leaf2: 0xeef6fa, mtn: 0x8fa3b0, snow: true,  ice: true,  sun: 0xeef6ff, sunInt: 0.88 }
 ];
 
 /* ===== DONNÉES : bâtiments [nom, emoji, coût, effet par ère] ===== */
@@ -126,7 +126,7 @@ const TY = [
 ];
 
 /* ===== HISTOIRE : 12 ères ===== */
-const STORY = "Printemps 1608. Tu es la Voix de Québec : celle qui guide la colonie, génération après génération. Samuel de Champlain t’a confié le cap Diamant, un promontoire rocheux carré surplombant le fleuve Saint-Laurent et l’île d’Orléans. Bâtis et organise ta ville de coin en coin : maisons, fermes, comptoirs de traite, forts et campements alliés. À chaque ère, les saisons tournent et l’Histoire frappe à ta porte.";
+const STORY = "Printemps 1608. Tu es la Voix de Québec : celle qui guide la colonie, génération après génération. Samuel de Champlain t’a confié le cap Diamant, un promontoire rocheux surplombant le fleuve Saint-Laurent et adossé aux montagnes des Laurentides. Bâtis et organise ta ville : maisons, fermes, comptoirs de traite, forts et campements alliés. À chaque ère, les saisons tournent et l’Histoire frappe à ta porte.";
 const T = [
   ["1608","La fondation de Québec","Champlain fait construire l’Habitation au pied du cap Diamant. Vingt-huit hommes passeront l’hiver. Que privilégies-tu?","Québec est fondée le 3 juillet 1608. Seulement 8 des 28 hommes survivront au premier hiver à cause du scorbut.",[["Renforcer l’Habitation et les entrepôts",[8,6,-4,0],"Les murs de bois tiennent bon et les vivres sont protégés."],["Troquer avec les Innus et les Algonquins",[2,4,8,20],"Une alliance commerciale et militaire essentielle naît sur les rives du fleuve."]]],
   ["1609–1620","Les débuts difficiles et contacts autochtones","Le scorbut frappe et le froid mord. Tes alliés autochtones demandent ton appui contre les Haudenosaunee (Iroquois).","En 1609, Champlain appuie ses alliés près du lac Champlain. Les Autochtones montrent aussi aux Français comment survivre à l’hiver.",[["Soutenir tes alliés à la guerre",[-6,0,0,22],"Tes alliés te sont fidèles, mais un long conflit s’engage."],["Apprendre leurs remèdes contre le scorbut",[14,6,0,10],"L’infusion d’annedda (cèdre blanc) sauve de nombreux colons."]]],
@@ -142,36 +142,37 @@ const T = [
   ["1713–1744","L’Âge d’or de la Nouvelle-France","Trente ans de paix relative permettent un essor remarquable. Quel grand projet lances-tu?","La forteresse de Louisbourg (1719), les Forges du Saint-Maurice (1730) et le chemin du Roy (1737) marquent cet âge d’or.",[["Développer les Forges du Saint-Maurice",[40,2,10,0],"La première industrie sidérurgique du pays produit poêles, haches et canons."],["Achever le chemin du Roy",[60,10,12,0],"Québec, Trois-Rivières et Montréal sont reliées par la route; le commerce explose."]]]
 ];
 
-/* ===== ÉTAT & SAUVEGARDE ===== */
-const N = 16; // Carte carrée 16x16 (256 cases, de coin en coin)
-const fresh = () => ({t:0,sn:0,ph:"i",ap:3,pop:28,v:60,l:60,a:40,g:Array(N*N).fill(-1),rot:Array(N*N).fill(0),end:"",why:"",res:"",eg:0});
+/* ===== ÉTAT & SAUVEGARDE : Carte rectangulaire 14x20 (280 cases) ===== */
+const NX = 14, NZ = 20;
+const fresh = () => ({t:0,sn:0,ph:"i",ap:3,pop:28,v:60,l:60,a:40,g:Array(NX*NZ).fill(-1),rot:Array(NX*NZ).fill(0),end:"",why:"",res:"",eg:0});
 let S = fresh(), sel = 0, buildRot = 0, movingFrom = -1, db = null, auth = null, user = null, localAdmin = false;
 const $ = i => document.getElementById(i), cl = n => Math.max(0, Math.min(100, n));
 
 function migrateSave(data) {
   const base = fresh();
   Object.assign(base, data);
-  if (!Array.isArray(base.g) || base.g.length !== N * N) {
+  if (!Array.isArray(base.g) || base.g.length !== NX * NZ) {
     const oldG = Array.isArray(data.g) ? data.g : [];
     const oldR = Array.isArray(data.rot) ? data.rot : [];
-    const oldN = Math.round(Math.sqrt(oldG.length));
-    base.g = Array(N * N).fill(-1);
-    base.rot = Array(N * N).fill(0);
-    if (oldN > 0) {
-      const off = Math.floor((N - oldN) / 2);
-      for (let r = 0; r < oldN; r++) {
-        for (let c = 0; c < oldN; c++) {
-          const nr = r + off, nc = c + off;
-          const val = oldG[r * oldN + c];
-          if (val >= 0 && nr >= 0 && nr < N && nc >= 0 && nc < N) {
-            base.g[nr * N + nc] = val;
-            base.rot[nr * N + nc] = oldR[r * oldN + c] || 0;
+    const oldSide = Math.round(Math.sqrt(oldG.length));
+    base.g = Array(NX * NZ).fill(-1);
+    base.rot = Array(NX * NZ).fill(0);
+    if (oldSide > 0) {
+      const offZ = Math.floor((NZ - oldSide) / 2);
+      const offX = Math.floor((NX - oldSide) / 2);
+      for (let z = 0; z < oldSide; z++) {
+        for (let x = 0; x < oldSide; x++) {
+          const nz = z + offZ, nx = x + offX;
+          const val = oldG[z * oldSide + x];
+          if (val >= 0 && nz >= 0 && nz < NZ && nx >= 0 && nx < NX) {
+            base.g[nz * NX + nx] = val;
+            base.rot[nz * NX + nx] = oldR[z * oldSide + x] || 0;
           }
         }
       }
     }
   }
-  if (!Array.isArray(base.rot) || base.rot.length !== N * N) base.rot = Array(N * N).fill(0);
+  if (!Array.isArray(base.rot) || base.rot.length !== NX * NZ) base.rot = Array(NX * NZ).fill(0);
   return base;
 }
 
@@ -184,7 +185,7 @@ try {
 } catch (e) { console.error(e); }
 
 try {
-  const s = localStorage.getItem(KEY) || localStorage.getItem("nf3d_save_v6") || localStorage.getItem("nf3d_save_v5") || localStorage.getItem("nf3d_save_v4") || localStorage.getItem("nf3d_save_v3");
+  const s = localStorage.getItem(KEY) || localStorage.getItem("nf3d_save_v7") || localStorage.getItem("nf3d_save_v6") || localStorage.getItem("nf3d_save_v5");
   if (s) S = migrateSave(JSON.parse(s));
 } catch (e) {}
 
@@ -206,7 +207,7 @@ const toast = m => {
 const cnt = () => { const c = [0,0,0,0,0]; S.g.forEach(x => x >= 0 && c[x]++); return c; };
 
 /* ===== TEXTURES HD PROCÉDURALES + BUMP MAPS ===== */
-function makePatternTex(type, c1, c2, c3, repeat = 4) {
+function makePatternTex(type, c1, c2, c3, repeatX = 4, repeatY = 4) {
   const cvT = document.createElement("canvas");
   cvT.width = 256; cvT.height = 256;
   const ctx = cvT.getContext("2d");
@@ -257,17 +258,17 @@ function makePatternTex(type, c1, c2, c3, repeat = 4) {
 
   const tex = new THREE.CanvasTexture(cvT);
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(repeat, repeat);
+  tex.repeat.set(repeatX, repeatY);
   return tex;
 }
 
-const texGrassSpring = makePatternTex("grass", "#5da144", "#437a2f", "#7ec263", 12);
-const texGrassSummer = makePatternTex("grass", "#498734", "#316320", "#65ab4b", 12);
-const texGrassAutumn = makePatternTex("grass", "#877636", "#665521", "#b08838", 12);
-const texSnowGround  = makePatternTex("snow",  "#eef5fa", "#d4e3f0", "#ffffff", 12);
-const texRock        = makePatternTex("stone", "#6c7278", "#505559", "#8c9399", 4);
-const texWood        = makePatternTex("wood",  "#7d532f", "#5e3c1f", "#9c6b40", 2);
-const texShingle     = makePatternTex("shingle","#993626","#752417","#ba4836", 3);
+const texGrassSpring = makePatternTex("grass", "#5da144", "#437a2f", "#7ec263", 10, 14);
+const texGrassSummer = makePatternTex("grass", "#498734", "#316320", "#65ab4b", 10, 14);
+const texGrassAutumn = makePatternTex("grass", "#877636", "#665521", "#b08838", 10, 14);
+const texSnowGround  = makePatternTex("snow",  "#eef5fa", "#d4e3f0", "#ffffff", 10, 14);
+const texRock        = makePatternTex("stone", "#6c7278", "#505559", "#8c9399", 4, 4);
+const texWood        = makePatternTex("wood",  "#7d532f", "#5e3c1f", "#9c6b40", 2, 2);
+const texShingle     = makePatternTex("shingle","#993626","#752417","#ba4836", 3, 3);
 
 /* ===== SCÈNE 3D PHOTORÉALISTE ===== */
 const cv = $("c");
@@ -279,14 +280,14 @@ R.toneMappingExposure = 1.08;
 cv.appendChild(R.domElement);
 
 const sc = new THREE.Scene();
-sc.fog = new THREE.FogExp2(0xb6def5, 0.0055);
+sc.fog = new THREE.FogExp2(0xb6def5, 0.005);
 
 // Dôme du ciel dégradé réaliste
 const skyUniforms = {
   topColor: { value: new THREE.Color(0x3c8bc9) },
   bottomColor: { value: new THREE.Color(0xbde2f7) }
 };
-const skyGeo = new THREE.SphereGeometry(150, 24, 16);
+const skyGeo = new THREE.SphereGeometry(160, 24, 16);
 const skyMat = new THREE.ShaderMaterial({
   uniforms: skyUniforms,
   vertexShader: `varying vec3 vWorldPos; void main(){ vec4 wp = modelMatrix * vec4(position,1.0); vWorldPos = wp.xyz; gl_Position = projectionMatrix * viewMatrix * wp; }`,
@@ -296,19 +297,19 @@ const skyMat = new THREE.ShaderMaterial({
 });
 sc.add(new THREE.Mesh(skyGeo, skyMat));
 
-const cam = new THREE.PerspectiveCamera(42, 1, 0.1, 300);
+const cam = new THREE.PerspectiveCamera(42, 1, 0.1, 320);
 
 // Éclairage naturel + Soleil visible
 const hemiLight = new THREE.HemisphereLight(0xf0f9ff, 0x3b5c34, 0.85);
 sc.add(hemiLight);
 const dl = new THREE.DirectionalLight(0xfff8e7, 1.05);
-dl.position.set(16, 26, 14);
+dl.position.set(16, 28, 14);
 dl.castShadow = true;
 dl.shadow.mapSize.width = 2048;
 dl.shadow.mapSize.height = 2048;
 dl.shadow.camera.near = 2;
-dl.shadow.camera.far = 75;
-const dLim = 16;
+dl.shadow.camera.far = 85;
+const dLim = 18;
 dl.shadow.camera.left = -dLim; dl.shadow.camera.right = dLim;
 dl.shadow.camera.top = dLim; dl.shadow.camera.bottom = -dLim;
 dl.shadow.bias = -0.0005;
@@ -367,26 +368,58 @@ function gableRoof(w, h, d, c, x = 0, y = 0, z = 0, mapTex = null) {
   return m;
 }
 
-// Plateau carré unifié de coin en coin (16x16 = 256 carrés, zéro rectangle qui dépasse!)
+// Plateau rectangulaire jouable (14 x 20 = 280 carrés) aligné de coin en coin avec la falaise et l'arrière-pays
 const groundMat = new THREE.MeshStandardMaterial({ color: 0xffffff, map: texGrassSpring, bumpMap: texGrassSpring, bumpScale: 0.02, roughness: 0.92 });
-const gr = new THREE.Mesh(new THREE.BoxGeometry(N, 1.6, N), groundMat);
+const gr = new THREE.Mesh(new THREE.BoxGeometry(NX, 1.6, NZ), groundMat);
 gr.position.y = -0.8;
 gr.receiveShadow = true;
 sc.add(gr);
 
-// Parois rocheuses du Cap Diamant alignées de coin en coin sur la rive du Saint-Laurent + rebords rocheux sur les 3 autres côtés
+// Arrière-pays et montagnes des Laurentides alignés exactement sur la largeur NZ du rectangle!
+const hinterMat = new THREE.MeshStandardMaterial({ color: 0xffffff, map: texGrassSpring, roughness: 0.95 });
+const hinterland = new THREE.Mesh(new THREE.BoxGeometry(24, 1.6, NZ), hinterMat);
+hinterland.position.set(NX / 2 + 12, -0.8, 0);
+hinterland.receiveShadow = true;
+sc.add(hinterland);
+
+const mountainMaterials = [];
+const snowPeakMaterials = [];
+const mountainPeaks = [
+  { x: NX/2 + 15, z: -7.5, r: 4.8, h: 6.4 },
+  { x: NX/2 + 17, z: -2.2, r: 5.5, h: 7.8 },
+  { x: NX/2 + 16, z:  3.5, r: 5.0, h: 6.9 },
+  { x: NX/2 + 18, z:  8.2, r: 4.4, h: 5.6 }
+];
+mountainPeaks.forEach(p => {
+  const mMat = mat(0x526b5c, 0.95);
+  mountainMaterials.push(mMat);
+  const mtn = new THREE.Mesh(new THREE.ConeGeometry(p.r, p.h, 7), mMat);
+  mtn.position.set(p.x, p.h / 2 - 0.1, p.z);
+  mtn.rotation.y = p.z * 0.3;
+  sc.add(mtn);
+
+  const sMat = mat(0xf7fbff, 0.85);
+  snowPeakMaterials.push(sMat);
+  const capH = p.h * 0.34;
+  const cap = new THREE.Mesh(new THREE.ConeGeometry(p.r * 0.34, capH, 7), sMat);
+  cap.position.set(p.x, p.h - capH / 2 - 0.08, p.z);
+  cap.rotation.y = p.z * 0.3;
+  sc.add(cap);
+});
+
+// Paroi rocheuse du Cap Diamant alignée de coin en coin sur toute la largeur NZ du rectangle
 const cliffGroup = new THREE.Group();
 const foamBars = [];
-const rockCount = 36;
+const rockCount = 44;
 for (let i = 0; i < rockCount; i++) {
-  const zPos = -N/2 + 0.22 + i * ((N - 0.44) / (rockCount - 1));
+  const zPos = -NZ/2 + 0.22 + i * ((NZ - 0.44) / (rockCount - 1));
   const hRock = 1.72 + (i % 4) * 0.24;
-  const rock = box(1.1, hRock, 0.65, i % 2 ? 0x9aa0a6 : 0x7e858c, -N/2 - 0.45 - (i % 2) * 0.16, -0.86, zPos, true, texRock);
+  const rock = box(1.1, hRock, 0.65, i % 2 ? 0x9aa0a6 : 0x7e858c, -NX/2 - 0.45 - (i % 2) * 0.16, -0.86, zPos, true, texRock);
   rock.rotation.y = (i % 3 - 1) * 0.14;
   cliffGroup.add(rock);
 
   if (i % 2 === 0) {
-    const shore = box(1.5, 0.34, 0.95, 0x9c9488, -N/2 - 1.35, -1.45, zPos, false, texRock);
+    const shore = box(1.5, 0.34, 0.95, 0x9c9488, -NX/2 - 1.35, -1.45, zPos, false, texRock);
     shore.rotation.y = i * 0.4;
     cliffGroup.add(shore);
   }
@@ -396,43 +429,31 @@ for (let i = 0; i < rockCount; i++) {
       new THREE.MeshBasicMaterial({ color: 0xeaf6ff, transparent: true, opacity: 0.48 })
     );
     foam.rotation.x = -Math.PI / 2;
-    foam.position.set(-N/2 - 2.15, -1.5, zPos);
+    foam.position.set(-NX/2 - 2.15, -1.5, zPos);
     cliffGroup.add(foam);
     foamBars.push({ m: foam, phase: i * 0.7 });
   }
 }
 // Côte de la Montagne
-const slopeRoad = box(2.8, 0.22, 1.05, 0x8f7e68, -N/2 - 0.85, -0.82, 2.6, true, texRock);
+const slopeRoad = box(2.8, 0.22, 1.05, 0x8f7e68, -NX/2 - 0.85, -0.82, 2.8, true, texRock);
 slopeRoad.rotation.z = 0.45;
 cliffGroup.add(slopeRoad);
 sc.add(cliffGroup);
 
-// Fleuve Saint-Laurent entourant la presqu'île carrée de Québec
-const waterGeo = new THREE.PlaneGeometry(120, 120, 56, 56);
+// Fleuve Saint-Laurent avec vagues animées
+const waterGeo = new THREE.PlaneGeometry(130, 130, 60, 60);
 const waterMat = new THREE.MeshStandardMaterial({ color: 0x1a5f94, roughness: 0.15, metalness: 0.48, flatShading: true });
 const rv = new THREE.Mesh(waterGeo, waterMat);
 rv.rotation.x = -Math.PI / 2;
-rv.position.set(0, -1.55, 0);
+rv.position.set(-10, -1.55, 0);
 rv.receiveShadow = true;
 sc.add(rv);
 const waterBasePos = Float32Array.from(waterGeo.attributes.position.array);
 
-// Île d'Orléans boisée sur la rive opposée du fleuve (alignée avec la carte)
-const hinterMat = new THREE.MeshStandardMaterial({ color: 0xffffff, map: texGrassSpring, roughness: 0.95 });
-const ileOrleans = new THREE.Group();
-const ileBase = new THREE.Mesh(new THREE.BoxGeometry(8, 1.8, N + 8), hinterMat);
-ileBase.position.set(-N/2 - 22, -0.85, 0);
-ileOrleans.add(ileBase);
-for (let i = 0; i < 18; i++) {
-  const tr = cone(0.65 + (i % 2) * 0.2, 1.5 + (i % 3) * 0.35, 0x2a5e32, -N/2 - 18.8 - (i % 3) * 1.1, 0.8, -N/2 - 2 + i * 1.25, 7);
-  ileOrleans.add(tr);
-}
-sc.add(ileOrleans);
-
 // Banquises d'hiver sur le fleuve
 const iceFloes = new THREE.Group();
-for (let i = 0; i < 20; i++) {
-  const floe = box(1.8 + (i % 3) * 0.7, 0.1, 2.2 + (i % 2) * 0.8, 0xf2f8fc, -N/2 - 3.5 - (i % 5) * 2.8, -1.49, -N/2 - 2 + i * 1.1, false);
+for (let i = 0; i < 22; i++) {
+  const floe = box(1.8 + (i % 3) * 0.7, 0.1, 2.2 + (i % 2) * 0.8, 0xf2f8fc, -NX/2 - 3.5 - (i % 5) * 2.8, -1.49, -NZ/2 + i * 0.95, false);
   floe.rotation.y = i * 0.5;
   iceFloes.add(floe);
 }
@@ -443,61 +464,74 @@ sc.add(iceFloes);
 const lanternMat = new THREE.MeshBasicMaterial({ color: 0xffd269 });
 const dock = new THREE.Group();
 dock.add(
-  box(2.8, 0.18, 2.2, 0x8a5e36, -N/2 - 2.0, -1.4, 2.6, true, texWood),
-  cyl(0.08, 0.08, 0.75, 0x452d18, -N/2 - 3.2, -1.68, 1.7, 6),
-  cyl(0.08, 0.08, 0.75, 0x452d18, -N/2 - 3.2, -1.68, 3.5, 6),
-  cyl(0.03, 0.03, 0.6, 0x2b2b2b, -N/2 - 3.2, -1.04, 1.7, 6),
+  box(2.8, 0.18, 2.2, 0x8a5e36, -NX/2 - 2.0, -1.4, 2.8, true, texWood),
+  cyl(0.08, 0.08, 0.75, 0x452d18, -NX/2 - 3.2, -1.68, 1.9, 6),
+  cyl(0.08, 0.08, 0.75, 0x452d18, -NX/2 - 3.2, -1.68, 3.7, 6),
+  cyl(0.03, 0.03, 0.6, 0x2b2b2b, -NX/2 - 3.2, -1.04, 1.9, 6),
   new THREE.Mesh(new THREE.SphereGeometry(0.08, 6, 6), lanternMat),
-  box(1.0, 0.62, 0.8, 0xc2bcb0, -N/2 - 1.15, -1.22, 1.3, true, texRock),
-  gableRoof(1.1, 0.38, 0.9, 0x8f3728, -N/2 - 1.15, -0.91, 1.3, texShingle),
-  box(0.3, 0.25, 0.3, 0x9c6d3e, -N/2 - 2.3, -1.17, 2.2),
-  cyl(0.09, 0.09, 0.25, 0x7d5129, -N/2 - 2.0, -1.17, 3.0, 8)
+  box(1.0, 0.62, 0.8, 0xc2bcb0, -NX/2 - 1.15, -1.22, 1.5, true, texRock),
+  gableRoof(1.1, 0.38, 0.9, 0x8f3728, -NX/2 - 1.15, -0.91, 1.5, texShingle),
+  box(0.3, 0.25, 0.3, 0x9c6d3e, -NX/2 - 2.3, -1.17, 2.4),
+  cyl(0.09, 0.09, 0.25, 0x7d5129, -NX/2 - 2.0, -1.17, 3.2, 8)
 );
-dock.children[4].position.set(-N/2 - 3.2, -0.72, 1.7);
+dock.children[4].position.set(-NX/2 - 3.2, -0.72, 1.9);
 sc.add(dock);
 
-// Grille discrète 16x16 de coin en coin sur le plateau
-const grid = new THREE.GridHelper(N, N, 0x3b6b2f, 0x457a37);
+// Grille rectangulaire 14x20 (1x1 par case)
+function createRectGrid(nx, nz, color) {
+  const pts = [];
+  for (let i = 0; i <= nx; i++) {
+    const x = -nx / 2 + i;
+    pts.push(x, 0, -nz / 2, x, 0, nz / 2);
+  }
+  for (let j = 0; j <= nz; j++) {
+    const z = -nz / 2 + j;
+    pts.push(-nx / 2, 0, z, nx / 2, 0, z);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
+  const matLine = new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.32 });
+  return new THREE.LineSegments(geo, matLine);
+}
+const grid = createRectGrid(NX, NZ, 0x3b6b2f);
 grid.position.y = 0.005;
-grid.material.transparent = true;
-grid.material.opacity = 0.32;
 sc.add(grid);
 
-// Arbres décoratifs bordant directement les 3 côtés terrestres du carré (de coin en coin!)
+// Arbres décoratifs bordant la forêt des Laurentides derrière la zone jouable
 const deciduousLeaves = [];
 const snowCaps = [];
 function makeSnowCap(mesh) { snowCaps.push(mesh); return mesh; }
 
-const borderCoords = [];
-for (let k = 0; k < N; k++) {
-  const p = -N/2 + 0.5 + k;
-  borderCoords.push([N/2 - 0.35, p]);   // Bord arrière (Est)
-  borderCoords.push([p, -N/2 + 0.35]);  // Bord Nord
-  borderCoords.push([p, N/2 - 0.35]);   // Bord Sud
+const forestCoords = [];
+for (let row = 0; row < 4; row++) {
+  for (let col = 0; col < 14; col++) {
+    const x = NX / 2 + 1.4 + row * 2.3 + ((col % 2) * 0.7);
+    const z = -NZ / 2 + 0.8 + col * ((NZ - 1.6) / 13);
+    forestCoords.push([x, z]);
+  }
 }
-borderCoords.forEach((pos, i) => {
-  if (i % 2 === 1) return; // Laisse de l'espace sur les cases de bordure
+forestCoords.forEach((pos, i) => {
   const tr = new THREE.Group();
-  const scTree = 0.68 + (i % 3) * 0.14;
-  if (i % 4 === 0) {
+  const scTree = 0.78 + (i % 4) * 0.16;
+  if (i % 3 !== 0) {
     tr.add(
-      cyl(0.05, 0.08, 0.38, 0x5c3c24, 0, 0.19, 0, 6),
-      cone(0.36, 0.64, 0x24592e, 0, 0.52, 0, 7),
-      cone(0.25, 0.52, 0x2f6e3b, 0, 0.84, 0, 7)
+      cyl(0.05, 0.08, 0.4, 0x5c3c24, 0, 0.2, 0, 6),
+      cone(0.38, 0.68, 0x24592e, 0, 0.55, 0, 7),
+      cone(0.27, 0.55, 0x2f6e3b, 0, 0.88, 0, 7)
     );
-    const sCap = cone(0.26, 0.28, 0xf7fbff, 0, 0.96, 0, 7);
+    const sCap = cone(0.28, 0.3, 0xf7fbff, 0, 1.0, 0, 7);
     sCap.visible = false;
     tr.add(makeSnowCap(sCap));
   } else {
-    const isBirch = i % 4 === 2;
-    tr.add(cyl(0.04, 0.07, 0.4, isBirch ? 0xe8e3d8 : 0x5c3c24, 0, 0.2, 0, 6));
+    const isBirch = i % 6 === 0;
+    tr.add(cyl(0.04, 0.07, 0.44, isBirch ? 0xe8e3d8 : 0x5c3c24, 0, 0.22, 0, 6));
     const lMat1 = mat(0x3b873e, 0.9);
     const lMat2 = mat(0x58a84c, 0.9);
     deciduousLeaves.push({ m1: lMat1, m2: lMat2 });
-    const c1 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.32, 1), lMat1);
-    c1.position.set(0, 0.56, 0); c1.castShadow = true;
-    const c2 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.23, 1), lMat2);
-    c2.position.set(0.13, 0.76, 0.06); c2.castShadow = true;
+    const c1 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.34, 1), lMat1);
+    c1.position.set(0, 0.6, 0); c1.castShadow = true;
+    const c2 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.25, 1), lMat2);
+    c2.position.set(0.14, 0.82, 0.07); c2.castShadow = true;
     tr.add(c1, c2);
   }
   tr.scale.setScalar(scTree);
@@ -531,12 +565,12 @@ ship.add(
   box(0.03, 0.56, 0.48, 0xfaf6eb, 0, 0.68, -0.28),
   box(0.02, 0.18, 0.3, 0x2463a8, 0, 1.38, -0.02)
 );
-ship.position.set(-N/2 - 4.8, -1.49, -2.5);
+ship.position.set(-NX/2 - 4.8, -1.49, -2.5);
 sc.add(ship);
 
 const canoe = new THREE.Group();
 canoe.add(box(0.18, 0.08, 0.68, 0xd9c7a3, 0, 0.04, 0));
-canoe.position.set(-N/2 - 2.4, -1.51, -1.2);
+canoe.position.set(-NX/2 - 2.4, -1.51, -1.2);
 sc.add(canoe);
 
 // Oiseaux dans le ciel
@@ -546,12 +580,12 @@ for (let i = 0; i < 8; i++) {
   const w1 = box(0.22, 0.02, 0.06, 0x2a3640, -0.11, 0, 0, false);
   const w2 = box(0.22, 0.02, 0.06, 0x2a3640, 0.11, 0, 0, false);
   bg.add(w1, w2);
-  bg.position.set(-10 + i * 2.8, 6.2 + (i % 2) * 0.9, -8 + i * 2.0);
+  bg.position.set(-10 + i * 2.8, 6.4 + (i % 2) * 0.9, -8 + i * 2.0);
   sc.add(bg);
   birds.push({ g: bg, w1, w2, phase: i * 1.3 });
 }
 
-// 14 habitants (colons et alliés) se promenant dans la ville
+// 14 habitants (colons et alliés) se promenant dans la ville rectangulaire
 const villagers = [];
 for (let i = 0; i < 14; i++) {
   const vg = new THREE.Group();
@@ -561,7 +595,7 @@ for (let i = 0; i < 14; i++) {
     new THREE.Mesh(new THREE.SphereGeometry(0.042, 7, 7), mat(0xf2cfb3))
   );
   vg.children[1].position.y = 0.24;
-  vg.position.set((Math.random() - 0.5) * (N - 2), 0, (Math.random() - 0.5) * (N - 2));
+  vg.position.set((Math.random() - 0.5) * (NX - 2), 0, (Math.random() - 0.5) * (NZ - 2));
   sc.add(vg);
   villagers.push({ g: vg, tx: vg.position.x, tz: vg.position.z, wait: i * 0.5 });
 }
@@ -571,9 +605,9 @@ const snowGeo = new THREE.BufferGeometry();
 const snowCount = 460;
 const snowPos = new Float32Array(snowCount * 3);
 for (let i = 0; i < snowCount; i++) {
-  snowPos[i * 3] = (Math.random() - 0.5) * 28;
+  snowPos[i * 3] = (Math.random() - 0.5) * 30;
   snowPos[i * 3 + 1] = Math.random() * 10;
-  snowPos[i * 3 + 2] = (Math.random() - 0.5) * 28;
+  snowPos[i * 3 + 2] = (Math.random() - 0.5) * 30;
 }
 snowGeo.setAttribute("position", new THREE.BufferAttribute(snowPos, 3));
 const snowParticles = new THREE.Points(snowGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.13, transparent: true, opacity: 0.92 }));
@@ -694,7 +728,7 @@ function mk(t) {
 const bm = {}, animPops = [];
 function put(i, t, popAnim = false) {
   const m = mk(t);
-  m.position.set(i % N - N/2 + 0.5, 0, Math.floor(i / N) - N/2 + 0.5);
+  m.position.set(i % NX - NX/2 + 0.5, 0, Math.floor(i / NX) - NZ/2 + 0.5);
   m.rotation.y = (S.rot[i] || 0) * (Math.PI / 2);
   if (popAnim) {
     m.scale.set(0.1, 0.1, 0.1);
@@ -728,13 +762,15 @@ function applySeason() {
     l.m1.color.setHex(s.leaf1);
     l.m2.color.setHex(s.leaf2);
   });
+  mountainMaterials.forEach(m => m.color.setHex(s.mtn));
+  snowPeakMaterials.forEach(m => m.color.setHex(s.snow ? 0xffffff : 0xeef5fa));
   snowCaps.forEach(c => c.visible = s.snow);
   snowParticles.visible = s.snow;
   iceFloes.visible = s.ice;
   rebuild();
 }
 
-// Curseurs 3D sur la grille
+// Curseurs 3D sur la grille rectangulaire
 const hoverTile = new THREE.Mesh(
   new THREE.PlaneGeometry(0.94, 0.94),
   new THREE.MeshBasicMaterial({ color: 0xe0b956, transparent: true, opacity: 0.45, side: THREE.DoubleSide })
@@ -755,10 +791,10 @@ selectedTile.visible = false;
 sc.add(selectedTile);
 
 // Caméra + Boutons + et − pour agrandir/dégrandir rapidement
-let th = 0.78, ph = 0.85, di = 22.0, targetDi = 22.0;
+let th = 0.78, ph = 0.85, di = 23.0, targetDi = 23.0;
 let targetX = 0, targetZ = 0;
 function zoomBy(delta) {
-  targetDi = Math.max(5.5, Math.min(38, targetDi + delta));
+  targetDi = Math.max(5.5, Math.min(40, targetDi + delta));
 }
 function cam_() {
   di += (targetDi - di) * 0.22;
@@ -796,7 +832,7 @@ function bindZoomBtn(el, step) {
 }
 bindZoomBtn($("zin"), -3.5);
 bindZoomBtn($("zout"), 3.5);
-$("zrst").onclick = () => { targetX = 0; targetZ = 0; targetDi = 22.0; th = 0.78; ph = 0.85; };
+$("zrst").onclick = () => { targetX = 0; targetZ = 0; targetDi = 23.0; th = 0.78; ph = 0.85; };
 
 let dn = null, btnMode = 0, mv = 0;
 const rc = new THREE.Raycaster();
@@ -805,9 +841,9 @@ function getCell(e) {
   rc.setFromCamera({ x: (e.clientX - r.left) / r.width * 2 - 1, y: -(e.clientY - r.top) / r.height * 2 + 1 }, cam);
   const h = rc.intersectObject(gr)[0];
   if (!h) return -1;
-  const cx = Math.floor(h.point.x + N/2), cz = Math.floor(h.point.z + N/2);
-  if (cx < 0 || cx >= N || cz < 0 || cz >= N) return -1;
-  return cz * N + cx;
+  const cx = Math.floor(h.point.x + NX/2), cz = Math.floor(h.point.z + NZ/2);
+  if (cx < 0 || cx >= NX || cz < 0 || cz >= NZ) return -1;
+  return cz * NX + cx;
 }
 
 R.domElement.addEventListener("contextmenu", e => e.preventDefault());
@@ -818,8 +854,8 @@ addEventListener("pointermove", e => {
     mv += Math.abs(dx) + Math.abs(dy);
     if (btnMode === 2 || e.shiftKey) {
       const spd = di * 0.0014;
-      targetX = Math.max(-N/2, Math.min(N/2, targetX - (dx * Math.cos(th) + dy * Math.sin(th)) * spd));
-      targetZ = Math.max(-N/2, Math.min(N/2, targetZ - (-dx * Math.sin(th) + dy * Math.cos(th)) * spd));
+      targetX = Math.max(-NX/2, Math.min(NX/2, targetX - (dx * Math.cos(th) + dy * Math.sin(th)) * spd));
+      targetZ = Math.max(-NZ/2, Math.min(NZ/2, targetZ - (-dx * Math.sin(th) + dy * Math.cos(th)) * spd));
     } else {
       th -= dx * 0.008;
       ph = Math.max(0.28, Math.min(1.28, ph - dy * 0.006));
@@ -830,7 +866,7 @@ addEventListener("pointermove", e => {
     const idx = getCell(e);
     if (idx >= 0) {
       hoverTile.visible = true;
-      hoverTile.position.set(idx % N - N/2 + 0.5, 0.015, Math.floor(idx / N) - N/2 + 0.5);
+      hoverTile.position.set(idx % NX - NX/2 + 0.5, 0.015, Math.floor(idx / NX) - NZ/2 + 0.5);
       if (sel === "move") {
         const ok = movingFrom < 0 ? S.g[idx] >= 0 : S.g[idx] < 0;
         hoverTile.material.color.setHex(ok ? 0xffd54f : 0xd45b43);
@@ -855,7 +891,7 @@ R.domElement.addEventListener("wheel", e => {
 function updateSelectionRing() {
   if (sel === "move" && movingFrom >= 0 && S.g[movingFrom] >= 0) {
     selectedTile.visible = true;
-    selectedTile.position.set(movingFrom % N - N/2 + 0.5, 0.02, Math.floor(movingFrom / N) - N/2 + 0.5);
+    selectedTile.position.set(movingFrom % NX - NX/2 + 0.5, 0.02, Math.floor(movingFrom / NX) - NZ/2 + 0.5);
   } else {
     selectedTile.visible = false;
   }
@@ -956,8 +992,8 @@ let clock = 0;
   if (keysPressed["s"] || keysPressed["arrowdown"])  { targetX += Math.sin(th) * panSpd; targetZ += Math.cos(th) * panSpd; }
   if (keysPressed["a"] || keysPressed["arrowleft"])  { targetX -= Math.cos(th) * panSpd; targetZ += Math.sin(th) * panSpd; }
   if (keysPressed["d"] || keysPressed["arrowright"]) { targetX += Math.cos(th) * panSpd; targetZ -= Math.sin(th) * panSpd; }
-  targetX = Math.max(-N/2, Math.min(N/2, targetX));
-  targetZ = Math.max(-N/2, Math.min(N/2, targetZ));
+  targetX = Math.max(-NX/2, Math.min(NX/2, targetX));
+  targetZ = Math.max(-NZ/2, Math.min(NZ/2, targetZ));
 
   const curS = SEASONS[S.sn % 4];
   if (!curS.ice) {
@@ -971,9 +1007,9 @@ let clock = 0;
       f.m.scale.x = 0.8 + Math.sin(clock * 2.5 + f.phase) * 0.35;
       f.m.material.opacity = 0.28 + Math.sin(clock * 2.5 + f.phase) * 0.18;
     });
-    ship.position.z = Math.sin(clock * 0.22) * 7;
+    ship.position.z = Math.sin(clock * 0.22) * 8.5;
     ship.rotation.z = Math.sin(clock * 2.1) * 0.05;
-    canoe.position.z = -1.5 + Math.cos(clock * 0.42) * 5;
+    canoe.position.z = -1.5 + Math.cos(clock * 0.42) * 6;
     canoe.rotation.z = Math.cos(clock * 2.8) * 0.06;
   } else {
     ship.position.z = -2.5;
@@ -998,8 +1034,8 @@ let clock = 0;
     const dx = v.tx - v.g.position.x, dz = v.tz - v.g.position.z;
     const dist = Math.hypot(dx, dz);
     if (dist < 0.15) {
-      v.tx = (Math.random() - 0.5) * (N - 1.5);
-      v.tz = (Math.random() - 0.5) * (N - 1.5);
+      v.tx = (Math.random() - 0.5) * (NX - 1.5);
+      v.tz = (Math.random() - 0.5) * (NZ - 1.5);
       v.wait = 1 + Math.random() * 2;
     } else {
       v.g.position.x += (dx / dist) * 0.014;
