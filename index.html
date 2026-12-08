@@ -1,1 +1,706 @@
-aaaa
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bâtisseur de Québec 3D (1608–1744)</title>
+<style>
+:root{--bg:#0c1b26;--pn:#152c3b;--pn2:#1d3b4e;--tx:#eef4f6;--mut:#9cb5c0;--or:#e0b956;--ro:#d45b43;--vt:#68b88a}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at top,#142e40,var(--bg));color:var(--tx);font:16px/1.5 Palatino,Georgia,serif;min-height:100vh}
+#app{max-width:940px;margin:0 auto;padding:12px}
+header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding-bottom:6px;border-bottom:1px solid #27485c}
+h1{font-size:1.2rem;margin:0;color:var(--or);letter-spacing:.3px}
+button{font:inherit;cursor:pointer;transition:transform .12s,border-color .15s,background .15s}
+button:active{transform:scale(.98)}
+.btn{background:linear-gradient(180deg,#eac668,var(--or));color:#1a1405;border:0;border-radius:7px;padding:9px 15px;font-weight:700;box-shadow:0 3px 10px #0004}
+.btn:hover{filter:brightness(1.06)}
+.gh{background:#183344;color:var(--tx);border:1px solid #496e82;border-radius:7px;padding:5px 11px;font-size:.85rem}
+.gh:hover{border-color:var(--or)}
+#stats{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.st{background:var(--pn);border:1px solid #27495e;border-radius:8px;padding:6px 12px;flex:1;min-width:105px;box-shadow:0 2px 6px #0003}
+.st small{color:var(--mut);display:block;font-size:.75rem}
+.st b{font-size:1.1rem}
+#c{position:relative;height:54vh;min-height:330px;border-radius:10px;overflow:hidden;touch-action:none;border:2px solid #2b4f64;box-shadow:0 10px 28px #0006}
+#c canvas{display:block;width:100%;height:100%}
+#yr{position:absolute;top:10px;left:14px;font-size:1.75rem;font-weight:700;color:#10252f;background:#fff9;backdrop-filter:blur(4px);padding:2px 12px;border-radius:8px;pointer-events:none}
+#era-tag{position:absolute;top:12px;right:14px;font-size:.85rem;font-weight:700;color:#10252f;background:#fff9;backdrop-filter:blur(4px);padding:4px 10px;border-radius:8px;pointer-events:none}
+#bar{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0;align-items:stretch}
+.tb{background:var(--pn2);color:var(--tx);border:2px solid #31566b;border-radius:8px;padding:7px 8px;flex:1;min-width:105px;text-align:center;font-size:.86rem}
+.tb:hover{border-color:#749cb0}
+.tb.on{border-color:var(--or);background:#264b61;box-shadow:0 0 12px #e0b95633}
+.tb small{display:block;color:var(--mut);font-size:.72rem;margin-top:2px}
+#modal{position:fixed;inset:0;background:#050d13cc;backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;padding:12px;z-index:8}
+#modal.on{display:flex}
+.card{background:var(--pn);border:1px solid #355d75;border-left:5px solid var(--or);border-radius:10px;padding:20px;max-width:580px;max-height:90vh;overflow:auto;box-shadow:0 16px 40px #0009}
+.card h2{margin:4px 0 8px;color:#fff}.y{font-size:1.85rem;color:var(--or);font-weight:700}
+.ch{display:block;width:100%;text-align:left;background:var(--pn2);color:var(--tx);border:1px solid #386178;border-radius:8px;padding:11px 13px;margin-top:9px}
+.ch:hover{border-color:var(--or);background:#25495e}
+.fx{color:var(--mut);font-size:.9rem;margin-top:3px}.up{color:var(--vt);font-weight:700}.dn{color:var(--ro);font-weight:700}
+.fact{background:#0f2330;border-left:3px solid #68b88a;padding:8px 11px;border-radius:6px;margin:12px 0;font-size:.9rem;color:#cfe2ea}
+#user{font-size:.82rem;color:var(--mut);display:flex;gap:8px;align-items:center}
+#avatar{width:24px;height:24px;border-radius:50%;display:none;border:1px solid var(--or)}
+#admin{background:#2a1f2e;border:1px dashed var(--or);border-radius:8px;padding:10px;margin-top:10px;font-size:.85rem}
+#admin input{width:100%;font:inherit;background:#0f2230;color:var(--tx);border:1px solid var(--mut);border-radius:4px;padding:5px;margin-top:5px}
+#admin pre{white-space:pre-wrap;max-height:140px;overflow:auto;margin:6px 0 0}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--or);color:#1a1405;padding:9px 16px;border-radius:8px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .25s;z-index:9;box-shadow:0 4px 14px #0006}
+#toast.on{opacity:1}
+.egg{position:fixed;font-size:2.1rem;background:none;border:0;z-index:7;filter:drop-shadow(0 3px 6px #0008);animation:bob 1.2s infinite alternate}
+@keyframes bob{from{transform:translateY(0)}to{transform:translateY(-7px)}}
+footer{color:var(--mut);font-size:.78rem;text-align:center;margin-top:10px}
+</style>
+</head>
+<body>
+<div id="app">
+ <header>
+  <h1 id="logo">⚜️ Bâtisseur de Québec 3D (1608–1744)</h1>
+  <div id="user">
+   <img id="avatar" alt="">
+   <span id="mode">Mode local</span>
+   <button class="gh" id="login">Connexion Google</button>
+  </div>
+ </header>
+ <div id="stats"></div>
+ <div id="c">
+  <div id="yr"></div>
+  <div id="era-tag"></div>
+ </div>
+ <div id="bar"></div>
+ <section id="admin" hidden></section>
+ <footer>Glisse pour tourner · molette pour zoomer · clique une case pour bâtir · trouvailles : <span id="eg">0</span></footer>
+</div>
+<div id="modal"><div class="card" id="card"></div></div>
+<div id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-app-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-auth-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-firestore-compat.js"></script>
+<script>
+/* ===== CONFIG GOOGLE & FIREBASE ===== */
+const GOOGLE_CLIENT_ID = "795693154426-jqh9jqetdk65kfmpe5ll2sv7k3p8c9j3.apps.googleusercontent.com";
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY", // Colle ta clé Web API Firebase (AIzaSy...) ici pour activer la sauvegarde cloud Firestore
+  authDomain: "projet-histoire-af152.firebaseapp.com",
+  projectId: "projet-histoire-af152"
+};
+const ADMIN = "asselinj24@emm.qc.ca", KEY = "nf3d_save_v2";
+
+/* ===== DONNÉES : bâtiments [nom, emoji, coût, effet par ère] ===== */
+const TY = [
+  ["Maison", "🏠", 8, "+6 habitants"],
+  ["Ferme", "🌾", 10, "+5 vivres"],
+  ["Comptoir", "🦫", 12, "+6 livres"],
+  ["Fort", "🛡️", 15, "+2 hab., protège"],
+  ["Campement allié", "🪶", 10, "+5 alliances"]
+];
+
+/* ===== HISTOIRE : 12 ères couvrant les 15 thèmes du module 2 ===== */
+const STORY = "Printemps 1608. Tu es la Voix de Québec : celle qui guide la colonie, génération après génération. Samuel de Champlain t’a confié le cap Diamant, un promontoire rocheux surplombant le fleuve Saint-Laurent. Bâtis des maisons, des fermes, des comptoirs de traite, des forts et des campements alliés. À chaque ère, l’Histoire frappe à ta porte. En 1744, ta colonie sera-t-elle à son apogée, ou rayée de la carte?";
+const T = [
+  ["1608","La fondation de Québec","Champlain fait construire l’Habitation au pied du cap Diamant. Vingt-huit hommes passeront l’hiver. Que privilégies-tu?","Québec est fondée le 3 juillet 1608. Seulement 8 des 28 hommes survivront au premier hiver à cause du scorbut.",[["Renforcer l’Habitation et les entrepôts",[8,6,-4,0],"Les murs de bois tiennent bon et les vivres sont protégés."],["Troquer avec les Innus et les Algonquins",[2,4,8,20],"Une alliance commerciale et militaire essentielle naît sur les rives du fleuve."]]],
+  ["1609–1620","Les débuts difficiles et contacts autochtones","Le scorbut frappe et le froid mord. Tes alliés autochtones demandent ton appui contre les Haudenosaunee (Iroquois).","En 1609, Champlain appuie ses alliés près du lac Champlain. Les Autochtones montrent aussi aux Français comment survivre à l’hiver.",[["Soutenir tes alliés à la guerre",[-6,0,0,22],"Tes alliés te sont fidèles, mais un long conflit s’engage."],["Apprendre leurs remèdes contre le scorbut",[14,6,0,10],"L’infusion d’annedda (cèdre blanc) sauve de nombreux colons."]]],
+  ["1627–1635","L’évangélisation et les Cent-Associés","Récollets et Jésuites arrivent pour évangéliser. La Compagnie des Cent-Associés doit peupler la colonie, mais les frères Kirke prennent Québec en 1629.","Les Kirke occupent Québec de 1629 à 1632; la France la récupère au traité de Saint-Germain-en-Laye.",[["Soutenir les missions chez les Wendat",[8,-4,-6,10],"Les missions s’étendent en Huronie; l’accueil est partagé."],["Attirer des familles du Perche",[28,-8,-6,0],"Des familles de défricheurs s’installent durablement."]]],
+  ["1642","Ville-Marie et les guerres iroquoises","Maisonneuve et Jeanne Mance fondent Ville-Marie. Les Haudenosaunee multiplient les raids pour contrôler la traite des fourrures.","Les Haudenosaunee attaquent les convois et les colons isolés. La Huronie (Wendat) est dispersée en 1649.",[["Ériger palissades et forts",[18,-6,-10,0],"Les champs se cultivent mieux à l’abri des fortins."],["Chercher une trêve fragile",[-12,0,-4,-8],"Les raids reprennent vite; tes alliés doutent de ton appui."]]],
+  ["1650–1670","La traite des fourrures et les coureurs des bois","Le castor est roi. Des jeunes hommes partent sans permis vers l’intérieur des terres : ce sont les coureurs des bois.","Les coureurs des bois traitent illégalement sans congé; les voyageurs sont engagés légalement pour transporter les fourrures en canot d’écorce.",[["Délivrer des congés (permis) aux voyageurs",[0,0,18,6],"Les permis encadrent le commerce et remplissent les coffres."],["Laisser les coureurs des bois libres",[-12,-6,22,12],"Les fourrures abondent, mais les terres manquent de bras."]]],
+  ["1663","Colonie royale et régime seigneurial","Louis XIV reprend la colonie en main et instaure le gouvernement royal. Le territoire est divisé en seigneuries perpendiculaires au fleuve.","Le censitaire doit défricher sa terre, moudre son grain au moulin banal du seigneur et payer cens et rentes.",[["Accorder des seigneuries aux officiers",[18,2,4,0],"Les soldats du régiment de Carignan-Salières protègent et peuplent la vallée."],["Alléger les redevances des censitaires",[25,10,-10,0],"Les habitants défrichent les rangs avec ardeur."]]],
+  ["1663–1673","Les Filles du Roy","La colonie compte beaucoup plus d’hommes que de femmes. Le roi finance le voyage et la dot de jeunes femmes.","Environ 800 Filles du Roy arrivent en Nouvelle-France; la population double en dix ans, passant de 3 000 à 7 000 habitants.",[["Accueillir les Filles du Roy",[70,-10,-14,0],"Mariages et naissances explosent dans toutes les seigneuries."],["Encourager les unions avec des Autochtones",[20,0,-2,14],"Des liens familiaux se tissent malgré les réserves du clergé."]]],
+  ["1665–1672","Jean Talon et la diversification économique","L’intendant Jean Talon veut que la Nouvelle-France produise elle-même ce dont elle a besoin sans dépendre uniquement de la fourrure.","Talon encourage la brasserie, la tannerie, la construction navale ainsi que la culture du chanvre et du lin.",[["Financer brasserie, tannerie et chantier naval",[20,3,10,0],"Les artisans et ouvriers dynamisent l’économie locale."],["Développer la culture du chanvre et du lin",[10,14,2,0],"Les récoltes se diversifient et nourrissent mieux la colonie."]]],
+  ["1689–1701","La Grande Paix de Montréal","Après l’attaque de Lachine (1689) et des décennies de guerres, toutes les nations sont épuisées par les pertes.","En août 1701, le gouverneur Callière et près de 40 nations autochtones signent la Grande Paix de Montréal.",[["Réunir toutes les nations à Montréal",[16,-6,-6,35],"Un traité historique est scellé. Les calumets de paix circulent."],["Poursuivre les expéditions militaires",[-25,-14,-10,-20],"Les raids ravagent les campagnes et épuisent tes ressources."]]],
+  ["1673–1740","L’exploration du territoire","Jolliet, Marquette, La Salle et La Vérendrye poussent les frontières vers les Grands Lacs, le Mississippi et l’Ouest.","Jolliet et Marquette atteignent le Mississippi en 1673; La Vérendrye établit des postes dans l’Ouest dès 1731.",[["Financer les expéditions vers l’Ouest",[0,-8,-12,18],"De nouveaux postes de traite élargissent ton réseau d’alliances."],["Densifier la vallée du Saint-Laurent",[18,8,0,-6],"Les seigneuries du fleuve deviennent prospères et soudées."]]],
+  ["1702–1713","Les guerres intercoloniales et le traité d’Utrecht","La guerre de Succession d’Espagne oppose la France et la Grande-Bretagne jusqu’en Amérique du Nord.","Par le traité d’Utrecht (1713), la France cède l’Acadie, Terre-Neuve et la baie d’Hudson, mais conserve l’île Royale (Cap-Breton).",[["Mobiliser les alliances autochtones",[0,-4,-8,22],"Tes alliés repoussent les attaques britanniques."],["Signer le traité d’Utrecht pour la paix",[6,6,2,-10],"Tu cèdes des territoires périphériques, mais sauves le cœur de la colonie."]]],
+  ["1713–1744","L’Âge d’or de la Nouvelle-France","Trente ans de paix relative permettent un essor remarquable. Quel grand projet lances-tu?","La forteresse de Louisbourg (1719), les Forges du Saint-Maurice (1730) et le chemin du Roy (1737) marquent cet âge d’or.",[["Développer les Forges du Saint-Maurice",[40,2,10,0],"La première industrie sidérurgique du pays produit poêles, haches et canons."],["Achever le chemin du Roy",[60,10,12,0],"Québec, Trois-Rivières et Montréal sont reliées par la route; le commerce explose."]]]
+];
+
+/* ===== ÉTAT & SAUVEGARDE ===== */
+const N = 8;
+const fresh = () => ({t:0,ph:"i",ap:3,pop:28,v:60,l:60,a:40,g:Array(N*N).fill(-1),end:"",why:"",res:"",eg:0});
+let S = fresh(), sel = 0, db = null, auth = null, user = null;
+const $ = i => document.getElementById(i), cl = n => Math.max(0, Math.min(100, n));
+
+try {
+  if (firebaseConfig.apiKey && !firebaseConfig.apiKey.startsWith("YOUR_")) {
+    firebase.initializeApp(firebaseConfig);
+    auth = firebase.auth();
+    db = firebase.firestore();
+  }
+} catch (e) { console.error(e); }
+
+try {
+  const s = localStorage.getItem(KEY);
+  if (s) S = Object.assign(fresh(), JSON.parse(s));
+} catch (e) {}
+
+const save = () => {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+  if (db && user && user.uid) {
+    db.collection("saves3d").doc(user.uid).set({
+      ...S, name: user.displayName || "", email: user.email || "", updated: Date.now()
+    }).catch(console.error);
+  }
+};
+const toast = m => {
+  const t = $("toast");
+  t.textContent = m;
+  t.classList.add("on");
+  clearTimeout(toast.h);
+  toast.h = setTimeout(() => t.classList.remove("on"), 2600);
+};
+const cnt = () => { const c = [0,0,0,0,0]; S.g.forEach(x => x >= 0 && c[x]++); return c; };
+
+/* ===== SCÈNE 3D AMÉLIORÉE ===== */
+const cv = $("c");
+const R = new THREE.WebGLRenderer({ antialias: true });
+R.shadowMap.enabled = true;
+R.shadowMap.type = THREE.PCFSoftShadowMap;
+cv.appendChild(R.domElement);
+
+const sc = new THREE.Scene();
+sc.background = new THREE.Color(0x9bd0ec);
+sc.fog = new THREE.FogExp2(0x9bd0ec, 0.018);
+
+const cam = new THREE.PerspectiveCamera(44, 1, 0.1, 120);
+
+// Éclairage naturel + ombres
+sc.add(new THREE.HemisphereLight(0xdff3ff, 0x3b5c34, 0.72));
+const dl = new THREE.DirectionalLight(0xfff5e0, 0.95);
+dl.position.set(8, 15, 7);
+dl.castShadow = true;
+dl.shadow.mapSize.width = 1024;
+dl.shadow.mapSize.height = 1024;
+dl.shadow.camera.near = 2;
+dl.shadow.camera.far = 35;
+const dLim = 8;
+dl.shadow.camera.left = -dLim; dl.shadow.camera.right = dLim;
+dl.shadow.camera.top = dLim; dl.shadow.camera.bottom = -dLim;
+sc.add(dl);
+
+const mat = (c, rough = 0.85) => new THREE.MeshStandardMaterial({ color: c, roughness: rough, metalness: 0.05 });
+const box = (w, h, d, c, x = 0, y = 0, z = 0, sh = true) => {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(c));
+  m.position.set(x, y, z);
+  m.castShadow = sh;
+  m.receiveShadow = true;
+  return m;
+};
+const cyl = (rt, rb, h, c, x = 0, y = 0, z = 0, seg = 8) => {
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat(c));
+  m.position.set(x, y, z);
+  m.castShadow = true;
+  m.receiveShadow = true;
+  return m;
+};
+const cone = (r, h, c, x = 0, y = 0, z = 0, seg = 4) => {
+  const m = new THREE.Mesh(new THREE.ConeGeometry(r, h, seg), mat(c));
+  m.position.set(x, y, z);
+  if (seg === 4) m.rotation.y = Math.PI / 4;
+  m.castShadow = true;
+  m.receiveShadow = true;
+  return m;
+};
+
+// Terrain : plateau herbeux de Québec + falaise du Cap Diamant + fleuve Saint-Laurent
+const gr = new THREE.Mesh(new THREE.BoxGeometry(N, 0.6, N), mat(0x5b9648));
+gr.position.y = -0.3;
+gr.receiveShadow = true;
+sc.add(gr);
+
+// Falaise rocheuse descendant vers le fleuve
+const cliff = box(0.7, 0.9, N + 0.4, 0x6b7075, -N/2 - 0.25, -0.45, 0, false);
+sc.add(cliff);
+
+// Arrière-pays boisé
+const hinterland = box(7, 0.6, N + 8, 0x4c823b, N/2 + 3.5, -0.31, 0, false);
+sc.add(hinterland);
+
+// Fleuve Saint-Laurent animé
+const waterGeo = new THREE.PlaneGeometry(14, N + 16, 16, 24);
+const waterMat = new THREE.MeshStandardMaterial({ color: 0x24689c, roughness: 0.25, metalness: 0.35 });
+const rv = new THREE.Mesh(waterGeo, waterMat);
+rv.rotation.x = -Math.PI / 2;
+rv.position.set(-N/2 - 7, -0.55, 0);
+rv.receiveShadow = true;
+sc.add(rv);
+
+// Grille discrète
+const grid = new THREE.GridHelper(N, N, 0x3b6b2f, 0x457a37);
+grid.position.y = 0.005;
+sc.add(grid);
+
+// Sapins détaillés autour du plateau
+for (let i = 0; i < 34; i++) {
+  const x = N/2 + 0.6 + (i % 6) * 0.95 + Math.sin(i * 5) * 0.35;
+  const z = -N/2 - 2 + Math.floor(i / 6) * 2.1 + Math.cos(i * 3) * 0.4;
+  const tr = new THREE.Group();
+  const scTree = 0.8 + (i % 3) * 0.2;
+  tr.add(
+    cyl(0.06, 0.09, 0.35, 0x5c3c24, 0, 0.17, 0, 6),
+    cone(0.38, 0.65, 0x285e32, 0, 0.55, 0, 7),
+    cone(0.28, 0.55, 0x33733e, 0, 0.88, 0, 7)
+  );
+  tr.scale.setScalar(scTree);
+  tr.position.set(x, 0, z);
+  sc.add(tr);
+}
+
+// Nuages flottants
+const clouds = [];
+for (let i = 0; i < 6; i++) {
+  const cg = new THREE.Group();
+  const cMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, transparent: true, opacity: 0.88 });
+  for (let j = 0; j < 3; j++) {
+    const puff = new THREE.Mesh(new THREE.DodecahedronGeometry(0.65 - j * 0.12, 1), cMat);
+    puff.position.set(j * 0.55 - 0.5, (j % 2) * 0.15, 0);
+    cg.add(puff);
+  }
+  cg.position.set(-8 + i * 3.5, 5.2 + (i % 2) * 0.8, -6 + (i % 3) * 5);
+  sc.add(cg);
+  clouds.push(cg);
+}
+
+// Petit voilier français sur le Saint-Laurent
+const ship = new THREE.Group();
+ship.add(
+  box(0.36, 0.16, 0.95, 0x5e381d, 0, 0.08, 0),
+  cyl(0.02, 0.02, 0.85, 0x3d2412, 0, 0.5, 0, 6),
+  box(0.03, 0.52, 0.46, 0xf7f3e8, 0, 0.56, 0.05)
+);
+ship.position.set(-N/2 - 2.3, -0.52, -2);
+sc.add(ship);
+
+// Particules animées (fumée des cheminées et feux de camp)
+const smokes = [];
+function addSmoke(parent, x, y, z) {
+  const s = new THREE.Mesh(
+    new THREE.SphereGeometry(0.07, 6, 6),
+    new THREE.MeshBasicMaterial({ color: 0xeeeeee, transparent: true, opacity: 0.65 })
+  );
+  s.position.set(x, y, z);
+  parent.add(s);
+  smokes.push({ m: s, y0: y, phase: Math.random() * 6.28 });
+}
+
+// Modèles 3D détaillés des 5 bâtiments
+function mk(t) {
+  const g = new THREE.Group();
+  if (t === 0) {
+    // Maison québécoise traditionnelle : solage en pierre, murs blanchis, toit pentu rouge, cheminée
+    g.add(
+      box(0.74, 0.1, 0.64, 0x787d82, 0, 0.05, 0),
+      box(0.68, 0.36, 0.58, 0xf0ead8, 0, 0.28, 0),
+      cone(0.56, 0.38, 0xa83b2a, 0, 0.65, 0, 4),
+      box(0.12, 0.16, 0.04, 0x3c5870, -0.15, 0.3, 0.295),
+      box(0.12, 0.16, 0.04, 0x3c5870, 0.15, 0.3, 0.295),
+      box(0.13, 0.22, 0.04, 0x5c361c, 0, 0.21, 0.295),
+      box(0.12, 0.42, 0.12, 0x6b6f73, 0.22, 0.66, -0.12)
+    );
+    addSmoke(g, 0.22, 0.9, -0.12);
+  } else if (t === 1) {
+    // Ferme : sillons de blé doré, clôture en bois, grange et bottes de foin
+    g.add(box(0.92, 0.04, 0.92, 0x6e5032, 0, 0.02, 0));
+    for (let r = -2; r <= 1; r++) {
+      g.add(box(0.46, 0.07, 0.1, 0xe2c044, -0.18, 0.06, r * 0.2));
+    }
+    g.add(
+      box(0.34, 0.3, 0.42, 0x9e3f2b, 0.24, 0.18, 0.18),
+      cone(0.32, 0.22, 0x573b26, 0.24, 0.44, 0.18, 4),
+      cyl(0.08, 0.08, 0.14, 0xd9b53c, 0.24, 0.1, -0.22, 8)
+    );
+  } else if (t === 2) {
+    // Comptoir de traite : cabane en bois rond, galerie, tonneaux et ballots de fourrures
+    g.add(
+      box(0.84, 0.07, 0.84, 0x5e4127, 0, 0.035, 0),
+      box(0.72, 0.44, 0.56, 0x7c5330, 0, 0.28, -0.06),
+      box(0.82, 0.12, 0.72, 0x452d1a, 0, 0.56, 0),
+      cyl(0.07, 0.07, 0.16, 0x9c6d3e, -0.22, 0.15, 0.3, 8),
+      cyl(0.07, 0.07, 0.16, 0x9c6d3e, -0.05, 0.15, 0.3, 8),
+      box(0.22, 0.12, 0.16, 0x593922, 0.2, 0.13, 0.3)
+    );
+  } else if (t === 3) {
+    // Fort en pierre : remparts, 4 bastions d'angle et drapeau fleurdelisé
+    g.add(
+      box(0.84, 0.44, 0.84, 0x868c91, 0, 0.22, 0),
+      box(0.68, 0.48, 0.68, 0x6c7278, 0, 0.24, 0)
+    );
+    [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(p => {
+      g.add(
+        cyl(0.13, 0.15, 0.62, 0x767c82, p[0] * 0.39, 0.31, p[1] * 0.39, 8),
+        cone(0.17, 0.22, 0x3b4d5e, p[0] * 0.39, 0.72, p[1] * 0.39, 8)
+      );
+    });
+    g.add(
+      cyl(0.015, 0.015, 0.55, 0x3b2614, 0, 0.72, 0, 6),
+      box(0.24, 0.14, 0.02, 0x2b6cb0, 0.12, 0.9, 0)
+    );
+  } else if (t === 4) {
+    // Campement allié autochtone : deux habitations en écorce de bouleau + feu de camp central
+    g.add(
+      cone(0.3, 0.68, 0xe8dec3, -0.2, 0.34, -0.15, 9),
+      cone(0.24, 0.54, 0xdccaa6, 0.22, 0.27, -0.18, 9),
+      cyl(0.09, 0.11, 0.06, 0x595959, 0.04, 0.03, 0.22, 8),
+      cone(0.06, 0.16, 0xff7b29, 0.04, 0.11, 0.22, 6)
+    );
+    addSmoke(g, 0.04, 0.22, 0.22);
+  }
+  return g;
+}
+
+const bm = {}, animPops = [];
+function put(i, t, popAnim = false) {
+  const m = mk(t);
+  m.position.set(i % N - N/2 + 0.5, 0, Math.floor(i / N) - N/2 + 0.5);
+  if (popAnim) {
+    m.scale.set(0.1, 0.1, 0.1);
+    animPops.push(m);
+  }
+  sc.add(m);
+  bm[i] = m;
+}
+function rebuild() {
+  Object.values(bm).forEach(m => sc.remove(m));
+  smokes.length = 0;
+  S.g.forEach((t, i) => t >= 0 && put(i, t, false));
+}
+
+// Curseur 3D de prévisualisation sur la grille
+const hoverTile = new THREE.Mesh(
+  new THREE.PlaneGeometry(0.94, 0.94),
+  new THREE.MeshBasicMaterial({ color: 0xe0b956, transparent: true, opacity: 0.45, side: THREE.DoubleSide })
+);
+hoverTile.rotation.x = -Math.PI / 2;
+hoverTile.position.y = 0.015;
+hoverTile.visible = false;
+sc.add(hoverTile);
+
+let th = 0.78, ph = 0.88, di = 13.5;
+function cam_() {
+  cam.position.set(di * Math.sin(ph) * Math.sin(th), di * Math.cos(ph), di * Math.sin(ph) * Math.cos(th));
+  cam.lookAt(0, 0.1, 0);
+}
+function size() {
+  const w = cv.clientWidth, h = cv.clientHeight;
+  R.setSize(w, h, false);
+  R.domElement.style.width = "100%";
+  R.domElement.style.height = "100%";
+  cam.aspect = w / h;
+  cam.updateProjectionMatrix();
+}
+addEventListener("resize", size);
+
+let dn = null, mv = 0;
+const rc = new THREE.Raycaster();
+function getCell(e) {
+  const r = R.domElement.getBoundingClientRect();
+  rc.setFromCamera({ x: (e.clientX - r.left) / r.width * 2 - 1, y: -(e.clientY - r.top) / r.height * 2 + 1 }, cam);
+  const h = rc.intersectObject(gr)[0];
+  if (!h) return -1;
+  const cx = Math.floor(h.point.x + N/2), cz = Math.floor(h.point.z + N/2);
+  if (cx < 0 || cx >= N || cz < 0 || cz >= N) return -1;
+  return cz * N + cx;
+}
+
+R.domElement.addEventListener("pointerdown", e => { dn = [e.clientX, e.clientY]; mv = 0; });
+addEventListener("pointermove", e => {
+  if (dn) {
+    const dx = e.clientX - dn[0], dy = e.clientY - dn[1];
+    mv += Math.abs(dx) + Math.abs(dy);
+    th -= dx * 0.008;
+    ph = Math.max(0.32, Math.min(1.28, ph - dy * 0.006));
+    dn = [e.clientX, e.clientY];
+  }
+  if (e.target === R.domElement && S.ph === "b" && !S.end) {
+    const idx = getCell(e);
+    if (idx >= 0) {
+      hoverTile.visible = true;
+      hoverTile.position.set(idx % N - N/2 + 0.5, 0.015, Math.floor(idx / N) - N/2 + 0.5);
+      const canBuild = S.g[idx] < 0 && S.ap > 0 && S.l >= TY[sel][2];
+      hoverTile.material.color.setHex(canBuild ? 0x68b88a : 0xd45b43);
+    } else hoverTile.visible = false;
+  } else hoverTile.visible = false;
+});
+addEventListener("pointerup", e => {
+  if (dn && mv < 6 && e.target === R.domElement) click(e);
+  dn = null;
+});
+R.domElement.addEventListener("wheel", e => {
+  e.preventDefault();
+  di = Math.max(6.5, Math.min(22, di + e.deltaY * 0.01));
+}, { passive: false });
+
+function click(e) {
+  if (S.ph !== "b" || S.end) return;
+  const i = getCell(e);
+  if (i < 0) return;
+  if (S.g[i] >= 0) return toast("Case déjà occupée");
+  if (S.ap < 1) return toast("Plus d’actions : termine l’ère");
+  if (S.l < TY[sel][2]) return toast("Pas assez de livres");
+  S.g[i] = sel;
+  S.l -= TY[sel][2];
+  S.ap--;
+  put(i, sel, true);
+  save();
+  ui();
+}
+
+let clock = 0;
+(function loop() {
+  requestAnimationFrame(loop);
+  clock += 0.016;
+  // Animation de l'eau, du navire, des nuages et de la fumée
+  waterMat.color.setHSL(0.57, 0.62, 0.36 + Math.sin(clock * 1.5) * 0.02);
+  ship.position.z = Math.sin(clock * 0.35) * 3.5;
+  ship.rotation.z = Math.sin(clock * 2.2) * 0.05;
+  clouds.forEach((c, idx) => {
+    c.position.x += 0.004 + idx * 0.001;
+    if (c.position.x > 11) c.position.x = -11;
+  });
+  smokes.forEach(s => {
+    const p = (clock * 0.7 + s.phase) % 1;
+    s.m.position.y = s.y0 + p * 0.45;
+    s.m.scale.setScalar(0.6 + p * 1.1);
+    s.m.material.opacity = (1 - p) * 0.6;
+  });
+  for (let i = animPops.length - 1; i >= 0; i--) {
+    const m = animPops[i];
+    m.scale.lerp(new THREE.Vector3(1, 1, 1), 0.22);
+    if (m.scale.x > 0.99) { m.scale.set(1, 1, 1); animPops.splice(i, 1); }
+  }
+  cam_();
+  R.render(sc, cam);
+})();
+
+/* ===== INTERFACE ===== */
+const fx = f => ["pop.", "vivres", "livres", "alliances"].map((n, i) => f[i] ? `<span class="${f[i] > 0 ? "up" : "dn"}">${f[i] > 0 ? "+" : ""}${f[i]} ${n}</span>` : "").filter(Boolean).join(" · ");
+
+function ui() {
+  $("stats").innerHTML = [
+    ["👥 Population", S.pop],
+    ["🌾 Vivres", S.v],
+    ["💰 Livres", S.l],
+    ["🪶 Alliances", S.a],
+    ["⚡ Actions", S.ap]
+  ].map(a => `<div class="st"><small>${a[0]}</small><b>${a[1]}</b></div>`).join("");
+
+  const cur = T[Math.min(S.t, T.length - 1)];
+  $("yr").textContent = S.end ? "1744" : cur[0];
+  $("era-tag").textContent = S.end ? "Bilan final" : `Ère ${S.t + 1} / ${T.length} · ${cur[1]}`;
+  $("eg").textContent = S.eg;
+
+  $("bar").innerHTML = TY.map((b, i) => `<button class="tb ${i == sel ? "on" : ""}" data-i="${i}">${b[1]} ${b[0]}<small>${b[2]} livres · ${b[3]}</small></button>`).join("") + `<button class="btn" id="fin">Terminer l’ère ➔</button>`;
+  document.querySelectorAll(".tb").forEach(b => b.onclick = () => { sel = +b.dataset.i; ui(); });
+  $("fin").onclick = endBuild;
+
+  $("mode").textContent = user ? (user.displayName || user.email) : "Mode local";
+  $("login").textContent = user ? "Déconnexion" : "Connexion Google";
+  const av = $("avatar");
+  if (user && user.photoURL) { av.src = user.photoURL; av.style.display = "block"; }
+  else { av.style.display = "none"; }
+
+  const m = $("modal"), c = $("card");
+  m.classList.toggle("on", S.ph !== "b" || !!S.end);
+
+  if (S.end) {
+    const w = S.end == "win";
+    c.style.borderLeftColor = w ? "#68b88a" : "#d45b43";
+    c.innerHTML = `<h2>${w ? "⚜️ Fin 1 : L’Âge d’or de la Nouvelle-France!" : "🥀 Fin 2 : La colonie s’effondre"}</h2>
+      <p>${w ? `En 1744, Québec rayonne avec <b>${S.pop} habitants</b>, des seigneuries fertiles, des forges actives et de solides alliances autochtones (${S.a}). Ta gestion a préparé la colonie à traverser l’Histoire!` : S.why}</p>
+      <button class="btn" id="re">Rejouer une partie</button>`;
+    $("re").onclick = () => { S = fresh(); rebuild(); save(); ui(); };
+  } else if (S.ph == "i") {
+    c.innerHTML = `<h2>⚜️ Bâtisseur de Québec (1608–1744)</h2><p>${STORY}</p><button class="btn" id="go">Commencer en 1608</button>`;
+    $("go").onclick = () => { S.ph = "b"; save(); ui(); };
+  } else if (S.ph == "e") {
+    const e = T[S.t];
+    c.innerHTML = `<div class="y">${e[0]}</div><h2>${e[1]}</h2><p>${e[2]}</p>` +
+      e[4].map((o, i) => `<button class="ch" data-i="${i}"><b>${o[0]}</b><div class="fx">${fx(o[1])}</div></button>`).join("");
+    c.querySelectorAll(".ch").forEach(b => b.onclick = () => choose(+b.dataset.i));
+  } else if (S.ph == "r") {
+    const e = T[S.t];
+    c.innerHTML = `<h2>${e[1]}</h2><p>${S.res}</p><div class="fact">📜 <b>Repère historique :</b> ${e[3]}</div><button class="btn" id="nx">Passer à l’ère suivante</button>`;
+    $("nx").onclick = next;
+  }
+}
+
+function chk() {
+  S.why = S.pop <= 0 ? "La population a disparu." :
+          S.v <= 0 ? "La famine a vidé les entrepôts de Québec." :
+          S.a <= 0 ? "Tes alliés autochtones t’ont abandonné : sans eux, la colonie ne peut survivre." : "";
+  if (S.why) S.end = "lose";
+  return !!S.why;
+}
+
+function endBuild() {
+  if (S.ph !== "b" || S.end) return;
+  const c = cnt();
+  S.v = Math.max(0, S.v + c[1] * 5 - Math.round(S.pop / 25));
+  S.l += c[2] * 6;
+  S.a = cl(S.a + c[4] * 5 - 2);
+  S.pop += c[0] * 6 + c[3] * 2;
+  if (!chk()) S.ph = "e";
+  save();
+  ui();
+}
+
+function choose(i) {
+  const o = T[S.t][4][i], f = o[1].slice();
+  if (f[0] < 0) f[0] = Math.round(f[0] * (1 - Math.min(0.6, cnt()[3] * 0.15)));
+  S.pop = Math.max(0, S.pop + f[0]);
+  S.v = Math.max(0, S.v + f[1]);
+  S.l = Math.max(0, S.l + f[2]);
+  S.a = cl(S.a + f[3]);
+  S.res = o[2] + "<div class='fx'>" + fx(f) + "</div>";
+  S.ph = "r";
+  if (chk()) S.res = "";
+  save();
+  ui();
+}
+
+function next() {
+  S.t++;
+  if (S.t >= T.length) {
+    if (S.pop >= 250 && S.a >= 30 && S.v >= 10) S.end = "win";
+    else {
+      S.end = "lose";
+      S.why = S.pop < 250 ? "La population est trop faible (moins de 250 habitants) pour soutenir la Nouvelle-France." : "Tes alliances ou tes vivres sont trop bas pour maintenir la colonie.";
+    }
+  } else {
+    S.ph = "b";
+    S.ap = 3;
+    S.l += 15;
+  }
+  save();
+  ui();
+}
+
+/* ===== SURPRISES ===== */
+function gain(m, f) {
+  S.eg++;
+  S.pop += f[0] || 0;
+  S.v += f[1] || 0;
+  S.l += f[2] || 0;
+  S.a = cl(S.a + (f[3] || 0));
+  toast(m);
+  save();
+  ui();
+}
+function egg() {
+  if (S.end || S.ph !== "b") return;
+  const L = [
+    ["🦫", "Un castor! +6 livres", [0,0,6,0]],
+    ["🌽", "Les Trois Sœurs! +6 vivres", [0,6,0,0]],
+    ["🪶", "Cadeau d’un allié! +5 alliances", [0,0,0,5]],
+    ["🍁", "Sirop d’érable! +3 partout", [3,3,3,3]]
+  ];
+  const e = L[Math.floor(Math.random() * 4)], b = document.createElement("button");
+  b.className = "egg";
+  b.textContent = e[0];
+  b.style.left = 5 + Math.random() * 85 + "vw";
+  b.style.top = 15 + Math.random() * 70 + "vh";
+  b.onclick = () => { b.remove(); gain(e[1], e[2]); };
+  document.body.appendChild(b);
+  setTimeout(() => b.remove(), 7000);
+}
+setInterval(egg, 20000);
+let lc = 0;
+$("logo").onclick = () => { if (++lc == 5) { lc = 0; gain("⚜️ Champlain te salue : +10 livres!", [0,0,10,0]); } };
+const K = [38,38,40,40,37,39,37,39,66,65]; let ki = 0;
+addEventListener("keydown", e => { ki = e.keyCode == K[ki] ? ki + 1 : 0; if (ki == K.length) { ki = 0; gain("🍁 Code Konami! +10 partout", [10,10,10,10]); } });
+
+/* ===== CONNEXION GOOGLE (Firebase + Fallback Google Client ID) ===== */
+function parseJwt(token) {
+  const b64 = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+  return JSON.parse(decodeURIComponent(atob(b64).split("").map(c => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2)).join("")));
+}
+
+function onGoogleUser(u) {
+  user = u;
+  toast("Connecté : " + (u.displayName || u.email));
+  admin();
+  ui();
+}
+
+window.addEventListener("load", () => {
+  if (window.google && google.accounts && google.accounts.id) {
+    google.accounts.id.initialize({
+      client_id: GOOGLE_CLIENT_ID,
+      callback: (resp) => {
+        const p = parseJwt(resp.credential);
+        onGoogleUser({ uid: p.sub, displayName: p.name, email: p.email, photoURL: p.picture });
+      }
+    });
+  }
+});
+
+$("login").onclick = () => {
+  if (user) {
+    if (auth && auth.currentUser) auth.signOut();
+    user = null;
+    admin();
+    ui();
+    return toast("Déconnecté");
+  }
+  if (auth) {
+    auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e => {
+      toast("Popup Firebase bloquée (" + e.code + "), essai Google direct...");
+      if (window.google && google.accounts) google.accounts.id.prompt();
+    });
+  } else if (window.google && google.accounts && google.accounts.id) {
+    google.accounts.id.prompt((notification) => {
+      if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
+        toast("Ajoute aussi ta clé apiKey Firebase (AIzaSy...) pour le bouton popup.");
+      }
+    });
+  } else {
+    toast("Vérifie ta connexion Internet pour charger Google.");
+  }
+};
+
+if (auth) {
+  auth.onAuthStateChanged(async u => {
+    if (u) {
+      user = u;
+      try {
+        const d = await db.collection("saves3d").doc(u.uid).get();
+        if (d.exists) { S = Object.assign(fresh(), d.data()); rebuild(); toast("Sauvegarde cloud chargée"); }
+        else save();
+      } catch (e) { toast("Lecture cloud impossible"); }
+    }
+    admin();
+    ui();
+  });
+}
+
+function admin() {
+  const a = $("admin");
+  if (!(user && user.email === ADMIN)) { a.hidden = true; return; }
+  if (a.dataset.r) { a.hidden = false; return; }
+  a.dataset.r = 1;
+  a.hidden = false;
+  a.innerHTML = `<b>🛠️ Console admin</b> <code>/set pop|v|l|a N</code> <code>/turn N</code> <code>/win</code> <code>/lose</code> <code>/reset</code> <code>/list</code><input id="cmd" placeholder="/set l 200"><pre id="out">Prêt.</pre>`;
+  $("cmd").onkeydown = e => { if (e.key == "Enter") { run($("cmd").value.trim()); $("cmd").value = ""; } };
+}
+async function run(s) {
+  const o = $("out"), [c, ...a] = s.split(/\s+/);
+  try {
+    if (c == "/set" && ["pop","v","l","a"].includes(a[0])) { S[a[0]] = Math.max(0, +a[1]); o.textContent = "OK"; }
+    else if (c == "/turn") { S.t = Math.max(0, Math.min(T.length - 1, (+a[0] || 1) - 1)); S.end = ""; S.ph = "b"; S.ap = 3; o.textContent = "Ère " + (S.t + 1); }
+    else if (c == "/win") { S.end = "win"; }
+    else if (c == "/lose") { S.end = "lose"; S.why = "Fin forcée par l’administrateur."; }
+    else if (c == "/reset") { S = fresh(); S.ph = "b"; rebuild(); }
+    else if (c == "/list") {
+      if (!db) { o.textContent = "Firestore nécessite la clé apiKey Firebase."; return; }
+      const q = await db.collection("saves3d").get();
+      o.textContent = q.docs.map(d => { const x = d.data(); return `${d.id} | ${x.name} | ${x.email} | ère ${(x.t||0)+1} | ${x.end||"en cours"}`; }).join("\n") || "Aucune.";
+    } else { o.textContent = "Commande inconnue"; return; }
+    save();
+    ui();
+  } catch (e) { o.textContent = "Erreur : " + e.message; }
+}
+
+size();
+rebuild();
+ui();
+</script>
+</body>
+</html>
