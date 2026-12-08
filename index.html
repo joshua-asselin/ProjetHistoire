@@ -8,7 +8,7 @@
 :root{--bg:#0b1924;--pn:#142a38;--pn2:#1c394b;--tx:#eef4f6;--mut:#9cb5c0;--or:#e2bc59;--ro:#d45b43;--vt:#68b88a}
 *{box-sizing:border-box}
 body{margin:0;background:radial-gradient(circle at top,#163245,var(--bg));color:var(--tx);font:16px/1.5 Palatino,Georgia,serif;min-height:100vh}
-#app{max-width:1060px;margin:0 auto;padding:12px}
+#app{max-width:1160px;margin:0 auto;padding:12px}
 header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding-bottom:8px;border-bottom:1px solid #27485c}
 h1{font-size:1.2rem;margin:0;color:var(--or);letter-spacing:.3px;user-select:none;cursor:pointer}
 button{font:inherit;cursor:pointer;transition:transform .12s,border-color .15s,background .15s}
@@ -21,7 +21,7 @@ button:active{transform:scale(.97)}
 .st{background:var(--pn);border:1px solid #27495e;border-radius:8px;padding:6px 12px;flex:1;min-width:105px;box-shadow:0 2px 6px #0003}
 .st small{color:var(--mut);display:block;font-size:.75rem}
 .st b{font-size:1.1rem}
-#c{position:relative;height:60vh;min-height:380px;border-radius:12px;overflow:hidden;touch-action:none;border:2px solid #2e556b;box-shadow:0 12px 30px #0007}
+#c{position:relative;height:64vh;min-height:420px;border-radius:12px;overflow:hidden;touch-action:none;border:2px solid #2e556b;box-shadow:0 12px 30px #0007}
 #c canvas{display:block;width:100%;height:100%}
 #yr{position:absolute;top:10px;left:14px;font-size:1.7rem;font-weight:700;color:#10252f;background:#fffb;backdrop-filter:blur(5px);padding:3px 12px;border-radius:8px;pointer-events:none;box-shadow:0 2px 8px #0002}
 #era-tag{position:absolute;top:12px;right:14px;font-size:.85rem;font-weight:700;color:#10252f;background:#fffb;backdrop-filter:blur(5px);padding:4px 11px;border-radius:8px;pointer-events:none;box-shadow:0 2px 8px #0002}
@@ -79,7 +79,7 @@ footer{color:var(--mut);font-size:.78rem;text-align:center;margin-top:10px}
  </div>
  <div id="bar"></div>
  <section id="admin" hidden></section>
- <footer>Clic gauche : bâtir/sélectionner · Glisser gauche : tourner · Glisser droit ou WASD : déplacer la vue · Touche R : pivoter · Trouvailles : <span id="eg">0</span></footer>
+ <footer>Carte géante 24×24 (576 cases) · Clic gauche : bâtir/sélectionner · Glisser gauche : tourner · Glisser droit ou WASD : déplacer la vue · Touche R : pivoter · Trouvailles : <span id="eg">0</span></footer>
 </div>
 <div id="modal"><div class="card" id="card"></div></div>
 <div id="toast"></div>
@@ -97,14 +97,14 @@ const firebaseConfig = {
   authDomain: "projet-histoire-af152.firebaseapp.com",
   projectId: "projet-histoire-af152"
 };
-const ADMIN = "asselinj24@emm.qc.ca", KEY = "nf3d_save_v4";
+const ADMIN = "asselinj24@emm.qc.ca", KEY = "nf3d_save_v6";
 
 /* ===== SAISONS ===== */
 const SEASONS = [
-  { name: "🌸 Printemps", sky: 0x9cd4f0, fog: 0x9cd4f0, ground: 0x62a349, hinter: 0x528f3d, water: 0x256ea6, leaf1: 0x3b873e, leaf2: 0x58a84c, snow: false, ice: false, sun: 0xfff8e7, sunInt: 0.95 },
-  { name: "☀️ Été",       sky: 0x7ec4eb, fog: 0x8bcbe8, ground: 0x4f8c39, hinter: 0x3e752b, water: 0x1b5c91, leaf1: 0x26632a, leaf2: 0x377d3b, snow: false, ice: false, sun: 0xfff2cc, sunInt: 1.05 },
-  { name: "🍁 Automne",   sky: 0xc2cfe0, fog: 0xc8d1db, ground: 0x877b3c, hinter: 0x73632e, water: 0x2c5c7d, leaf1: 0xd95b26, leaf2: 0xe89b25, snow: false, ice: false, sun: 0xffdfb3, sunInt: 0.85 },
-  { name: "❄️ Hiver",     sky: 0xdbe9f4, fog: 0xdbe9f4, ground: 0xf0f6fa, hinter: 0xe3eef5, water: 0x8cb8d6, leaf1: 0xddebf2, leaf2: 0xeef6fa, snow: true,  ice: true,  sun: 0xeef6ff, sunInt: 0.82 }
+  { name: "🌸 Printemps", skyTop: 0x3c8bc9, skyBot: 0xbde2f7, fog: 0xb6def5, water: 0x1a5f94, leaf1: 0x3b873e, leaf2: 0x58a84c, snow: false, ice: false, sun: 0xfff8e7, sunInt: 1.05 },
+  { name: "☀️ Été",       skyTop: 0x2271b5, skyBot: 0x9bd3f2, fog: 0x95cfeed, water: 0x124d80, leaf1: 0x26632a, leaf2: 0x377d3b, snow: false, ice: false, sun: 0xfff1c4, sunInt: 1.16 },
+  { name: "🍁 Automne",   skyTop: 0x627c99, skyBot: 0xd9c7b2, fog: 0xcfc4b8, water: 0x234e6e, leaf1: 0xd95b26, leaf2: 0xe89b25, snow: false, ice: false, sun: 0xffd299, sunInt: 0.92 },
+  { name: "❄️ Hiver",     skyTop: 0x8cb3d1, skyBot: 0xe6f0f7, fog: 0xe1ecf5, water: 0x89b5d4, leaf1: 0xddebf2, leaf2: 0xeef6fa, snow: true,  ice: true,  sun: 0xeef6ff, sunInt: 0.88 }
 ];
 
 /* ===== DONNÉES : bâtiments [nom, emoji, coût, effet par ère] ===== */
@@ -117,7 +117,7 @@ const TY = [
 ];
 
 /* ===== HISTOIRE : 12 ères ===== */
-const STORY = "Printemps 1608. Tu es la Voix de Québec : celle qui guide la colonie, génération après génération. Samuel de Champlain t’a confié le cap Diamant, un promontoire rocheux surplombant le fleuve Saint-Laurent. Bâtis et organise ta ville sur le plateau : maisons, fermes, comptoirs de traite, forts et campements alliés. À chaque ère, les saisons tournent et l’Histoire frappe à ta porte.";
+const STORY = "Printemps 1608. Tu es la Voix de Québec : celle qui guide la colonie, génération après génération. Samuel de Champlain t’a confié le cap Diamant, un vaste promontoire rocheux de 576 parcelles surplombant le fleuve Saint-Laurent et l’île d’Orléans. Bâtis et organise ta ville : maisons, fermes, comptoirs de traite, forts et campements alliés. À chaque ère, les saisons tournent et l’Histoire frappe à ta porte.";
 const T = [
   ["1608","La fondation de Québec","Champlain fait construire l’Habitation au pied du cap Diamant. Vingt-huit hommes passeront l’hiver. Que privilégies-tu?","Québec est fondée le 3 juillet 1608. Seulement 8 des 28 hommes survivront au premier hiver à cause du scorbut.",[["Renforcer l’Habitation et les entrepôts",[8,6,-4,0],"Les murs de bois tiennent bon et les vivres sont protégés."],["Troquer avec les Innus et les Algonquins",[2,4,8,20],"Une alliance commerciale et militaire essentielle naît sur les rives du fleuve."]]],
   ["1609–1620","Les débuts difficiles et contacts autochtones","Le scorbut frappe et le froid mord. Tes alliés autochtones demandent ton appui contre les Haudenosaunee (Iroquois).","En 1609, Champlain appuie ses alliés près du lac Champlain. Les Autochtones montrent aussi aux Français comment survivre à l’hiver.",[["Soutenir tes alliés à la guerre",[-6,0,0,22],"Tes alliés te sont fidèles, mais un long conflit s’engage."],["Apprendre leurs remèdes contre le scorbut",[14,6,0,10],"L’infusion d’annedda (cèdre blanc) sauve de nombreux colons."]]],
@@ -134,7 +134,7 @@ const T = [
 ];
 
 /* ===== ÉTAT & SAUVEGARDE ===== */
-const N = 12; // Grande carte 12x12 (144 cases)
+const N = 24; // Carte géante 24x24 (576 cases!)
 const fresh = () => ({t:0,sn:0,ph:"i",ap:3,pop:28,v:60,l:60,a:40,g:Array(N*N).fill(-1),rot:Array(N*N).fill(0),end:"",why:"",res:"",eg:0});
 let S = fresh(), sel = 0, buildRot = 0, movingFrom = -1, db = null, auth = null, user = null, localAdmin = false;
 const $ = i => document.getElementById(i), cl = n => Math.max(0, Math.min(100, n));
@@ -144,6 +144,7 @@ function migrateSave(data) {
   Object.assign(base, data);
   if (!Array.isArray(base.g) || base.g.length !== N * N) {
     const oldG = Array.isArray(data.g) ? data.g : [];
+    const oldR = Array.isArray(data.rot) ? data.rot : [];
     const oldN = Math.round(Math.sqrt(oldG.length));
     base.g = Array(N * N).fill(-1);
     base.rot = Array(N * N).fill(0);
@@ -152,7 +153,10 @@ function migrateSave(data) {
       for (let r = 0; r < oldN; r++) {
         for (let c = 0; c < oldN; c++) {
           const val = oldG[r * oldN + c];
-          if (val >= 0) base.g[(r + off) * N + (c + off)] = val;
+          if (val >= 0) {
+            base.g[(r + off) * N + (c + off)] = val;
+            base.rot[(r + off) * N + (c + off)] = oldR[r * oldN + c] || 0;
+          }
         }
       }
     }
@@ -170,7 +174,7 @@ try {
 } catch (e) { console.error(e); }
 
 try {
-  const s = localStorage.getItem(KEY) || localStorage.getItem("nf3d_save_v3");
+  const s = localStorage.getItem(KEY) || localStorage.getItem("nf3d_save_v5") || localStorage.getItem("nf3d_save_v4") || localStorage.getItem("nf3d_save_v3");
   if (s) S = migrateSave(JSON.parse(s));
 } catch (e) {}
 
@@ -191,76 +195,140 @@ const toast = m => {
 };
 const cnt = () => { const c = [0,0,0,0,0]; S.g.forEach(x => x >= 0 && c[x]++); return c; };
 
-/* ===== TEXTURES PROCÉDURALES RÉALISTES ===== */
-function makeNoiseTex(baseHex, speck1, speck2, repeat = 6) {
+/* ===== TEXTURES HD PROCÉDURALES + BUMP MAPS ===== */
+function makePatternTex(type, c1, c2, c3, repeat = 4) {
   const cvT = document.createElement("canvas");
-  cvT.width = 128; cvT.height = 128;
+  cvT.width = 256; cvT.height = 256;
   const ctx = cvT.getContext("2d");
-  ctx.fillStyle = baseHex;
-  ctx.fillRect(0, 0, 128, 128);
-  for (let i = 0; i < 650; i++) {
-    ctx.fillStyle = i % 2 ? speck1 : speck2;
-    ctx.globalAlpha = 0.14;
-    ctx.fillRect((i * 37) % 128, (i * 73) % 128, (i % 3) + 1, (i % 2) + 1);
+  ctx.fillStyle = c1;
+  ctx.fillRect(0, 0, 256, 256);
+
+  if (type === "grass" || type === "snow") {
+    for (let i = 0; i < 3200; i++) {
+      ctx.fillStyle = i % 2 ? c2 : c3;
+      ctx.globalAlpha = type === "snow" ? 0.18 : 0.24;
+      const x = (i * 53) % 256, y = (i * 97) % 256;
+      ctx.fillRect(x, y, 2, type === "grass" ? 4 : 2);
+    }
+  } else if (type === "stone") {
+    for (let y = 0; y < 256; y += 32) {
+      const shift = (y / 32) % 2 ? 24 : 0;
+      for (let x = -32; x < 256; x += 48) {
+        ctx.fillStyle = ((x + y) % 64 === 0) ? c2 : c3;
+        ctx.globalAlpha = 0.38;
+        ctx.fillRect(x + shift + 2, y + 2, 44, 28);
+        ctx.strokeStyle = "#2b2f33";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x + shift + 1, y + 1, 46, 30);
+      }
+    }
+  } else if (type === "wood") {
+    for (let y = 0; y < 256; y += 16) {
+      ctx.fillStyle = (y / 16) % 2 ? c2 : c3;
+      ctx.globalAlpha = 0.28;
+      ctx.fillRect(0, y, 256, 14);
+      ctx.fillStyle = "#29180a";
+      ctx.globalAlpha = 0.35;
+      ctx.fillRect(0, y + 14, 256, 2);
+    }
+  } else if (type === "shingle") {
+    for (let y = 0; y < 256; y += 20) {
+      const shift = (y / 20) % 2 ? 16 : 0;
+      for (let x = -16; x < 256; x += 32) {
+        ctx.fillStyle = ((x + y) % 40 === 0) ? c2 : c3;
+        ctx.globalAlpha = 0.32;
+        ctx.fillRect(x + shift + 1, y + 1, 30, 18);
+        ctx.strokeStyle = "#3a140d";
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(x + shift, y, 32, 20);
+      }
+    }
   }
+
   const tex = new THREE.CanvasTexture(cvT);
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
   tex.repeat.set(repeat, repeat);
   return tex;
 }
 
-const texGrassSpring = makeNoiseTex("#62a349", "#477d33", "#83c468", 8);
-const texGrassSummer = makeNoiseTex("#4e8c38", "#356924", "#6ab050", 8);
-const texGrassAutumn = makeNoiseTex("#8a7b3b", "#6b5a25", "#b38b3b", 8);
-const texSnowGround  = makeNoiseTex("#eff5fa", "#d5e4f0", "#ffffff", 8);
-const texRock        = makeNoiseTex("#62676b", "#464a4d", "#81878c", 3);
-const texWood        = makeNoiseTex("#78502d", "#54361c", "#96673d", 2);
-const texShingle     = makeNoiseTex("#9c3828", "#6e2216", "#bd4a38", 3);
+const texGrassSpring = makePatternTex("grass", "#5da144", "#437a2f", "#7ec263", 18);
+const texGrassSummer = makePatternTex("grass", "#498734", "#316320", "#65ab4b", 18);
+const texGrassAutumn = makePatternTex("grass", "#877636", "#665521", "#b08838", 18);
+const texSnowGround  = makePatternTex("snow",  "#eef5fa", "#d4e3f0", "#ffffff", 18);
+const texRock        = makePatternTex("stone", "#6c7278", "#505559", "#8c9399", 4);
+const texWood        = makePatternTex("wood",  "#7d532f", "#5e3c1f", "#9c6b40", 2);
+const texShingle     = makePatternTex("shingle","#993626","#752417","#ba4836", 3);
 
-/* ===== SCÈNE 3D ULTRA-DÉTAILLÉE ===== */
+/* ===== SCÈNE 3D PHOTORÉALISTE ===== */
 const cv = $("c");
 const R = new THREE.WebGLRenderer({ antialias: true });
 R.shadowMap.enabled = true;
 R.shadowMap.type = THREE.PCFSoftShadowMap;
 R.toneMapping = THREE.ACESFilmicToneMapping;
-R.toneMappingExposure = 1.05;
+R.toneMappingExposure = 1.08;
 cv.appendChild(R.domElement);
 
 const sc = new THREE.Scene();
-sc.background = new THREE.Color(0x9cd4f0);
-sc.fog = new THREE.FogExp2(0x9cd4f0, 0.012);
+sc.fog = new THREE.FogExp2(0xb6def5, 0.0072);
 
-const cam = new THREE.PerspectiveCamera(42, 1, 0.1, 180);
+// Dôme du ciel dégradé réaliste
+const skyUniforms = {
+  topColor: { value: new THREE.Color(0x3c8bc9) },
+  bottomColor: { value: new THREE.Color(0xbde2f7) }
+};
+const skyGeo = new THREE.SphereGeometry(140, 24, 16);
+const skyMat = new THREE.ShaderMaterial({
+  uniforms: skyUniforms,
+  vertexShader: `varying vec3 vWorldPos; void main(){ vec4 wp = modelMatrix * vec4(position,1.0); vWorldPos = wp.xyz; gl_Position = projectionMatrix * viewMatrix * wp; }`,
+  fragmentShader: `uniform vec3 topColor; uniform vec3 bottomColor; varying vec3 vWorldPos; void main(){ float h = normalize(vWorldPos + vec3(0.0, 12.0, 0.0)).y; gl_FragColor = vec4(mix(bottomColor, topColor, max(pow(max(h,0.0),0.65),0.0)), 1.0); }`,
+  side: THREE.BackSide,
+  depthWrite: false
+});
+sc.add(new THREE.Mesh(skyGeo, skyMat));
 
-// Éclairage naturel
-const hemiLight = new THREE.HemisphereLight(0xe6f6ff, 0x3b5c34, 0.8);
+const cam = new THREE.PerspectiveCamera(42, 1, 0.1, 300);
+
+// Éclairage naturel + Soleil visible
+const hemiLight = new THREE.HemisphereLight(0xf0f9ff, 0x3b5c34, 0.85);
 sc.add(hemiLight);
-const dl = new THREE.DirectionalLight(0xfff8e7, 0.98);
-dl.position.set(12, 22, 10);
+const dl = new THREE.DirectionalLight(0xfff8e7, 1.05);
+dl.position.set(22, 34, 18);
 dl.castShadow = true;
 dl.shadow.mapSize.width = 2048;
 dl.shadow.mapSize.height = 2048;
 dl.shadow.camera.near = 2;
-dl.shadow.camera.far = 55;
-const dLim = 13;
+dl.shadow.camera.far = 95;
+const dLim = 25;
 dl.shadow.camera.left = -dLim; dl.shadow.camera.right = dLim;
 dl.shadow.camera.top = dLim; dl.shadow.camera.bottom = -dLim;
+dl.shadow.bias = -0.0005;
 sc.add(dl);
 
-const mat = (c, rough = 0.85, metal = 0.05, mapTex = null) => {
+const sunSphere = new THREE.Mesh(
+  new THREE.SphereGeometry(2.6, 16, 16),
+  new THREE.MeshBasicMaterial({ color: 0xfff5d6, fog: false })
+);
+sunSphere.position.set(55, 68, 42);
+sc.add(sunSphere);
+
+const mat = (c, rough = 0.85, metal = 0.05, mapTex = null, bumpScale = 0.022) => {
   const opts = { color: c, roughness: rough, metalness: metal };
-  if (mapTex) opts.map = mapTex;
+  if (mapTex) {
+    opts.map = mapTex;
+    opts.bumpMap = mapTex;
+    opts.bumpScale = bumpScale;
+  }
   return new THREE.MeshStandardMaterial(opts);
 };
 const box = (w, h, d, c, x = 0, y = 0, z = 0, sh = true, mapTex = null) => {
-  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(c, 0.85, 0.05, mapTex));
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(c, 0.84, 0.05, mapTex));
   m.position.set(x, y, z);
   m.castShadow = sh;
   m.receiveShadow = true;
   return m;
 };
-const cyl = (rt, rb, h, c, x = 0, y = 0, z = 0, seg = 8, mapTex = null) => {
-  const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat(c, 0.85, 0.05, mapTex));
+const cyl = (rt, rb, h, c, x = 0, y = 0, z = 0, seg = 10, mapTex = null) => {
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat(c, 0.84, 0.05, mapTex));
   m.position.set(x, y, z);
   m.castShadow = true;
   m.receiveShadow = true;
@@ -274,7 +342,6 @@ const cone = (r, h, c, x = 0, y = 0, z = 0, seg = 4) => {
   m.receiveShadow = true;
   return m;
 };
-// Vrai toit à deux versants (pignons réalistes)
 function gableRoof(w, h, d, c, x = 0, y = 0, z = 0, mapTex = null) {
   const shape = new THREE.Shape();
   shape.moveTo(-w / 2, 0);
@@ -283,119 +350,150 @@ function gableRoof(w, h, d, c, x = 0, y = 0, z = 0, mapTex = null) {
   shape.closePath();
   const geo = new THREE.ExtrudeGeometry(shape, { depth: d, bevelEnabled: false });
   geo.translate(0, 0, -d / 2);
-  const m = new THREE.Mesh(geo, mat(c, 0.82, 0.05, mapTex));
+  const m = new THREE.Mesh(geo, mat(c, 0.8, 0.05, mapTex, 0.025));
   m.position.set(x, y, z);
   m.castShadow = true;
   m.receiveShadow = true;
   return m;
 }
 
-// Plateau principal de Québec (12x12)
-const groundMat = new THREE.MeshStandardMaterial({ color: 0xffffff, map: texGrassSpring, roughness: 0.92 });
-const gr = new THREE.Mesh(new THREE.BoxGeometry(N + 0.8, 1.1, N + 0.8), groundMat);
-gr.position.y = -0.55;
+// Plateau principal de Québec (24x24 = 576 carrés)
+const groundMat = new THREE.MeshStandardMaterial({ color: 0xffffff, map: texGrassSpring, bumpMap: texGrassSpring, bumpScale: 0.02, roughness: 0.92 });
+const gr = new THREE.Mesh(new THREE.BoxGeometry(N + 1.4, 1.7, N + 1.4), groundMat);
+gr.position.y = -0.85;
 gr.receiveShadow = true;
 sc.add(gr);
 
-// Parois rocheuses du Cap Diamant (2 étages de falaises + côte qui descend vers le fleuve)
+// Falaise escarpée du Cap Diamant + grève rocheuse et écume du Saint-Laurent
 const cliffGroup = new THREE.Group();
-for (let i = 0; i < 28; i++) {
-  const zPos = -N/2 - 0.2 + i * 0.46;
-  const hRock = 1.25 + (i % 3) * 0.25;
-  const rock = box(1.1, hRock, 0.72, i % 2 ? 0x8a9094 : 0x747a7e, -N/2 - 0.55 - (i % 2) * 0.18, -0.62, zPos, true, texRock);
-  rock.rotation.y = (i % 3 - 1) * 0.14;
+const foamBars = [];
+for (let i = 0; i < 56; i++) {
+  const zPos = -N/2 - 0.3 + i * 0.45;
+  const hRock = 1.85 + (i % 4) * 0.3;
+  const rock = box(1.4, hRock, 0.78, i % 2 ? 0x9aa0a6 : 0x7e858c, -N/2 - 0.8 - (i % 2) * 0.24, -0.92, zPos, true, texRock);
+  rock.rotation.y = (i % 3 - 1) * 0.16;
   cliffGroup.add(rock);
+
+  if (i % 2 === 0) {
+    const shore = box(1.9, 0.38, 1.15, 0x9c9488, -N/2 - 1.9, -1.52, zPos, false, texRock);
+    shore.rotation.y = i * 0.4;
+    cliffGroup.add(shore);
+  }
+  if (i % 3 === 0) {
+    const foam = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.45, 1.2),
+      new THREE.MeshBasicMaterial({ color: 0xeaf6ff, transparent: true, opacity: 0.48 })
+    );
+    foam.rotation.x = -Math.PI / 2;
+    foam.position.set(-N/2 - 2.85, -1.58, zPos);
+    cliffGroup.add(foam);
+    foamBars.push({ m: foam, phase: i * 0.7 });
+  }
 }
-// Côte de la Montagne (sentier pavé descendant du plateau vers la Basse-Ville)
-const slopeRoad = box(2.4, 0.2, 0.9, 0x8c7b65, -N/2 - 0.8, -0.55, 2.2, true);
-slopeRoad.rotation.z = 0.46;
+// Côte de la Montagne
+const slopeRoad = box(3.4, 0.24, 1.25, 0x8f7e68, -N/2 - 1.2, -0.85, 3.8, true, texRock);
+slopeRoad.rotation.z = 0.45;
 cliffGroup.add(slopeRoad);
 sc.add(cliffGroup);
 
-// Arrière-pays et collines des Laurentides au loin
+// Arrière-pays et chaîne des Laurentides à l'horizon
 const hinterMat = new THREE.MeshStandardMaterial({ color: 0xffffff, map: texGrassSpring, roughness: 0.95 });
-const hinterland = new THREE.Mesh(new THREE.BoxGeometry(20, 1.1, N + 24), hinterMat);
-hinterland.position.set(N/2 + 10.2, -0.56, 0);
+const hinterland = new THREE.Mesh(new THREE.BoxGeometry(36, 1.7, N + 56), hinterMat);
+hinterland.position.set(N/2 + 18.4, -0.86, 0);
 hinterland.receiveShadow = true;
 sc.add(hinterland);
 
 const mountainMat = mat(0x4b7063, 0.95);
-for (let i = 0; i < 9; i++) {
-  const mnt = new THREE.Mesh(new THREE.ConeGeometry(4.2 + (i % 3) * 1.1, 4.8 + (i % 2) * 1.8, 6), mountainMat);
-  mnt.position.set(N/2 + 15.5, 1.8, -14 + i * 3.6);
+for (let i = 0; i < 16; i++) {
+  const mnt = new THREE.Mesh(new THREE.ConeGeometry(5.8 + (i % 3) * 1.5, 7.0 + (i % 2) * 2.6, 7), mountainMat);
+  mnt.position.set(N/2 + 27.5, 2.5, -30 + i * 4.2);
   sc.add(mnt);
 }
 
-// Fleuve Saint-Laurent avec vagues animées et banquises en hiver
-const waterGeo = new THREE.PlaneGeometry(26, N + 32, 32, 40);
-const waterMat = new THREE.MeshStandardMaterial({ color: 0x256ea6, roughness: 0.22, metalness: 0.35, flatShading: true });
+// Fleuve Saint-Laurent animé + Île d'Orléans en face
+const waterGeo = new THREE.PlaneGeometry(48, N + 64, 44, 58);
+const waterMat = new THREE.MeshStandardMaterial({ color: 0x1a5f94, roughness: 0.15, metalness: 0.48, flatShading: true });
 const rv = new THREE.Mesh(waterGeo, waterMat);
 rv.rotation.x = -Math.PI / 2;
-rv.position.set(-N/2 - 13, -1.05, 0);
+rv.position.set(-N/2 - 24, -1.62, 0);
 rv.receiveShadow = true;
 sc.add(rv);
+const waterBasePos = Float32Array.from(waterGeo.attributes.position.array);
 
-// Banquises d'hiver
+// Île d'Orléans boisée sur la rive opposée du fleuve
+const ileOrleans = new THREE.Group();
+const ileBase = new THREE.Mesh(new THREE.BoxGeometry(12, 2.0, N + 44), hinterMat);
+ileBase.position.set(-N/2 - 41, -0.9, 0);
+ileOrleans.add(ileBase);
+for (let i = 0; i < 30; i++) {
+  const tr = cone(0.75 + (i % 2) * 0.25, 1.75 + (i % 3) * 0.4, 0x2a5e32, -N/2 - 36.2 - (i % 3) * 1.4, 0.9, -26 + i * 1.9, 7);
+  ileOrleans.add(tr);
+}
+sc.add(ileOrleans);
+
+// Banquises d'hiver sur le fleuve
 const iceFloes = new THREE.Group();
-for (let i = 0; i < 16; i++) {
-  const floe = box(1.5 + (i % 3) * 0.7, 0.09, 2.0 + (i % 2) * 0.9, 0xf2f8fc, -N/2 - 3.0 - (i % 5) * 2.5, -1.0, -11 + i * 1.5, false);
+for (let i = 0; i < 28; i++) {
+  const floe = box(2.0 + (i % 3) * 0.8, 0.1, 2.6 + (i % 2) * 1.0, 0xf2f8fc, -N/2 - 4.0 - (i % 6) * 3.5, -1.56, -22 + i * 1.6, false);
   floe.rotation.y = i * 0.5;
   iceFloes.add(floe);
 }
 iceFloes.visible = false;
 sc.add(iceFloes);
 
-// Basse-Ville de Québec : quai en bois, entrepôt de pierre et marchandises
+// Basse-Ville de Québec : quai en bois, entrepôts en pierre et lanterne lumineuse
+const lanternMat = new THREE.MeshBasicMaterial({ color: 0xffd269 });
 const dock = new THREE.Group();
 dock.add(
-  box(2.4, 0.16, 1.8, 0x855a34, -N/2 - 1.8, -0.92, 2.2, true, texWood),
-  cyl(0.07, 0.07, 0.65, 0x452d18, -N/2 - 2.8, -1.15, 1.5, 6),
-  cyl(0.07, 0.07, 0.65, 0x452d18, -N/2 - 2.8, -1.15, 2.9, 6),
-  box(0.85, 0.55, 0.7, 0xb8b2a6, -N/2 - 1.1, -0.78, 1.1, true, texRock),
-  gableRoof(0.95, 0.35, 0.8, 0x8f3728, -N/2 - 1.1, -0.5, 1.1),
-  box(0.28, 0.24, 0.28, 0x9c6d3e, -N/2 - 2.1, -0.72, 1.8),
-  cyl(0.09, 0.09, 0.24, 0x7d5129, -N/2 - 1.8, -0.72, 2.6, 8)
+  box(3.3, 0.18, 2.6, 0x8a5e36, -N/2 - 2.6, -1.46, 3.8, true, texWood),
+  cyl(0.08, 0.08, 0.8, 0x452d18, -N/2 - 4.0, -1.75, 2.7, 6),
+  cyl(0.08, 0.08, 0.8, 0x452d18, -N/2 - 4.0, -1.75, 4.9, 6),
+  cyl(0.03, 0.03, 0.65, 0x2b2b2b, -N/2 - 4.0, -1.08, 2.7, 6),
+  new THREE.Mesh(new THREE.SphereGeometry(0.08, 6, 6), lanternMat),
+  box(1.15, 0.68, 0.88, 0xc2bcb0, -N/2 - 1.6, -1.28, 2.3, true, texRock),
+  gableRoof(1.26, 0.42, 0.98, 0x8f3728, -N/2 - 1.6, -0.94, 2.3, texShingle),
+  box(0.34, 0.28, 0.34, 0x9c6d3e, -N/2 - 2.9, -1.23, 3.3),
+  cyl(0.1, 0.1, 0.28, 0x7d5129, -N/2 - 2.6, -1.23, 4.3, 8)
 );
+dock.children[4].position.set(-N/2 - 4.0, -0.74, 2.7);
 sc.add(dock);
 
-// Grille discrète sur le plateau 12x12
+// Grille discrète sur le plateau 24x24
 const grid = new THREE.GridHelper(N, N, 0x3b6b2f, 0x457a37);
 grid.position.y = 0.005;
 grid.material.transparent = true;
-grid.material.opacity = 0.38;
+grid.material.opacity = 0.3;
 sc.add(grid);
 
-// Décor naturel autour du plateau : sapins, érables, bouleaux et rochers
+// Forêt dense autour du plateau : sapins, érables et bouleaux
 const deciduousLeaves = [];
 const snowCaps = [];
 function makeSnowCap(mesh) { snowCaps.push(mesh); return mesh; }
 
-for (let i = 0; i < 64; i++) {
-  const x = N/2 + 0.8 + (i % 8) * 1.15 + Math.sin(i * 5) * 0.4;
-  const z = -N/2 - 5 + Math.floor(i / 8) * 2.6 + Math.cos(i * 3) * 0.5;
+for (let i = 0; i < 135; i++) {
+  const x = N/2 + 1.0 + (i % 11) * 1.4 + Math.sin(i * 5) * 0.45;
+  const z = -N/2 - 10 + Math.floor(i / 11) * 3.2 + Math.cos(i * 3) * 0.55;
   const tr = new THREE.Group();
-  const scTree = 0.8 + (i % 4) * 0.22;
+  const scTree = 0.85 + (i % 4) * 0.24;
   if (i % 3 === 0) {
-    // Sapin conifère
     tr.add(
-      cyl(0.06, 0.09, 0.42, 0x5c3c24, 0, 0.21, 0, 6),
-      cone(0.42, 0.72, 0x24592e, 0, 0.6, 0, 7),
-      cone(0.3, 0.58, 0x2f6e3b, 0, 0.96, 0, 7)
+      cyl(0.06, 0.09, 0.45, 0x5c3c24, 0, 0.22, 0, 6),
+      cone(0.44, 0.76, 0x24592e, 0, 0.62, 0, 7),
+      cone(0.31, 0.62, 0x2f6e3b, 0, 1.0, 0, 7)
     );
-    const sCap = cone(0.31, 0.32, 0xf7fbff, 0, 1.1, 0, 7);
+    const sCap = cone(0.32, 0.34, 0xf7fbff, 0, 1.14, 0, 7);
     sCap.visible = false;
     tr.add(makeSnowCap(sCap));
   } else {
-    // Érable ou Bouleau (tronc blanc pour bouleau)
     const isBirch = i % 3 === 1;
-    tr.add(cyl(0.05, 0.08, 0.45, isBirch ? 0xe6e1d5 : 0x5c3c24, 0, 0.22, 0, 6));
+    tr.add(cyl(0.05, 0.08, 0.48, isBirch ? 0xe8e3d8 : 0x5c3c24, 0, 0.24, 0, 6));
     const lMat1 = mat(0x3b873e, 0.9);
     const lMat2 = mat(0x58a84c, 0.9);
     deciduousLeaves.push({ m1: lMat1, m2: lMat2 });
-    const c1 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.38, 1), lMat1);
-    c1.position.set(0, 0.66, 0); c1.castShadow = true;
-    const c2 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.28, 1), lMat2);
-    c2.position.set(0.15, 0.88, 0.08); c2.castShadow = true;
+    const c1 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.4, 1), lMat1);
+    c1.position.set(0, 0.68, 0); c1.castShadow = true;
+    const c2 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.29, 1), lMat2);
+    c2.position.set(0.16, 0.92, 0.08); c2.castShadow = true;
     tr.add(c1, c2);
   }
   tr.scale.setScalar(scTree);
@@ -403,48 +501,55 @@ for (let i = 0; i < 64; i++) {
   sc.add(tr);
 }
 
-// Nuages flottants
+// Nuages volumétriques
 const clouds = [];
-for (let i = 0; i < 9; i++) {
+for (let i = 0; i < 14; i++) {
   const cg = new THREE.Group();
   const cMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, transparent: true, opacity: 0.86 });
   for (let j = 0; j < 3; j++) {
-    const puff = new THREE.Mesh(new THREE.DodecahedronGeometry(0.75 - j * 0.14, 1), cMat);
-    puff.position.set(j * 0.62 - 0.5, (j % 2) * 0.18, 0);
+    const puff = new THREE.Mesh(new THREE.DodecahedronGeometry(0.9 - j * 0.15, 1), cMat);
+    puff.position.set(j * 0.72 - 0.6, (j % 2) * 0.2, 0);
     cg.add(puff);
   }
-  cg.position.set(-12 + i * 3.8, 6.4 + (i % 2) * 1.1, -9 + (i % 3) * 6.5);
+  cg.position.set(-22 + i * 4.4, 8.2 + (i % 3) * 1.3, -18 + (i % 4) * 10);
   sc.add(cg);
   clouds.push(cg);
 }
 
-// Grand voilier français et canot d'écorce sur le Saint-Laurent
+// Grand voilier français à deux mâts + canot d'écorce sur le Saint-Laurent
 const ship = new THREE.Group();
 ship.add(
-  box(0.46, 0.2, 1.35, 0x5e381d, 0, 0.1, 0),
-  box(0.42, 0.16, 0.42, 0x784826, 0, 0.25, -0.4),
-  cyl(0.025, 0.025, 1.15, 0x3d2412, 0, 0.65, 0.08, 6),
-  box(0.03, 0.68, 0.62, 0xfaf6eb, 0, 0.72, 0.14),
-  box(0.02, 0.16, 0.26, 0x2b6cb0, 0, 1.18, -0.04)
+  box(0.56, 0.24, 1.75, 0x633b1e, 0, 0.12, 0, true, texWood),
+  box(0.5, 0.2, 0.52, 0x7d4b27, 0, 0.3, -0.52),
+  cyl(0.03, 0.03, 1.45, 0x3d2412, 0, 0.8, 0.12, 6),
+  cyl(0.024, 0.024, 1.15, 0x3d2412, 0, 0.66, -0.35, 6),
+  box(0.03, 0.84, 0.74, 0xfaf6eb, 0, 0.88, 0.18),
+  box(0.03, 0.62, 0.52, 0xfaf6eb, 0, 0.75, -0.3),
+  box(0.02, 0.2, 0.32, 0x2463a8, 0, 1.48, -0.02)
 );
-ship.position.set(-N/2 - 3.8, -1.0, -2.5);
+ship.position.set(-N/2 - 5.8, -1.56, -3.5);
 sc.add(ship);
+
+const canoe = new THREE.Group();
+canoe.add(box(0.18, 0.08, 0.72, 0xd9c7a3, 0, 0.04, 0));
+canoe.position.set(-N/2 - 2.9, -1.58, -1.5);
+sc.add(canoe);
 
 // Oiseaux dans le ciel
 const birds = [];
-for (let i = 0; i < 6; i++) {
+for (let i = 0; i < 10; i++) {
   const bg = new THREE.Group();
-  const w1 = box(0.2, 0.02, 0.06, 0x2a3640, -0.1, 0, 0, false);
-  const w2 = box(0.2, 0.02, 0.06, 0x2a3640, 0.1, 0, 0, false);
+  const w1 = box(0.22, 0.02, 0.06, 0x2a3640, -0.11, 0, 0, false);
+  const w2 = box(0.22, 0.02, 0.06, 0x2a3640, 0.11, 0, 0, false);
   bg.add(w1, w2);
-  bg.position.set(-6 + i * 2.4, 4.2 + (i % 2) * 0.6, -4 + i * 1.6);
+  bg.position.set(-12 + i * 3.0, 5.4 + (i % 2) * 0.8, -10 + i * 2.2);
   sc.add(bg);
   birds.push({ g: bg, w1, w2, phase: i * 1.3 });
 }
 
-// Petits habitants (colons et alliés) qui marchent dans la colonie
+// 20 habitants (colons et alliés) se promenant dans la ville
 const villagers = [];
-for (let i = 0; i < 8; i++) {
+for (let i = 0; i < 20; i++) {
   const vg = new THREE.Group();
   const coatColor = i % 3 === 0 ? 0x2b547e : (i % 3 === 1 ? 0x8c4a27 : 0xd4c29a);
   vg.add(
@@ -454,25 +559,25 @@ for (let i = 0; i < 8; i++) {
   vg.children[1].position.y = 0.24;
   vg.position.set((Math.random() - 0.5) * (N - 2), 0, (Math.random() - 0.5) * (N - 2));
   sc.add(vg);
-  villagers.push({ g: vg, tx: vg.position.x, tz: vg.position.z, wait: i * 0.8 });
+  villagers.push({ g: vg, tx: vg.position.x, tz: vg.position.z, wait: i * 0.45 });
 }
 
-// Flocons de neige (actifs en hiver)
+// Flocons de neige (hiver)
 const snowGeo = new THREE.BufferGeometry();
-const snowCount = 340;
+const snowCount = 650;
 const snowPos = new Float32Array(snowCount * 3);
 for (let i = 0; i < snowCount; i++) {
-  snowPos[i * 3] = (Math.random() - 0.5) * 24;
-  snowPos[i * 3 + 1] = Math.random() * 8;
-  snowPos[i * 3 + 2] = (Math.random() - 0.5) * 24;
+  snowPos[i * 3] = (Math.random() - 0.5) * 40;
+  snowPos[i * 3 + 1] = Math.random() * 11;
+  snowPos[i * 3 + 2] = (Math.random() - 0.5) * 40;
 }
 snowGeo.setAttribute("position", new THREE.BufferAttribute(snowPos, 3));
-const snowParticles = new THREE.Points(snowGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.12, transparent: true, opacity: 0.9 }));
+const snowParticles = new THREE.Points(snowGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.13, transparent: true, opacity: 0.92 }));
 snowParticles.visible = false;
 sc.add(snowParticles);
 
-// Fumée des cheminées et feux de camp
-const smokes = [];
+// Fumée des cheminées et drapeaux animés
+const smokes = [], flags = [];
 function addSmoke(parent, x, y, z) {
   const s = new THREE.Mesh(
     new THREE.SphereGeometry(0.075, 6, 6),
@@ -483,38 +588,43 @@ function addSmoke(parent, x, y, z) {
   smokes.push({ m: s, y0: y, phase: Math.random() * 6.28 });
 }
 
+// Matériau vitre lumineuse chaleureuse pour les fenêtres des maisons
+const winGlowMat = new THREE.MeshStandardMaterial({
+  color: 0xffe49e, emissive: 0xffb84d, emissiveIntensity: 0.45, roughness: 0.2, metalness: 0.6
+});
+
 // Modèles 3D architecturaux détaillés des 5 bâtiments
 function mk(t) {
   const g = new THREE.Group();
   const isSnow = SEASONS[S.sn % 4].snow;
   if (t === 0) {
-    // Maison québécoise authentique : solage en pierre des champs, murs crépis, colombages, vrai toit à pignons avec larmier, lucarne, volets bleus, galerie et cheminée
+    // Maison québécoise : solage pierre maçonnée, crépi blanc, colombages, toit à pignons en bardeaux, lucarne, vitres éclairées, volets bleus, galerie et cheminée
+    const w1 = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.15, 0.04), winGlowMat);
+    w1.position.set(-0.18, 0.31, 0.305);
+    const w2 = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.15, 0.04), winGlowMat);
+    w2.position.set(0.18, 0.31, 0.305);
+    const w3 = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.09, 0.04), winGlowMat);
+    w3.position.set(0, 0.63, 0.352);
+
     g.add(
-      box(0.8, 0.11, 0.68, 0x8b9094, 0, 0.055, 0, true, texRock),
+      box(0.82, 0.11, 0.7, 0x9aa0a6, 0, 0.055, 0, true, texRock),
       box(0.74, 0.36, 0.6, 0xf5efe0, 0, 0.29, 0),
-      // Colombages en bois
       box(0.04, 0.36, 0.62, 0x5c3a21, -0.35, 0.29, 0),
       box(0.04, 0.36, 0.62, 0x5c3a21, 0.35, 0.29, 0),
       box(0.75, 0.04, 0.62, 0x5c3a21, 0, 0.46, 0),
-      // Toit à deux versants avec débordement
-      gableRoof(0.84, 0.34, 0.68, isSnow ? 0xf7fbff : 0xffffff, 0, 0.47, 0, isSnow ? null : texShingle),
-      // Lucarne centrale
-      box(0.16, 0.15, 0.22, 0xf5efe0, 0, 0.62, 0.24),
-      gableRoof(0.2, 0.1, 0.25, isSnow ? 0xf7fbff : 0x8f3324, 0, 0.695, 0.24),
-      // Fenêtres et volets bleus
-      box(0.11, 0.15, 0.04, 0x263f54, -0.18, 0.31, 0.305),
+      gableRoof(0.86, 0.35, 0.7, isSnow ? 0xf7fbff : 0xffffff, 0, 0.47, 0, isSnow ? null : texShingle),
+      box(0.17, 0.15, 0.22, 0xf5efe0, 0, 0.62, 0.24),
+      gableRoof(0.21, 0.1, 0.25, isSnow ? 0xf7fbff : 0x8f3324, 0, 0.695, 0.24),
+      w1, w2, w3,
       box(0.04, 0.15, 0.045, 0x3b6e9c, -0.25, 0.31, 0.305),
-      box(0.11, 0.15, 0.04, 0x263f54, 0.18, 0.31, 0.305),
       box(0.04, 0.15, 0.045, 0x3b6e9c, 0.25, 0.31, 0.305),
-      // Porte en bois et galerie avant
       box(0.14, 0.24, 0.04, 0x5c361c, 0, 0.23, 0.305),
-      box(0.76, 0.05, 0.16, 0x7d5330, 0, 0.09, 0.36, true, texWood),
-      // Cheminée en pierre latérale
-      box(0.14, 0.82, 0.16, 0x80858a, 0.36, 0.41, -0.05, true, texRock)
+      box(0.78, 0.05, 0.17, 0x855934, 0, 0.09, 0.36, true, texWood),
+      box(0.15, 0.84, 0.16, 0x8b9094, 0.36, 0.42, -0.05, true, texRock)
     );
-    addSmoke(g, 0.36, 0.88, -0.05);
+    addSmoke(g, 0.36, 0.9, -0.05);
   } else if (t === 1) {
-    // Ferme seigneuriale : champ labouré, rangs de blé, grange rouge à toit pignon, silo en pierre, meule de foin et clôture
+    // Ferme seigneuriale : terre labourée, sillons de blé doré, grange rouge à pignons, silo en pierre et clôture
     g.add(box(0.95, 0.04, 0.95, isSnow ? 0xe8f1f7 : 0x6b4d30, 0, 0.02, 0));
     for (let r = -2; r <= 1; r++) {
       g.add(box(0.48, 0.08, 0.1, isSnow ? 0xdbe8f0 : 0xe8c546, -0.19, 0.06, r * 0.21));
@@ -523,13 +633,13 @@ function mk(t) {
       box(0.38, 0.32, 0.46, 0xa83e28, 0.23, 0.19, 0.16),
       gableRoof(0.44, 0.22, 0.5, isSnow ? 0xf7fbff : 0x593c26, 0.23, 0.35, 0.16),
       box(0.14, 0.2, 0.03, 0x452b18, 0.23, 0.14, 0.395),
-      cyl(0.1, 0.1, 0.44, 0x8b9094, 0.27, 0.24, -0.22, 10, texRock),
+      cyl(0.1, 0.1, 0.44, 0x9aa0a6, 0.27, 0.24, -0.22, 10, texRock),
       cone(0.12, 0.14, isSnow ? 0xf7fbff : 0x4a3321, 0.27, 0.53, -0.22, 10),
       box(0.9, 0.05, 0.03, 0x6b4423, 0, 0.09, 0.45),
       box(0.9, 0.05, 0.03, 0x6b4423, 0, 0.16, 0.45)
     );
   } else if (t === 2) {
-    // Comptoir de traite : bâtiment en bois rond, galerie couverte sur poteaux, tonneaux, caisses et rack de peaux de castor
+    // Comptoir de traite : bois rond, galerie couverte sur poteaux, tonneaux, caisses et peaux de castor
     g.add(
       box(0.88, 0.07, 0.88, 0x593d24, 0, 0.035, 0),
       box(0.76, 0.42, 0.52, 0x9c6b3e, 0, 0.28, -0.08, true, texWood),
@@ -543,34 +653,41 @@ function mk(t) {
       cyl(0.11, 0.11, 0.02, 0x4a2e19, 0.22, 0.3, 0.19, 10)
     );
   } else if (t === 3) {
-    // Fort en pierre : remparts crénelés, 4 bastions d'angle, porte fortifiée, canons et drapeau fleurdelisé
+    // Fort en pierre maçonnée : remparts crénelés, 4 bastions d'angle, porte fortifiée, canons et drapeau fleurdelisé animé
     g.add(
-      box(0.88, 0.44, 0.88, 0x8f9599, 0, 0.22, 0, true, texRock),
-      box(0.72, 0.5, 0.72, 0x73797e, 0, 0.25, 0, true, texRock),
+      box(0.88, 0.44, 0.88, 0x9aa0a6, 0, 0.22, 0, true, texRock),
+      box(0.72, 0.5, 0.72, 0x7e858c, 0, 0.25, 0, true, texRock),
       box(0.22, 0.28, 0.06, 0x4a3019, 0, 0.16, 0.44),
       cyl(0.03, 0.04, 0.24, 0x222629, -0.18, 0.47, 0.45, 6),
       cyl(0.03, 0.04, 0.24, 0x222629, 0.18, 0.47, 0.45, 6)
     );
     [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(p => {
       g.add(
-        cyl(0.13, 0.15, 0.64, 0x7d8388, p[0] * 0.41, 0.32, p[1] * 0.41, 8, texRock),
+        cyl(0.13, 0.15, 0.64, 0x8b9196, p[0] * 0.41, 0.32, p[1] * 0.41, 8, texRock),
         cone(0.18, 0.23, isSnow ? 0xf7fbff : 0x35495c, p[0] * 0.41, 0.74, p[1] * 0.41, 8)
       );
     });
+    const flagMesh = box(0.28, 0.16, 0.02, 0x2463a8, 0.14, 0.98, 0);
+    flags.push(flagMesh);
     g.add(
       cyl(0.016, 0.016, 0.6, 0x3b2614, 0, 0.78, 0, 6),
-      box(0.28, 0.16, 0.02, 0x2463a8, 0.14, 0.98, 0)
+      flagMesh
     );
   } else if (t === 4) {
-    // Campement allié autochtone : wigwams en écorce de bouleau, canot d'écorce, séchoir et feu de camp
+    // Campement allié autochtone : wigwams en écorce de bouleau, canot, feu de camp lumineux
+    const fireGlow = new THREE.Mesh(
+      new THREE.ConeGeometry(0.08, 0.2, 6),
+      new THREE.MeshBasicMaterial({ color: 0xff8822 })
+    );
+    fireGlow.position.set(0.2, 0.13, 0.22);
     g.add(
       cone(0.32, 0.72, 0xebe1c7, -0.22, 0.36, -0.14, 10),
       cone(0.25, 0.56, 0xdfd0ae, 0.22, 0.28, -0.18, 10),
       box(0.46, 0.09, 0.14, 0x9c6e40, -0.12, 0.06, 0.32),
       cyl(0.1, 0.12, 0.06, 0x545454, 0.2, 0.03, 0.22, 8),
-      cone(0.07, 0.18, 0xff7722, 0.2, 0.12, 0.22, 6)
+      fireGlow
     );
-    addSmoke(g, 0.2, 0.24, 0.22);
+    addSmoke(g, 0.2, 0.25, 0.22);
   }
   return g;
 }
@@ -591,20 +708,23 @@ function rebuild() {
   Object.values(bm).forEach(m => sc.remove(m));
   for (const k in bm) delete bm[k];
   smokes.length = 0;
+  flags.length = 0;
   S.g.forEach((t, i) => t >= 0 && put(i, t, false));
 }
 
 function applySeason() {
   const s = SEASONS[S.sn % SEASONS.length];
-  sc.background.setHex(s.sky);
+  skyUniforms.topColor.value.setHex(s.skyTop);
+  skyUniforms.bottomColor.value.setHex(s.skyBot);
   sc.fog.color.setHex(s.fog);
   const gTex = s.snow ? texSnowGround : (S.sn % 4 === 2 ? texGrassAutumn : (S.sn % 4 === 1 ? texGrassSummer : texGrassSpring));
-  groundMat.map = gTex; groundMat.needsUpdate = true;
+  groundMat.map = gTex; groundMat.bumpMap = gTex; groundMat.needsUpdate = true;
   hinterMat.map = gTex; hinterMat.needsUpdate = true;
   waterMat.color.setHex(s.water);
-  waterMat.roughness = s.ice ? 0.65 : 0.22;
+  waterMat.roughness = s.ice ? 0.65 : 0.15;
   dl.color.setHex(s.sun);
   dl.intensity = s.sunInt;
+  winGlowMat.emissiveIntensity = (S.sn % 4 === 2 || S.sn % 4 === 3) ? 0.78 : 0.35;
   deciduousLeaves.forEach(l => {
     l.m1.color.setHex(s.leaf1);
     l.m2.color.setHex(s.leaf2);
@@ -615,7 +735,7 @@ function applySeason() {
   rebuild();
 }
 
-// Curseurs 3D sur la grille (survol + sélection de déplacement)
+// Curseurs 3D sur la grille
 const hoverTile = new THREE.Mesh(
   new THREE.PlaneGeometry(0.94, 0.94),
   new THREE.MeshBasicMaterial({ color: 0xe0b956, transparent: true, opacity: 0.45, side: THREE.DoubleSide })
@@ -636,7 +756,7 @@ selectedTile.visible = false;
 sc.add(selectedTile);
 
 // Caméra avec rotation (clic gauche) + déplacement panoramique (clic droit ou WASD)
-let th = 0.78, ph = 0.86, di = 18.5;
+let th = 0.78, ph = 0.85, di = 29.0;
 let targetX = 0, targetZ = 0;
 function cam_() {
   cam.position.set(
@@ -675,14 +795,12 @@ addEventListener("pointermove", e => {
     const dx = e.clientX - dn[0], dy = e.clientY - dn[1];
     mv += Math.abs(dx) + Math.abs(dy);
     if (btnMode === 2 || e.shiftKey) {
-      // Déplacement panoramique (Pan)
       const spd = di * 0.0014;
       targetX = Math.max(-N/2, Math.min(N/2, targetX - (dx * Math.cos(th) + dy * Math.sin(th)) * spd));
       targetZ = Math.max(-N/2, Math.min(N/2, targetZ - (-dx * Math.sin(th) + dy * Math.cos(th)) * spd));
     } else {
-      // Orbite autour du plateau
       th -= dx * 0.008;
-      ph = Math.max(0.32, Math.min(1.28, ph - dy * 0.006));
+      ph = Math.max(0.28, Math.min(1.28, ph - dy * 0.006));
     }
     dn = [e.clientX, e.clientY];
   }
@@ -709,7 +827,7 @@ addEventListener("pointerup", e => {
 });
 R.domElement.addEventListener("wheel", e => {
   e.preventDefault();
-  di = Math.max(6.5, Math.min(30, di + e.deltaY * 0.012));
+  di = Math.max(6.5, Math.min(48, di + e.deltaY * 0.015));
 }, { passive: false });
 
 function updateSelectionRing() {
@@ -726,7 +844,6 @@ function click(e) {
   const i = getCell(e);
   if (i < 0) return;
 
-  // Outil 1 : Déplacer un bâtiment
   if (sel === "move") {
     if (movingFrom < 0) {
       if (S.g[i] < 0) return toast("Clique sur un bâtiment à déplacer.");
@@ -747,7 +864,6 @@ function click(e) {
         ui();
         return toast("Nouveau bâtiment sélectionné!");
       }
-      // Déplacement vers la case libre i
       S.g[i] = S.g[movingFrom];
       S.rot[i] = S.rot[movingFrom] || 0;
       S.g[movingFrom] = -1;
@@ -761,7 +877,6 @@ function click(e) {
     }
   }
 
-  // Outil 2 : Pivoter un bâtiment de 90°
   if (sel === "rot") {
     if (S.g[i] < 0) return toast("Clique sur un bâtiment pour le pivoter.");
     S.rot[i] = ((S.rot[i] || 0) + 1) % 4;
@@ -770,7 +885,6 @@ function click(e) {
     return toast("🔄 Bâtiment pivoté!");
   }
 
-  // Outil 3 : Démolir un bâtiment (+50% remboursement)
   if (sel === "del") {
     if (S.g[i] < 0) return toast("Aucun bâtiment sur cette case.");
     const refund = Math.floor(TY[S.g[i]][2] / 2);
@@ -783,7 +897,6 @@ function click(e) {
     return toast(`🗑️ Bâtiment démoli (+${refund} livres)`);
   }
 
-  // Construction normale
   if (S.g[i] >= 0) return toast("Case occupée (utilise ✋ Déplacer pour la bouger)");
   if (S.ap < 1) return toast("Plus d’actions : termine l’ère");
   if (S.l < TY[sel][2]) return toast("Pas assez de livres");
@@ -796,7 +909,6 @@ function click(e) {
   ui();
 }
 
-// Raccourcis clavier : R pour pivoter, WASD / Flèches pour déplacer la caméra
 const keysPressed = {};
 addEventListener("keydown", e => {
   if (document.activeElement && document.activeElement.tagName === "INPUT") return;
@@ -813,8 +925,7 @@ let clock = 0;
   requestAnimationFrame(loop);
   clock += 0.016;
 
-  // Déplacement caméra au clavier (WASD / Flèches)
-  const panSpd = 0.14;
+  const panSpd = 0.22;
   if (keysPressed["w"] || keysPressed["arrowup"])    { targetX -= Math.sin(th) * panSpd; targetZ -= Math.cos(th) * panSpd; }
   if (keysPressed["s"] || keysPressed["arrowdown"])  { targetX += Math.sin(th) * panSpd; targetZ += Math.cos(th) * panSpd; }
   if (keysPressed["a"] || keysPressed["arrowleft"])  { targetX -= Math.cos(th) * panSpd; targetZ += Math.sin(th) * panSpd; }
@@ -824,25 +935,38 @@ let clock = 0;
 
   const curS = SEASONS[S.sn % 4];
   if (!curS.ice) {
-    waterMat.color.setHSL(0.57, 0.62, 0.37 + Math.sin(clock * 1.6) * 0.02);
-    ship.position.z = Math.sin(clock * 0.3) * 5;
-    ship.rotation.z = Math.sin(clock * 2.2) * 0.05;
+    const wArr = waterGeo.attributes.position.array;
+    for (let i = 0; i < wArr.length; i += 3) {
+      wArr[i + 2] = waterBasePos[i + 2] + Math.sin(clock * 2.2 + waterBasePos[i] * 0.45 + waterBasePos[i + 1] * 0.35) * 0.08;
+    }
+    waterGeo.attributes.position.needsUpdate = true;
+    waterMat.color.setHSL(0.57, 0.68, 0.35 + Math.sin(clock * 1.5) * 0.02);
+    foamBars.forEach(f => {
+      f.m.scale.x = 0.8 + Math.sin(clock * 2.5 + f.phase) * 0.35;
+      f.m.material.opacity = 0.28 + Math.sin(clock * 2.5 + f.phase) * 0.18;
+    });
+    ship.position.z = Math.sin(clock * 0.22) * 10;
+    ship.rotation.z = Math.sin(clock * 2.1) * 0.05;
+    canoe.position.z = -2 + Math.cos(clock * 0.42) * 7;
+    canoe.rotation.z = Math.cos(clock * 2.8) * 0.06;
   } else {
-    ship.position.z = -2;
+    ship.position.z = -3.5;
     ship.rotation.z = 0.03;
   }
   clouds.forEach((c, idx) => {
-    c.position.x += 0.004 + idx * 0.001;
-    if (c.position.x > 16) c.position.x = -16;
+    c.position.x += 0.005 + idx * 0.001;
+    if (c.position.x > 28) c.position.x = -28;
   });
   birds.forEach(b => {
-    b.g.position.x += 0.028;
-    if (b.g.position.x > 14) b.g.position.x = -14;
+    b.g.position.x += 0.035;
+    if (b.g.position.x > 24) b.g.position.x = -24;
     const flap = Math.sin(clock * 7 + b.phase) * 0.35;
     b.w1.rotation.z = flap;
     b.w2.rotation.z = -flap;
   });
-  // Animation des petits habitants
+  flags.forEach((f, idx) => {
+    f.rotation.y = Math.sin(clock * 5 + idx) * 0.24;
+  });
   villagers.forEach(v => {
     if (v.wait > 0) { v.wait -= 0.016; return; }
     const dx = v.tx - v.g.position.x, dz = v.tz - v.g.position.z;
@@ -852,17 +976,17 @@ let clock = 0;
       v.tz = (Math.random() - 0.5) * (N - 1.5);
       v.wait = 1 + Math.random() * 2;
     } else {
-      v.g.position.x += (dx / dist) * 0.012;
-      v.g.position.z += (dz / dist) * 0.012;
+      v.g.position.x += (dx / dist) * 0.015;
+      v.g.position.z += (dz / dist) * 0.015;
       v.g.position.y = Math.abs(Math.sin(clock * 10)) * 0.025;
     }
   });
   if (curS.snow) {
     const arr = snowGeo.attributes.position.array;
     for (let i = 0; i < snowCount; i++) {
-      arr[i * 3 + 1] -= 0.032;
-      arr[i * 3] += Math.sin(clock + i) * 0.004;
-      if (arr[i * 3 + 1] < 0) arr[i * 3 + 1] = 8;
+      arr[i * 3 + 1] -= 0.035;
+      arr[i * 3] += Math.sin(clock + i) * 0.005;
+      if (arr[i * 3 + 1] < 0) arr[i * 3 + 1] = 11;
     }
     snowGeo.attributes.position.needsUpdate = true;
   }
