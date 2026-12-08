@@ -64,7 +64,7 @@ button:active{transform:scale(.95)}
 .adm-help code{color:var(--or);background:#2b1e33;padding:1px 5px;border-radius:4px}
 #admin input{width:100%;font:inherit;background:#0f2230;color:var(--tx);border:1px solid var(--mut);border-radius:6px;padding:7px 9px;margin-top:4px}
 #admin pre{white-space:pre-wrap;max-height:140px;overflow:auto;margin:6px 0 0;color:#9ee6b8}
-#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--or);color:#1a1405;padding:9px 16px;border-radius:8px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .25s;z-index:9;box-shadow:0 4px 14px #0006}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--or);color:#1a1405;padding:9px 16px;border-radius:8px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .25s;z-index:9;box-shadow:0 4px 14px #0006;max-width:92vw;text-align:center}
 #toast.on{opacity:1}
 .egg{position:fixed;font-size:2.1rem;background:none;border:0;z-index:7;filter:drop-shadow(0 3px 6px #0008);animation:bob 1.2s infinite alternate}
 @keyframes bob{from{transform:translateY(0)}to{transform:translateY(-7px)}}
@@ -113,7 +113,11 @@ const GOOGLE_CLIENT_ID = "795693154426-jqh9jqetdk65kfmpe5ll2sv7k3p8c9j3.apps.goo
 const firebaseConfig = {
   apiKey: "AIzaSyA49wYJTZ1UOpGY4BwpGKogfWzTrheg-a0",
   authDomain: "projet-histoire-af152.firebaseapp.com",
-  projectId: "projet-histoire-af152"
+  projectId: "projet-histoire-af152",
+  storageBucket: "projet-histoire-af152.firebasestorage.app",
+  messagingSenderId: "336463564811",
+  appId: "1:336463564811:web:bc7db20b88c426476bb70e",
+  measurementId: "G-FF9MEWP8GX"
 };
 const ADMIN = "asselinj24@emm.qc.ca", KEY = "nf3d_save_v13";
 
@@ -239,12 +243,15 @@ function migrateSave(data) {
 }
 
 try {
-  if (firebaseConfig.apiKey && !firebaseConfig.apiKey.startsWith("YOUR_")) {
+  if (!firebase.apps.length) {
     firebase.initializeApp(firebaseConfig);
-    auth = firebase.auth();
-    db = firebase.firestore();
   }
-} catch (e) { console.error(e); }
+  auth = firebase.auth();
+  auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(console.warn);
+  db = firebase.firestore();
+} catch (e) {
+  console.error("Erreur init Firebase:", e);
+}
 
 try {
   const s = localStorage.getItem(KEY);
@@ -256,7 +263,7 @@ const save = () => {
   if (db && user && user.uid) {
     db.collection("saves3d").doc(user.uid).set({
       ...S, name: user.displayName || "", email: user.email || "", updated: Date.now()
-    }).catch(console.error);
+    }).catch(e => console.warn("Sauvegarde cloud:", e.code));
   }
 };
 const toast = m => {
@@ -264,7 +271,7 @@ const toast = m => {
   t.textContent = m;
   t.classList.add("on");
   clearTimeout(toast.h);
-  toast.h = setTimeout(() => t.classList.remove("on"), 3000);
+  toast.h = setTimeout(() => t.classList.remove("on"), 3600);
 };
 const cnt = () => {
   const c = Array(TY.length).fill(0);
@@ -399,7 +406,6 @@ dl.shadow.bias = -0.0003;
 dl.shadow.normalBias = 0.02;
 sc.add(dl);
 
-// Lumière d'appoint côté fleuve pour faire ressortir les reliefs et les coques de navires
 const fillLight = new THREE.DirectionalLight(0x9bd2ff, 0.38);
 fillLight.position.set(-34, 18, -18);
 sc.add(fillLight);
@@ -895,7 +901,6 @@ function mk(t) {
   const isIce = SEASONS[S.sn % 4].ice;
 
   if (t === 0) {
-    // Petite maison
     g.add(
       box(0.54, 0.08, 0.48, 0x8b9094, 0, 0.04, 0, true, texRock),
       box(0.48, 0.28, 0.42, 0x9c6b3e, 0, 0.22, 0, true, texWood),
@@ -905,7 +910,6 @@ function mk(t) {
     );
     addSmoke(g, 0.22, 0.62, -0.05);
   } else if (t === 1) {
-    // Maison canadienne traditionnelle
     const w1 = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.15, 0.03), winGlowMat);
     w1.position.set(-0.18, 0.31, 0.305);
     const w2 = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.15, 0.03), winGlowMat);
@@ -920,7 +924,6 @@ function mk(t) {
     );
     addSmoke(g, 0.36, 0.9, -0.05);
   } else if (t === 2) {
-    // Grande maison bourgeoise à deux étages
     g.add(
       box(0.94, 0.12, 0.84, 0x8a9096, 0, 0.06, 0, true, texRock),
       box(0.88, 0.62, 0.76, 0xf2ead7, 0, 0.43, 0, true, texRock),
@@ -938,7 +941,6 @@ function mk(t) {
     });
     addSmoke(g, 0.40, 1.05, 0);
   } else if (t === 3) {
-    // Ferme des années 1600
     g.add(
       box(0.96, 0.04, 0.96, isSnow ? 0xe8f1f7 : 0x5c3e24, 0, 0.02, 0),
       box(0.44, 0.06, 0.11, isSnow ? 0xdbe8f0 : 0xd9b338, -0.22, 0.05, -0.28),
@@ -955,7 +957,6 @@ function mk(t) {
     );
     addSmoke(g, 0.38, 0.60, -0.24);
   } else if (t === 4) {
-    // Moulin à vent
     g.add(
       cyl(0.24, 0.32, 0.86, 0xd9d2c5, 0, 0.43, 0, 12, texRock),
       cone(0.30, 0.32, isSnow ? 0xf7fbff : 0x6b3e26, 0, 1.02, 0, 12),
@@ -974,7 +975,6 @@ function mk(t) {
     blades.rotation.z = 0.4;
     g.add(blades);
   } else if (t === 5) {
-    // Forge
     const fire = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.14, 0.16), new THREE.MeshBasicMaterial({ color: 0xff5511 }));
     fire.position.set(-0.22, 0.20, 0.24);
     g.add(
@@ -987,7 +987,6 @@ function mk(t) {
     );
     addSmoke(g, -0.24, 0.96, 0.18);
   } else if (t === 6) {
-    // Comptoir
     g.add(
       box(0.88, 0.07, 0.88, 0x593d24, 0, 0.036, 0),
       box(0.76, 0.42, 0.52, 0x9c6b3e, 0, 0.281, -0.08, true, texWood),
@@ -996,13 +995,11 @@ function mk(t) {
       box(0.24, 0.14, 0.18, 0x52341e, 0.18, 0.142, 0.28)
     );
   } else if (t === 7) {
-    // ===== CHANTIER NAVAL AMÉLIORÉ =====
-    // Quai et cale sèche inclinée en pierre + traverses en bois
+    // Chantier naval détaillé
     g.add(
       box(0.96, 0.07, 0.96, 0x7d8287, 0, 0.035, 0, true, texRock),
       box(0.54, 0.05, 0.90, 0x5e3c1f, -0.18, 0.08, 0, true, texWood)
     );
-    // Traverses de lancement & échafaudages latéraux
     for (let rz = -0.34; rz <= 0.34; rz += 0.17) {
       g.add(box(0.46, 0.035, 0.04, 0x3b2412, -0.18, 0.115, rz));
     }
@@ -1014,29 +1011,24 @@ function mk(t) {
         box(0.03, 0.025, 0.62, 0x7d532f, sx, 0.48, 0, true, texWood)
       );
     });
-
-    // Coque de navire en construction avec membrures apparentes, quille, poupe et beaupré
     const hull = new THREE.Group();
     hull.add(
       box(0.32, 0.18, 0.72, 0x9c6b3e, 0, 0.14, 0, true, texWood),
       box(0.36, 0.05, 0.76, 0x6e4422, 0, 0.24, 0, true, texWood),
-      box(0.30, 0.12, 0.22, 0x87522b, 0, 0.30, -0.25, true, texWood), // Gaillard arrière
-      box(0.10, 0.08, 0.28, 0x6e4422, 0, 0.24, 0.44) // Proue + beaupré
+      box(0.30, 0.12, 0.22, 0x87522b, 0, 0.30, -0.25, true, texWood),
+      box(0.10, 0.08, 0.28, 0x6e4422, 0, 0.24, 0.44)
     );
-    // Membrures (côtes de bois courbées)
     for (let fz = -0.26; fz <= 0.28; fz += 0.11) {
       hull.add(box(0.39, 0.16, 0.025, 0x4d3018, 0, 0.26, fz));
     }
-    // Mât principal en cours de pose
     hull.add(
       cyl(0.022, 0.028, 0.68, 0x4a2e16, 0, 0.46, 0.04, 7),
       box(0.34, 0.025, 0.025, 0x4a2e16, 0, 0.68, 0.04)
     );
-    hull.rotation.x = 0.06; // Légèrement incliné sur sa cale
+    hull.rotation.x = 0.06;
     hull.position.set(-0.18, 0.08, 0);
     g.add(hull);
 
-    // Atelier du charpentier de marine avec toit en bardeaux et fenêtre éclairée
     const shopWin = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.12, 0.12), winGlowMat);
     shopWin.position.set(0.135, 0.28, -0.12);
     g.add(
@@ -1046,21 +1038,18 @@ function mk(t) {
       shopWin
     );
 
-    // Grande grue de levage pivotante avec poulie et poutre de chêne suspendue
     const craneArm = box(0.46, 0.04, 0.04, 0x3b2412, -0.22, 0.86, 0.34);
     craneArm.rotation.z = 0.18;
     g.add(
       cyl(0.035, 0.05, 0.84, 0x3b2412, -0.40, 0.46, 0.34, 7),
       craneArm,
-      cyl(0.008, 0.008, 0.24, 0xd8c39e, -0.04, 0.76, 0.34, 5), // Cordage
-      box(0.24, 0.04, 0.05, 0x9c6b3e, -0.04, 0.63, 0.34), // Poutre suspendue
-      // Tonneaux et pile de planches sur le quai
+      cyl(0.008, 0.008, 0.24, 0xd8c39e, -0.04, 0.76, 0.34, 5),
+      box(0.24, 0.04, 0.05, 0x9c6b3e, -0.04, 0.63, 0.34),
       cyl(0.06, 0.06, 0.14, 0x8a5a32, 0.28, 0.14, 0.34, 8),
       cyl(0.06, 0.06, 0.14, 0x754926, 0.39, 0.14, 0.32, 8),
       box(0.26, 0.09, 0.14, 0xa87644, 0.28, 0.11, -0.44, true, texWood)
     );
   } else if (t === 8) {
-    // Canon défensif
     const barrel = cyl(0.075, 0.095, 0.68, 0x222629, 0, 0.30, 0.06, 10);
     barrel.rotation.x = Math.PI / 2 - 0.12;
     g.add(
@@ -1072,7 +1061,6 @@ function mk(t) {
     );
     barrel.rotation.z = Math.PI / 2;
   } else if (t === 9) {
-    // Palissade
     g.add(
       box(0.96, 0.06, 0.28, 0x5c3c20, 0, 0.03, 0, true, texWood),
       box(0.96, 0.05, 0.22, 0x7d532f, 0, 0.34, -0.06, true, texWood)
@@ -1085,7 +1073,6 @@ function mk(t) {
       );
     }
   } else if (t === 10) {
-    // Château milieu
     g.add(
       box(0.98, 0.72, 0.58, 0xb8bec4, 0, 0.36, 0, true, texRock),
       box(0.98, 0.08, 0.66, 0x8f969c, 0, 0.74, 0, true, texRock),
@@ -1098,7 +1085,6 @@ function mk(t) {
       );
     });
   } else if (t === 11) {
-    // Château coin
     g.add(
       cyl(0.34, 0.38, 1.05, 0xaab1b8, -0.12, 0.52, 0.12, 14, texRock),
       cone(0.42, 0.44, isSnow ? 0xf7fbff : 0x243b57, -0.12, 1.26, 0.12, 14),
@@ -1109,7 +1095,6 @@ function mk(t) {
     flags.push(castleFlag);
     g.add(cyl(0.018, 0.018, 0.42, 0x3b2614, -0.12, 1.48, 0.12, 6), castleFlag);
   } else if (t === 12) {
-    // Fort
     g.add(
       box(0.88, 0.44, 0.88, 0x9aa0a6, 0, 0.222, 0, true, texRock),
       box(0.72, 0.5, 0.72, 0x7e858c, 0, 0.252, 0, true, texRock),
@@ -1122,7 +1107,6 @@ function mk(t) {
       );
     });
   } else if (t === 13) {
-    // Manoir seigneurial
     g.add(
       box(0.96, 0.12, 0.86, 0x7d8287, 0, 0.06, 0, true, texRock),
       box(0.90, 0.56, 0.76, 0xf7f1e1, 0, 0.40, 0, true, texRock),
@@ -1133,7 +1117,6 @@ function mk(t) {
     );
     addSmoke(g, -0.36, 1.02, 0);
   } else if (t === 14) {
-    // Église
     g.add(
       box(0.68, 0.52, 0.88, 0xf7f4eb, 0, 0.26, 0, true, texRock),
       gableRoof(0.76, 0.34, 0.94, isSnow ? 0xf7fbff : 0x4d5a66, 0, 0.52, 0),
@@ -1144,7 +1127,6 @@ function mk(t) {
       box(0.15, 0.26, 0.04, 0x4a2c15, 0, 0.14, 0.485)
     );
   } else if (t === 15) {
-    // Campement
     const fireGlow = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.2, 6), new THREE.MeshBasicMaterial({ color: 0xff8822 }));
     fireGlow.position.set(0.2, 0.13, 0.22);
     g.add(
@@ -1901,54 +1883,84 @@ $("logo").onclick = () => {
   if (lc >= 7) { lc = 0; localAdmin = !localAdmin; admin(); toast(localAdmin ? "🛠️ Panneau Admin activé" : "Panneau Admin masqué"); }
 };
 
-/* ===== CONNEXION GOOGLE & ÉVÉNEMENT GLOBAL FIRESTORE ===== */
-function parseJwt(token) {
-  const b64 = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
-  return JSON.parse(decodeURIComponent(atob(b64).split("").map(c => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2)).join("")));
+/* ===== CONNEXION GOOGLE PERSISTANTE & ÉVÉNEMENT GLOBAL FIRESTORE ===== */
+function formatAuthError(err) {
+  if (!err || !err.code) return "Erreur de connexion Google.";
+  if (err.code === "auth/unauthorized-domain") {
+    return `Domaine non autorisé (${location.hostname}) : ajoute-le dans Firebase > Authentication > Settings > Authorized domains.`;
+  }
+  if (err.code === "auth/operation-not-allowed") {
+    return "Active le fournisseur Google dans Firebase > Authentication > Sign-in method.";
+  }
+  if (err.code === "auth/popup-blocked") {
+    return "Popup bloquée par le navigateur : autorise les popups pour ce site.";
+  }
+  if (err.code === "auth/popup-closed-by-user") {
+    return "Fenêtre de connexion fermée avant la fin.";
+  }
+  return `Erreur Google (${err.code}) : ${err.message}`;
 }
-function onGoogleUser(u) {
-  user = u;
-  toast("Connecté : " + (u.displayName || u.email));
-  admin(); ui();
-}
+
 window.addEventListener("load", () => {
-  if (window.google && google.accounts && google.accounts.id) {
-    google.accounts.id.initialize({
-      client_id: GOOGLE_CLIENT_ID,
-      callback: (resp) => {
-        if (auth) {
-          const cred = firebase.auth.GoogleAuthProvider.credential(resp.credential);
-          auth.signInWithCredential(cred).catch(() => {
-            const p = parseJwt(resp.credential);
-            onGoogleUser({ uid: p.sub, displayName: p.name, email: p.email, photoURL: p.picture });
-          });
-        } else {
-          const p = parseJwt(resp.credential);
-          onGoogleUser({ uid: p.sub, displayName: p.name, email: p.email, photoURL: p.picture });
+  if (window.google && google.accounts && google.accounts.id && auth) {
+    try {
+      google.accounts.id.initialize({
+        client_id: GOOGLE_CLIENT_ID,
+        callback: async (resp) => {
+          try {
+            await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+            const cred = firebase.auth.GoogleAuthProvider.credential(resp.credential);
+            await auth.signInWithCredential(cred);
+          } catch (err) {
+            toast(formatAuthError(err));
+          }
         }
-      }
-    });
+      });
+    } catch (e) {}
   }
 });
-$("login").onclick = () => {
-  if (user) { if (auth && auth.currentUser) auth.signOut(); user = null; admin(); ui(); return toast("Déconnecté"); }
-  if (auth) {
-    auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(() => {
-      if (window.google && google.accounts && google.accounts.id) google.accounts.id.prompt();
-    });
-  } else if (window.google && google.accounts && google.accounts.id) google.accounts.id.prompt();
+
+$("login").onclick = async () => {
+  if (!auth) return toast("Firebase Auth non initialisé.");
+  if (user || auth.currentUser) {
+    await auth.signOut();
+    user = null;
+    admin(); ui();
+    return toast("Déconnecté.");
+  }
+  try {
+    await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+    const provider = new firebase.auth.GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: "select_account" });
+    await auth.signInWithPopup(provider);
+  } catch (err) {
+    console.error("Connexion Google:", err);
+    toast(formatAuthError(err));
+    if (err.code === "auth/popup-blocked" && window.google && google.accounts && google.accounts.id) {
+      google.accounts.id.prompt();
+    }
+  }
 };
+
 if (auth) {
   auth.onAuthStateChanged(async u => {
+    user = u || null;
     if (u) {
-      user = u;
+      toast("Connecté : " + (u.displayName || u.email));
       try {
         const d = await db.collection("saves3d").doc(u.uid).get();
-        if (d.exists) { S = migrateSave(d.data()); applySeason(); toast("Sauvegarde cloud chargée"); }
-        else save();
-      } catch (e) {}
+        if (d.exists) {
+          S = migrateSave(d.data());
+          applySeason();
+        } else {
+          save();
+        }
+      } catch (e) {
+        console.warn("Lecture sauvegarde cloud:", e.code, e.message);
+      }
     }
-    admin(); ui();
+    admin();
+    ui();
   });
 }
 
@@ -1960,7 +1972,6 @@ if (db) {
     const data = doc.data();
     if (!data || !data.eventId) { firstGlobalSnap = false; return; }
 
-    // Ignore les événements vieux de plus de 90 secondes à l'ouverture initiale de la page
     const isFreshEvent = !data.timestamp || (Date.now() - data.timestamp < 90000);
     if (firstGlobalSnap && !isFreshEvent) {
       firstGlobalSnap = false;
@@ -1976,7 +1987,7 @@ if (db) {
       toast("📢 L'administrateur a déclenché une attaque anglaise pour tous les joueurs connectés!");
       startEnglishBattle(true);
     }
-  }, err => console.warn("Listener globalEvents:", err.message));
+  }, err => console.warn("Listener globalEvents:", err.code, err.message));
 }
 
 /* ===== PANNEAU ADMIN ===== */
@@ -2047,7 +2058,7 @@ async function run(s) {
         });
         o.textContent = "🌍 Événement envoyé à TOUS les joueurs connectés (Firestore) + déclenché chez toi!";
       } else {
-        o.textContent = "⚠️ Clé Firebase non configurée (remplace YOUR_API_KEY) : événement déclenché localement.";
+        o.textContent = "⚠️ Firestore non initialisé : événement déclenché localement.";
       }
       save(); ui();
       return;
@@ -2060,7 +2071,13 @@ async function run(s) {
       o.textContent = "✅ Partie réinitialisée.";
     } else { o.textContent = "❌ Commande inconnue."; return; }
     save(); ui();
-  } catch (e) { o.textContent = "Erreur : " + e.message; }
+  } catch (e) {
+    if (e.code === "permission-denied") {
+      o.textContent = "❌ Permission refusée par Firestore : vérifie l'onglet Rules dans Firestore Database.";
+    } else {
+      o.textContent = "Erreur : " + e.message;
+    }
+  }
 }
 
 size();
