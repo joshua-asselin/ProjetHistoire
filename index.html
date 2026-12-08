@@ -119,33 +119,33 @@ const ADMIN = "asselinj24@emm.qc.ca", KEY = "nf3d_save_v13";
 
 /* ===== SAISONS ===== */
 const SEASONS = [
-  { name: "🌸 Printemps", skyTop: 0x3b8ac9, skyBot: 0xc2e5f9, fog: 0xbbe1f7, water: 0x195e94, leaf1: 0x3b873e, leaf2: 0x58a84c, mtn: 0x526b5c, road: 0x9b876a, snow: false, ice: false, sun: 0xfff8e7, sunInt: 1.08 },
-  { name: "☀️ Été",       skyTop: 0x1f6eb3, skyBot: 0x9ed4f2, fog: 0x97d0ee, water: 0x114c80, leaf1: 0x26632a, leaf2: 0x377d3b, mtn: 0x45614d, road: 0x917c5e, snow: false, ice: false, sun: 0xfff1c4, sunInt: 1.18 },
-  { name: "🍁 Automne",   skyTop: 0x627c99, skyBot: 0xdccab5, fog: 0xd2c6ba, water: 0x224d6e, leaf1: 0xd95b26, leaf2: 0xe89b25, mtn: 0x695a4b, road: 0x826d52, snow: false, ice: false, sun: 0xffd299, sunInt: 0.95 },
-  { name: "❄️ Hiver",     skyTop: 0x8cb3d1, skyBot: 0xe8f1f8, fog: 0xe3edf6, water: 0x89b5d4, leaf1: 0xddebf2, leaf2: 0xeef6fa, mtn: 0x8fa3b0, road: 0xcbd8e3, snow: true,  ice: true,  sun: 0xeef6ff, sunInt: 0.90 }
+  { name: "🌸 Printemps", skyTop: 0x2f7ec2, skyBot: 0xc8e8fb, fog: 0xc2e4f8, water: 0x165a91, leaf1: 0x3b873e, leaf2: 0x58a84c, mtn: 0x4e6959, road: 0x9b876a, snow: false, ice: false, sun: 0xfff8e7, sunInt: 1.15 },
+  { name: "☀️ Été",       skyTop: 0x1a68b0, skyBot: 0x9ed4f2, fog: 0x97d0ee, water: 0x0f497d, leaf1: 0x26632a, leaf2: 0x377d3b, mtn: 0x425e4a, road: 0x917c5e, snow: false, ice: false, sun: 0xfff1c4, sunInt: 1.25 },
+  { name: "🍁 Automne",   skyTop: 0x5c7694, skyBot: 0xe0ccb4, fog: 0xd6c9bc, water: 0x1f4a6b, leaf1: 0xd95b26, leaf2: 0xe89b25, mtn: 0x695a4b, road: 0x826d52, snow: false, ice: false, sun: 0xffd299, sunInt: 1.02 },
+  { name: "❄️ Hiver",     skyTop: 0x82acc9, skyBot: 0xebf3fa, fog: 0xe5eff7, water: 0x89b5d4, leaf1: 0xddebf2, leaf2: 0xeef6fa, mtn: 0x8fa3b0, road: 0xcbd8e3, snow: true,  ice: true,  sun: 0xeef6ff, sunInt: 0.96 }
 ];
 
-/* ===== DONNÉES : 18 types constructibles [nom, emoji, coût, effet, maxHP] ===== */
+/* ===== DONNÉES : 19 types constructibles [nom, emoji, coût, effet, maxHP, hauteurBarrePV] ===== */
 const TY = [
-  ["Petite maison",  "🛖", 5,  "+3 hab. · +3$/ère", 6],
-  ["Maison",         "🏠", 8,  "+6 hab. · +6$/ère", 10],
-  ["Grande maison",  "🏡", 14, "+12 hab. · +12$/ère", 16],
-  ["Ferme 1600",     "🌾", 10, "+6 vivres", 10],
-  ["Moulin",         "🌬️", 13, "+5 vivres · +4$", 12],
-  ["Forge",          "⚒️", 15, "+6$ · renforce canons", 14],
-  ["Comptoir",       "🦫", 12, "+7$ (livres)", 10],
-  ["Chantier naval", "⚓", 16, "+2 cap. bateaux (près port)", 15],
-  ["Canon",          "💣", 12, "Tire 2.5 dég. / 5s", 10],
-  ["Palissade",      "🪵", 6,  "Muraille (5 PV)", 5],
-  ["Château milieu", "🧱", 16, "Rempart central", 25],
-  ["Château coin",   "🏰", 20, "Tour d'angle déf.", 30],
-  ["Fort",           "🛡️", 18, "+3 hab. · bastions", 30],
-  ["Manoir seigneur","🏛️", 22, "+8 hab. · +10$/ère", 22],
-  ["Église",         "⛪", 20, "+6 hab. · +4 alliances", 22],
-  ["Campement",      "🪶", 10, "+5 alliances", 8],
-  ["Sol brun",       "🟫", 2,  "Terre / chemin", 999],
-  ["Sol bleu",       "🟦", 3,  "Rivière (gèle l'hiver)", 999],
-  ["Arbre",          "🌲", 2,  "Forêt / décor", 6]
+  ["Petite maison",  "🛖", 5,  "+3 hab. · +3$/ère", 6, 0.85],
+  ["Maison",         "🏠", 8,  "+6 hab. · +6$/ère", 10, 1.12],
+  ["Grande maison",  "🏡", 14, "+12 hab. · +12$/ère", 16, 1.38],
+  ["Ferme 1600",     "🌾", 10, "+6 vivres", 10, 0.88],
+  ["Moulin",         "🌬️", 13, "+5 vivres · +4$", 12, 1.48],
+  ["Forge",          "⚒️", 15, "+6$ · renforce canons", 14, 1.15],
+  ["Comptoir",       "🦫", 12, "+7$ (livres)", 10, 1.02],
+  ["Chantier naval", "⚓", 16, "+2 cap. bateaux (près port)", 15, 1.25],
+  ["Canon",          "💣", 12, "Tire 2.5 dég. / 5s", 10, 0.75],
+  ["Palissade",      "🪵", 6,  "Muraille (5 PV)", 5, 0.95],
+  ["Château milieu", "🧱", 16, "Rempart central", 25, 1.18],
+  ["Château coin",   "🏰", 20, "Tour d'angle déf.", 30, 1.82],
+  ["Fort",           "🛡️", 18, "+3 hab. · bastions", 30, 1.12],
+  ["Manoir seigneur","🏛️", 22, "+8 hab. · +10$/ère", 22, 1.35],
+  ["Église",         "⛪", 20, "+6 hab. · +4 alliances", 22, 1.80],
+  ["Campement",      "🪶", 10, "+5 alliances", 8, 1.02],
+  ["Sol brun",       "🟫", 2,  "Terre / chemin", 999, 0],
+  ["Sol bleu",       "🟦", 3,  "Rivière (gèle l'hiver)", 999, 0],
+  ["Arbre",          "🌲", 2,  "Forêt / décor", 6, 1.50]
 ];
 
 /* ===== CONFIGURATION DE LA CARTE & DES 5 ÎLES CONSTRUCTIBLES ===== */
@@ -264,7 +264,7 @@ const toast = m => {
   t.textContent = m;
   t.classList.add("on");
   clearTimeout(toast.h);
-  toast.h = setTimeout(() => t.classList.remove("on"), 2800);
+  toast.h = setTimeout(() => t.classList.remove("on"), 3000);
 };
 const cnt = () => {
   const c = Array(TY.length).fill(0);
@@ -272,11 +272,10 @@ const cnt = () => {
   return c;
 };
 
-// Calcul de la capacité de bateaux (base 1 + chantiers navals, bonus si proche du port/fleuve)
 function getShipCapacity() {
   let cap = 1;
   S.g.forEach((t, i) => {
-    if (t === 7) { // Chantier naval
+    if (t === 7) {
       const tile = TILES[i];
       const nearPortOrWater = tile.island >= 0 || tile.x <= -NX / 2 + 3.5;
       cap += nearPortOrWater ? 3 : 2;
@@ -285,7 +284,6 @@ function getShipCapacity() {
   return cap;
 }
 
-// Dégâts d'un canon (2.5 de base + 1.0 par niveau de canon + 0.5 par forge)
 function getCannonDamage() {
   const c = cnt();
   return 2.5 + (S.cannonLvl - 1) * 1.0 + c[5] * 0.5;
@@ -300,9 +298,9 @@ function makePatternTex(type, c1, c2, c3, repeatX = 4, repeatY = 4) {
   ctx.fillRect(0, 0, 256, 256);
 
   if (type === "grass" || type === "snow") {
-    for (let i = 0; i < 3600; i++) {
+    for (let i = 0; i < 4200; i++) {
       ctx.fillStyle = i % 2 ? c2 : c3;
-      ctx.globalAlpha = type === "snow" ? 0.16 : 0.22;
+      ctx.globalAlpha = type === "snow" ? 0.18 : 0.25;
       const x = (i * 53) % 256, y = (i * 97) % 256;
       ctx.fillRect(x, y, 2, type === "grass" ? 4 : 2);
     }
@@ -311,7 +309,7 @@ function makePatternTex(type, c1, c2, c3, repeatX = 4, repeatY = 4) {
       const shift = (y / 32) % 2 ? 24 : 0;
       for (let x = -32; x < 256; x += 48) {
         ctx.fillStyle = ((x + y) % 64 === 0) ? c2 : c3;
-        ctx.globalAlpha = 0.36;
+        ctx.globalAlpha = 0.38;
         ctx.fillRect(x + shift + 2, y + 2, 44, 28);
         ctx.strokeStyle = "#2b2f33";
         ctx.lineWidth = 2;
@@ -321,10 +319,10 @@ function makePatternTex(type, c1, c2, c3, repeatX = 4, repeatY = 4) {
   } else if (type === "wood") {
     for (let y = 0; y < 256; y += 16) {
       ctx.fillStyle = (y / 16) % 2 ? c2 : c3;
-      ctx.globalAlpha = 0.28;
+      ctx.globalAlpha = 0.3;
       ctx.fillRect(0, y, 256, 14);
       ctx.fillStyle = "#29180a";
-      ctx.globalAlpha = 0.35;
+      ctx.globalAlpha = 0.38;
       ctx.fillRect(0, y + 14, 256, 2);
     }
   } else if (type === "shingle") {
@@ -332,7 +330,7 @@ function makePatternTex(type, c1, c2, c3, repeatX = 4, repeatY = 4) {
       const shift = (y / 20) % 2 ? 16 : 0;
       for (let x = -16; x < 256; x += 32) {
         ctx.fillStyle = ((x + y) % 40 === 0) ? c2 : c3;
-        ctx.globalAlpha = 0.32;
+        ctx.globalAlpha = 0.34;
         ctx.fillRect(x + shift + 1, y + 1, 30, 18);
         ctx.strokeStyle = "#3a140d";
         ctx.lineWidth = 1.5;
@@ -347,10 +345,10 @@ function makePatternTex(type, c1, c2, c3, repeatX = 4, repeatY = 4) {
   return tex;
 }
 
-const texGrassSpring = makePatternTex("grass", "#5da144", "#437a2f", "#7ec263", 12, 48);
-const texGrassSummer = makePatternTex("grass", "#498734", "#316320", "#65ab4b", 12, 48);
-const texGrassAutumn = makePatternTex("grass", "#877636", "#665521", "#b08838", 12, 48);
-const texSnowGround  = makePatternTex("snow",  "#eef5fa", "#d4e3f0", "#ffffff", 12, 48);
+const texGrassSpring = makePatternTex("grass", "#5aa142", "#3f782b", "#7ec462", 14, 52);
+const texGrassSummer = makePatternTex("grass", "#468531", "#2e611e", "#63ab49", 14, 52);
+const texGrassAutumn = makePatternTex("grass", "#877636", "#665521", "#b08838", 14, 52);
+const texSnowGround  = makePatternTex("snow",  "#eef5fa", "#d4e3f0", "#ffffff", 14, 52);
 const texRock        = makePatternTex("stone", "#6c7278", "#505559", "#8c9399", 4, 4);
 const texWood        = makePatternTex("wood",  "#7d532f", "#5e3c1f", "#9c6b40", 2, 2);
 const texShingle     = makePatternTex("shingle","#993626","#752417","#ba4836", 3, 3);
@@ -358,24 +356,25 @@ const texShingle     = makePatternTex("shingle","#993626","#752417","#ba4836", 3
 /* ===== SCÈNE 3D ===== */
 const cv = $("c");
 const R = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+R.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 R.shadowMap.enabled = true;
 R.shadowMap.type = THREE.PCFSoftShadowMap;
 R.toneMapping = THREE.ACESFilmicToneMapping;
-R.toneMappingExposure = 1.08;
+R.toneMappingExposure = 1.12;
 cv.appendChild(R.domElement);
 
 const sc = new THREE.Scene();
-sc.fog = new THREE.FogExp2(0xbbe1f7, 0.0033);
+sc.fog = new THREE.FogExp2(0xc2e4f8, 0.0031);
 
 const skyUniforms = {
-  topColor: { value: new THREE.Color(0x3b8ac9) },
-  bottomColor: { value: new THREE.Color(0xc2e5f9) }
+  topColor: { value: new THREE.Color(0x2f7ec2) },
+  bottomColor: { value: new THREE.Color(0xc8e8fb) }
 };
-const skyGeo = new THREE.SphereGeometry(260, 28, 18);
+const skyGeo = new THREE.SphereGeometry(260, 32, 20);
 const skyMat = new THREE.ShaderMaterial({
   uniforms: skyUniforms,
   vertexShader: `varying vec3 vWorldPos; void main(){ vec4 wp = modelMatrix * vec4(position,1.0); vWorldPos = wp.xyz; gl_Position = projectionMatrix * viewMatrix * wp; }`,
-  fragmentShader: `uniform vec3 topColor; uniform vec3 bottomColor; varying vec3 vWorldPos; void main(){ float h = normalize(vWorldPos + vec3(0.0, 18.0, 0.0)).y; gl_FragColor = vec4(mix(bottomColor, topColor, max(pow(max(h,0.0),0.65),0.0)), 1.0); }`,
+  fragmentShader: `uniform vec3 topColor; uniform vec3 bottomColor; varying vec3 vWorldPos; void main(){ float h = normalize(vWorldPos + vec3(0.0, 18.0, 0.0)).y; gl_FragColor = vec4(mix(bottomColor, topColor, max(pow(max(h,0.0),0.62),0.0)), 1.0); }`,
   side: THREE.BackSide,
   depthWrite: false
 });
@@ -383,9 +382,10 @@ sc.add(new THREE.Mesh(skyGeo, skyMat));
 
 const cam = new THREE.PerspectiveCamera(42, 1, 0.2, 500);
 
-const hemiLight = new THREE.HemisphereLight(0xf0f9ff, 0x3b5c34, 0.88);
+const hemiLight = new THREE.HemisphereLight(0xf2faff, 0x3b5c34, 0.92);
 sc.add(hemiLight);
-const dl = new THREE.DirectionalLight(0xfff8e7, 1.08);
+
+const dl = new THREE.DirectionalLight(0xfff8e7, 1.15);
 dl.position.set(24, 38, 20);
 dl.castShadow = true;
 dl.shadow.mapSize.width = 2048;
@@ -399,14 +399,26 @@ dl.shadow.bias = -0.0003;
 dl.shadow.normalBias = 0.02;
 sc.add(dl);
 
+// Lumière d'appoint côté fleuve pour faire ressortir les reliefs et les coques de navires
+const fillLight = new THREE.DirectionalLight(0x9bd2ff, 0.38);
+fillLight.position.set(-34, 18, -18);
+sc.add(fillLight);
+
 const sunSphere = new THREE.Mesh(
-  new THREE.SphereGeometry(3.2, 18, 18),
-  new THREE.MeshBasicMaterial({ color: 0xfff5d6, fog: false })
+  new THREE.SphereGeometry(3.4, 20, 20),
+  new THREE.MeshBasicMaterial({ color: 0xfff6d6, fog: false })
 );
 sunSphere.position.set(70, 82, 52);
 sc.add(sunSphere);
 
-const mat = (c, rough = 0.85, metal = 0.05, mapTex = null, bumpScale = 0.02) => {
+const sunHalo = new THREE.Mesh(
+  new THREE.SphereGeometry(6.2, 20, 20),
+  new THREE.MeshBasicMaterial({ color: 0xffe49e, transparent: true, opacity: 0.24, fog: false })
+);
+sunHalo.position.copy(sunSphere.position);
+sc.add(sunHalo);
+
+const mat = (c, rough = 0.84, metal = 0.05, mapTex = null, bumpScale = 0.02) => {
   const opts = { color: c, roughness: rough, metalness: metal };
   if (mapTex) {
     opts.map = mapTex;
@@ -416,14 +428,14 @@ const mat = (c, rough = 0.85, metal = 0.05, mapTex = null, bumpScale = 0.02) => 
   return new THREE.MeshStandardMaterial(opts);
 };
 const box = (w, h, d, c, x = 0, y = 0, z = 0, sh = true, mapTex = null) => {
-  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(c, 0.84, 0.05, mapTex));
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(c, 0.82, 0.05, mapTex));
   m.position.set(x, y, z);
   m.castShadow = sh;
   m.receiveShadow = true;
   return m;
 };
 const cyl = (rt, rb, h, c, x = 0, y = 0, z = 0, seg = 10, mapTex = null) => {
-  const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat(c, 0.84, 0.05, mapTex));
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat(c, 0.82, 0.05, mapTex));
   m.position.set(x, y, z);
   m.castShadow = true;
   m.receiveShadow = true;
@@ -445,7 +457,7 @@ function gableRoof(w, h, d, c, x = 0, y = 0, z = 0, mapTex = null) {
   shape.closePath();
   const geo = new THREE.ExtrudeGeometry(shape, { depth: d, bevelEnabled: false });
   geo.translate(0, 0, -d / 2);
-  const m = new THREE.Mesh(geo, mat(c, 0.8, 0.05, mapTex, 0.025));
+  const m = new THREE.Mesh(geo, mat(c, 0.78, 0.05, mapTex, 0.025));
   m.position.set(x, y, z);
   m.castShadow = true;
   m.receiveShadow = true;
@@ -453,14 +465,14 @@ function gableRoof(w, h, d, c, x = 0, y = 0, z = 0, mapTex = null) {
 }
 
 // Plateau de Québec
-const groundMat = new THREE.MeshStandardMaterial({ color: 0xffffff, map: texGrassSpring, bumpMap: texGrassSpring, bumpScale: 0.018, roughness: 0.92 });
+const groundMat = new THREE.MeshStandardMaterial({ color: 0xffffff, map: texGrassSpring, bumpMap: texGrassSpring, bumpScale: 0.02, roughness: 0.9 });
 const gr = new THREE.Mesh(new THREE.BoxGeometry(NX, 1.8, NZ), groundMat);
 gr.position.y = -0.9;
 gr.receiveShadow = true;
 sc.add(gr);
 
 // Arrière-pays des Laurentides
-const hinterMat = new THREE.MeshStandardMaterial({ color: 0xffffff, map: texGrassSpring, roughness: 0.95 });
+const hinterMat = new THREE.MeshStandardMaterial({ color: 0xffffff, map: texGrassSpring, roughness: 0.94 });
 const hinterland = new THREE.Mesh(new THREE.BoxGeometry(34, 1.8, NZ), hinterMat);
 hinterland.position.set(NX / 2 + 17.01, -0.9, 0);
 hinterland.receiveShadow = true;
@@ -487,7 +499,7 @@ const snowPeakMaterials = [];
   { x: NX/2 + 18, z:  21.8, r: 5.5, h: 7.4 },
   { x: NX/2 + 18, z:  27.5, r: 5.0, h: 6.6 }
 ].forEach(p => {
-  const mMat = mat(0x526b5c, 0.95);
+  const mMat = mat(0x4e6959, 0.95);
   mountainMaterials.push(mMat);
   const mtn = new THREE.Mesh(new THREE.ConeGeometry(p.r, p.h, 8), mMat);
   mtn.position.set(p.x, p.h / 2 - 0.1, p.z);
@@ -521,8 +533,8 @@ for (let i = 0; i < rockCount; i++) {
   }
   if (i % 3 === 0) {
     const foam = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.42, 1.05),
-      new THREE.MeshBasicMaterial({ color: 0xeaf6ff, transparent: true, opacity: 0.45 })
+      new THREE.PlaneGeometry(0.45, 1.1),
+      new THREE.MeshBasicMaterial({ color: 0xf0f8ff, transparent: true, opacity: 0.48 })
     );
     foam.rotation.x = -Math.PI / 2;
     foam.position.set(-NX/2 - 2.2, -1.56, zPos);
@@ -537,8 +549,8 @@ sc.add(cliffGroup);
 
 // Fleuve Saint-Laurent
 const waterLength = 160;
-const waterGeo = new THREE.PlaneGeometry(waterLength, NZ, 48, 32);
-const waterMat = new THREE.MeshStandardMaterial({ color: 0x195e94, roughness: 0.18, metalness: 0.62 });
+const waterGeo = new THREE.PlaneGeometry(waterLength, NZ, 56, 36);
+const waterMat = new THREE.MeshStandardMaterial({ color: 0x165a91, roughness: 0.14, metalness: 0.68 });
 const rv = new THREE.Mesh(waterGeo, waterMat);
 rv.rotation.x = -Math.PI / 2;
 rv.position.set(-NX/2 - waterLength/2, -1.62, 0);
@@ -697,7 +709,7 @@ for (let row = 0; row < 5; row++) {
 const clouds = [];
 for (let i = 0; i < 16; i++) {
   const cg = new THREE.Group();
-  const cMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, transparent: true, opacity: 0.84 });
+  const cMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, transparent: true, opacity: 0.86 });
   for (let j = 0; j < 3; j++) {
     const puff = new THREE.Mesh(new THREE.DodecahedronGeometry(1.05 - j * 0.16, 1), cMat);
     puff.position.set(j * 0.82 - 0.65, (j % 2) * 0.22, 0);
@@ -731,7 +743,6 @@ const fleet = [
 ];
 fleet.forEach(b => { b.mesh.position.set(b.x, -1.56, b.z0); sc.add(b.mesh); });
 
-// Flotte de défense française (selon S.warships)
 const playerFleetGroup = new THREE.Group();
 sc.add(playerFleetGroup);
 function syncPlayerFleetVisuals() {
@@ -746,15 +757,14 @@ function syncPlayerFleetVisuals() {
   }
 }
 
-// Flotte d'attaque anglaise dynamique (3 à 5 bateaux)
 const englishFleetGroup = new THREE.Group();
 sc.add(englishFleetGroup);
 let battle = {
   active: false,
-  ships: [], // { mesh, hp, maxHp, x, z, phase }
+  ships: [],
   cannonTimer: 0,
   enemyFireTimer: 0,
-  projectiles: [] // { mesh, sx, sy, sz, tx, ty, tz, t, dur }
+  projectiles: []
 };
 
 function spawnProjectile(sx, sy, sz, tx, ty, tz, color = 0x222222) {
@@ -818,8 +828,65 @@ function addSmoke(parent, x, y, z) {
 }
 
 const winGlowMat = new THREE.MeshStandardMaterial({
-  color: 0xffe49e, emissive: 0xffb84d, emissiveIntensity: 0.45, roughness: 0.2, metalness: 0.6
+  color: 0xffe49e, emissive: 0xffb84d, emissiveIntensity: 0.5, roughness: 0.2, metalness: 0.6
 });
+
+/* ===== BARRES DE PV 3D TOUJOURS VISIBLES ===== */
+const hpSprites = {};
+function makeHPSprite(curHP, maxHP) {
+  const cvH = document.createElement("canvas");
+  cvH.width = 160;
+  cvH.height = 44;
+  const ctx = cvH.getContext("2d");
+
+  ctx.fillStyle = "rgba(11, 25, 36, 0.84)";
+  ctx.beginPath();
+  ctx.roundRect(4, 4, 152, 36, 9);
+  ctx.fill();
+  ctx.strokeStyle = "rgba(226, 188, 89, 0.65)";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  const ratio = Math.max(0, Math.min(1, curHP / maxHP));
+  ctx.fillStyle = "#1b2e3b";
+  ctx.fillRect(14, 24, 132, 10);
+  ctx.fillStyle = ratio > 0.55 ? "#68b88a" : (ratio > 0.28 ? "#e2bc59" : "#d45b43");
+  ctx.fillRect(14, 24, Math.round(132 * ratio), 10);
+
+  ctx.fillStyle = "#eef4f6";
+  ctx.font = "bold 14px sans-serif";
+  ctx.textAlign = "center";
+  const dispCur = Number.isInteger(curHP) ? curHP : curHP.toFixed(1);
+  ctx.fillText(`${dispCur}/${maxHP} PV`, 80, 19);
+
+  const tex = new THREE.CanvasTexture(cvH);
+  tex.minFilter = THREE.LinearFilter;
+  const spMat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
+  const sp = new THREE.Sprite(spMat);
+  sp.scale.set(0.95, 0.26, 1);
+  return sp;
+}
+
+function updateTileHPBar(i) {
+  if (hpSprites[i]) {
+    sc.remove(hpSprites[i]);
+    if (hpSprites[i].material.map) hpSprites[i].material.map.dispose();
+    hpSprites[i].material.dispose();
+    delete hpSprites[i];
+  }
+  const t = S.g[i];
+  if (t < 0 || t >= TY.length) return;
+  const maxHP = TY[t][4];
+  const barH = TY[t][5];
+  if (maxHP >= 900 || barH <= 0) return;
+
+  const tile = TILES[i];
+  const curHP = S.hp[i] > 0 ? S.hp[i] : maxHP;
+  const sp = makeHPSprite(curHP, maxHP);
+  sp.position.set(tile.x, tile.y + barH, tile.z);
+  sc.add(sp);
+  hpSprites[i] = sp;
+}
 
 /* ===== MODÈLES 3D DES 19 BÂTIMENTS & DÉCORS ===== */
 function mk(t) {
@@ -828,7 +895,7 @@ function mk(t) {
   const isIce = SEASONS[S.sn % 4].ice;
 
   if (t === 0) {
-    // Petite maison (cabane de colon 1608)
+    // Petite maison
     g.add(
       box(0.54, 0.08, 0.48, 0x8b9094, 0, 0.04, 0, true, texRock),
       box(0.48, 0.28, 0.42, 0x9c6b3e, 0, 0.22, 0, true, texWood),
@@ -871,28 +938,24 @@ function mk(t) {
     });
     addSmoke(g, 0.40, 1.05, 0);
   } else if (t === 3) {
-    // Vraie ferme des années 1600 (maison d'habitant en pierre + grange en bois + champ labouré + clôture en perches)
+    // Ferme des années 1600
     g.add(
       box(0.96, 0.04, 0.96, isSnow ? 0xe8f1f7 : 0x5c3e24, 0, 0.02, 0),
-      // Sillons de blé
       box(0.44, 0.06, 0.11, isSnow ? 0xdbe8f0 : 0xd9b338, -0.22, 0.05, -0.28),
       box(0.44, 0.06, 0.11, isSnow ? 0xdbe8f0 : 0xd9b338, -0.22, 0.05, -0.08),
       box(0.44, 0.06, 0.11, isSnow ? 0xdbe8f0 : 0xd9b338, -0.22, 0.05, 0.12),
-      // Maison de ferme 1600 en pierre des champs
       box(0.38, 0.26, 0.34, 0xd9d2c5, 0.24, 0.17, -0.24, true, texRock),
       gableRoof(0.44, 0.24, 0.40, isSnow ? 0xf7fbff : 0x6e4726, 0.24, 0.30, -0.24),
       box(0.09, 0.54, 0.09, 0x7d8287, 0.38, 0.27, -0.24, true, texRock),
-      // Grange en planches verticales avec toit en bardeaux de cèdre
       box(0.42, 0.30, 0.44, 0x7d4c28, 0.22, 0.19, 0.20, true, texWood),
       gableRoof(0.48, 0.24, 0.50, isSnow ? 0xf7fbff : 0x4f3520, 0.22, 0.34, 0.20),
       box(0.16, 0.22, 0.03, 0x3b2312, 0.22, 0.15, 0.425),
-      // Clôture en perches de cèdre
       box(0.92, 0.03, 0.03, 0x6b4423, 0, 0.09, 0.45),
       box(0.92, 0.03, 0.03, 0x6b4423, 0, 0.16, 0.45)
     );
     addSmoke(g, 0.38, 0.60, -0.24);
   } else if (t === 4) {
-    // Moulin à vent de la Nouvelle-France
+    // Moulin à vent
     g.add(
       cyl(0.24, 0.32, 0.86, 0xd9d2c5, 0, 0.43, 0, 12, texRock),
       cone(0.30, 0.32, isSnow ? 0xf7fbff : 0x6b3e26, 0, 1.02, 0, 12),
@@ -911,7 +974,7 @@ function mk(t) {
     blades.rotation.z = 0.4;
     g.add(blades);
   } else if (t === 5) {
-    // Forge (forgeron avec foyer rougeoyant, enclume et cheminée)
+    // Forge
     const fire = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.14, 0.16), new THREE.MeshBasicMaterial({ color: 0xff5511 }));
     fire.position.set(-0.22, 0.20, 0.24);
     g.add(
@@ -920,7 +983,7 @@ function mk(t) {
       gableRoof(0.82, 0.28, 0.64, isSnow ? 0xf7fbff : 0x3b3532, 0, 0.44, -0.06),
       box(0.24, 0.88, 0.24, 0x525659, -0.24, 0.44, 0.18, true, texRock),
       fire,
-      box(0.18, 0.12, 0.10, 0x22252a, 0.18, 0.14, 0.26) // Enclume
+      box(0.18, 0.12, 0.10, 0x22252a, 0.18, 0.14, 0.26)
     );
     addSmoke(g, -0.24, 0.96, 0.18);
   } else if (t === 6) {
@@ -933,22 +996,71 @@ function mk(t) {
       box(0.24, 0.14, 0.18, 0x52341e, 0.18, 0.142, 0.28)
     );
   } else if (t === 7) {
-    // Chantier naval (cale sèche en bois, charpente de navire en construction, grue)
+    // ===== CHANTIER NAVAL AMÉLIORÉ =====
+    // Quai et cale sèche inclinée en pierre + traverses en bois
     g.add(
-      box(0.92, 0.08, 0.92, 0x7d532f, 0, 0.04, 0, true, texWood),
-      // Coque de navire en construction sur bers
-      box(0.36, 0.22, 0.78, 0x9c6b3e, -0.14, 0.22, 0, true, texWood),
-      box(0.42, 0.04, 0.05, 0x4d3018, -0.14, 0.10, -0.24),
-      box(0.42, 0.04, 0.05, 0x4d3018, -0.14, 0.10, 0.24),
-      // Hangar à bois & voiles
-      box(0.32, 0.36, 0.66, 0x6b4423, 0.28, 0.26, 0, true, texWood),
-      gableRoof(0.38, 0.18, 0.72, isSnow ? 0xf7fbff : 0x8f3324, 0.28, 0.44, 0),
-      // Potence de levage
-      cyl(0.03, 0.04, 0.74, 0x3b2412, -0.36, 0.42, 0.32, 6),
-      box(0.38, 0.04, 0.04, 0x3b2412, -0.20, 0.74, 0.32)
+      box(0.96, 0.07, 0.96, 0x7d8287, 0, 0.035, 0, true, texRock),
+      box(0.54, 0.05, 0.90, 0x5e3c1f, -0.18, 0.08, 0, true, texWood)
+    );
+    // Traverses de lancement & échafaudages latéraux
+    for (let rz = -0.34; rz <= 0.34; rz += 0.17) {
+      g.add(box(0.46, 0.035, 0.04, 0x3b2412, -0.18, 0.115, rz));
+    }
+    [-0.41, 0.05].forEach(sx => {
+      g.add(
+        cyl(0.018, 0.018, 0.52, 0x4a2e16, sx, 0.30, -0.28, 6),
+        cyl(0.018, 0.018, 0.52, 0x4a2e16, sx, 0.30, 0.28, 6),
+        box(0.03, 0.025, 0.62, 0x7d532f, sx, 0.34, 0, true, texWood),
+        box(0.03, 0.025, 0.62, 0x7d532f, sx, 0.48, 0, true, texWood)
+      );
+    });
+
+    // Coque de navire en construction avec membrures apparentes, quille, poupe et beaupré
+    const hull = new THREE.Group();
+    hull.add(
+      box(0.32, 0.18, 0.72, 0x9c6b3e, 0, 0.14, 0, true, texWood),
+      box(0.36, 0.05, 0.76, 0x6e4422, 0, 0.24, 0, true, texWood),
+      box(0.30, 0.12, 0.22, 0x87522b, 0, 0.30, -0.25, true, texWood), // Gaillard arrière
+      box(0.10, 0.08, 0.28, 0x6e4422, 0, 0.24, 0.44) // Proue + beaupré
+    );
+    // Membrures (côtes de bois courbées)
+    for (let fz = -0.26; fz <= 0.28; fz += 0.11) {
+      hull.add(box(0.39, 0.16, 0.025, 0x4d3018, 0, 0.26, fz));
+    }
+    // Mât principal en cours de pose
+    hull.add(
+      cyl(0.022, 0.028, 0.68, 0x4a2e16, 0, 0.46, 0.04, 7),
+      box(0.34, 0.025, 0.025, 0x4a2e16, 0, 0.68, 0.04)
+    );
+    hull.rotation.x = 0.06; // Légèrement incliné sur sa cale
+    hull.position.set(-0.18, 0.08, 0);
+    g.add(hull);
+
+    // Atelier du charpentier de marine avec toit en bardeaux et fenêtre éclairée
+    const shopWin = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.12, 0.12), winGlowMat);
+    shopWin.position.set(0.135, 0.28, -0.12);
+    g.add(
+      box(0.32, 0.38, 0.64, 0x7d532f, 0.30, 0.26, -0.08, true, texWood),
+      gableRoof(0.38, 0.20, 0.70, isSnow ? 0xf7fbff : 0x8f3324, 0.30, 0.45, -0.08, isSnow ? null : texShingle),
+      box(0.03, 0.22, 0.14, 0x3b2312, 0.136, 0.18, 0.12),
+      shopWin
+    );
+
+    // Grande grue de levage pivotante avec poulie et poutre de chêne suspendue
+    const craneArm = box(0.46, 0.04, 0.04, 0x3b2412, -0.22, 0.86, 0.34);
+    craneArm.rotation.z = 0.18;
+    g.add(
+      cyl(0.035, 0.05, 0.84, 0x3b2412, -0.40, 0.46, 0.34, 7),
+      craneArm,
+      cyl(0.008, 0.008, 0.24, 0xd8c39e, -0.04, 0.76, 0.34, 5), // Cordage
+      box(0.24, 0.04, 0.05, 0x9c6b3e, -0.04, 0.63, 0.34), // Poutre suspendue
+      // Tonneaux et pile de planches sur le quai
+      cyl(0.06, 0.06, 0.14, 0x8a5a32, 0.28, 0.14, 0.34, 8),
+      cyl(0.06, 0.06, 0.14, 0x754926, 0.39, 0.14, 0.32, 8),
+      box(0.26, 0.09, 0.14, 0xa87644, 0.28, 0.11, -0.44, true, texWood)
     );
   } else if (t === 8) {
-    // Canon défensif sur affût en bois
+    // Canon défensif
     const barrel = cyl(0.075, 0.095, 0.68, 0x222629, 0, 0.30, 0.06, 10);
     barrel.rotation.x = Math.PI / 2 - 0.12;
     g.add(
@@ -960,7 +1072,7 @@ function mk(t) {
     );
     barrel.rotation.z = Math.PI / 2;
   } else if (t === 9) {
-    // Palissade (5 PV)
+    // Palissade
     g.add(
       box(0.96, 0.06, 0.28, 0x5c3c20, 0, 0.03, 0, true, texWood),
       box(0.96, 0.05, 0.22, 0x7d532f, 0, 0.34, -0.06, true, texWood)
@@ -973,11 +1085,11 @@ function mk(t) {
       );
     }
   } else if (t === 10) {
-    // Château milieu (rempart crénelé + chemin de ronde + herse/fenêtres)
+    // Château milieu
     g.add(
       box(0.98, 0.72, 0.58, 0xb8bec4, 0, 0.36, 0, true, texRock),
       box(0.98, 0.08, 0.66, 0x8f969c, 0, 0.74, 0, true, texRock),
-      box(0.28, 0.38, 0.60, 0x472d18, 0, 0.20, 0) // Passage voûté
+      box(0.28, 0.38, 0.60, 0x472d18, 0, 0.20, 0)
     );
     [-0.38, -0.13, 0.13, 0.38].forEach(cx => {
       g.add(
@@ -986,7 +1098,7 @@ function mk(t) {
       );
     });
   } else if (t === 11) {
-    // Château coin (grosse tour d'angle + deux pans de rempart en équerre)
+    // Château coin
     g.add(
       cyl(0.34, 0.38, 1.05, 0xaab1b8, -0.12, 0.52, 0.12, 14, texRock),
       cone(0.42, 0.44, isSnow ? 0xf7fbff : 0x243b57, -0.12, 1.26, 0.12, 14),
@@ -1010,7 +1122,7 @@ function mk(t) {
       );
     });
   } else if (t === 13) {
-    // Maison de seigneur (Manoir seigneurial large avec fronton et tourelle)
+    // Manoir seigneurial
     g.add(
       box(0.96, 0.12, 0.86, 0x7d8287, 0, 0.06, 0, true, texRock),
       box(0.90, 0.56, 0.76, 0xf7f1e1, 0, 0.40, 0, true, texRock),
@@ -1021,7 +1133,7 @@ function mk(t) {
     );
     addSmoke(g, -0.36, 1.02, 0);
   } else if (t === 14) {
-    // Église de Nouvelle-France (nef en pierre blanche + haut clocher pointu et croix dorée)
+    // Église
     g.add(
       box(0.68, 0.52, 0.88, 0xf7f4eb, 0, 0.26, 0, true, texRock),
       gableRoof(0.76, 0.34, 0.94, isSnow ? 0xf7fbff : 0x4d5a66, 0, 0.52, 0),
@@ -1042,10 +1154,8 @@ function mk(t) {
     );
     addSmoke(g, 0.2, 0.25, 0.22);
   } else if (t === 16) {
-    // Sol brun (terre / chemin)
     g.add(box(1.0, 0.03, 1.0, isSnow ? 0xd8e2ea : 0x7d5634, 0, 0.015, 0, false, texWood));
   } else if (t === 17) {
-    // Sol bleu (rivière — gèle en hiver!)
     const rivMat = new THREE.MeshStandardMaterial({
       color: isIce ? 0xaed4ed : 0x1b75bc,
       roughness: isIce ? 0.6 : 0.15,
@@ -1056,7 +1166,6 @@ function mk(t) {
     m.receiveShadow = true;
     g.add(m);
   } else if (t === 18) {
-    // Arbre plantable
     g.add(
       cyl(0.06, 0.09, 0.48, 0x5c3c24, 0, 0.24, 0, 7),
       cone(0.42, 0.76, isSnow ? 0xeef6fa : 0x24592e, 0, 0.62, 0, 8),
@@ -1080,10 +1189,17 @@ function put(i, t, popAnim = false) {
   }
   sc.add(m);
   bm[i] = m;
+  updateTileHPBar(i);
 }
 function rebuild() {
   Object.values(bm).forEach(m => sc.remove(m));
   for (const k in bm) delete bm[k];
+  Object.values(hpSprites).forEach(sp => {
+    sc.remove(sp);
+    if (sp.material.map) sp.material.map.dispose();
+    sp.material.dispose();
+  });
+  for (const k in hpSprites) delete hpSprites[k];
   animPops.length = 0;
   smokes.length = 0;
   flags.splice(1);
@@ -1101,10 +1217,10 @@ function applySeason() {
   hinterMat.map = gTex; hinterMat.needsUpdate = true;
   roadMat.color.setHex(s.road);
   waterMat.color.setHex(s.water);
-  waterMat.roughness = s.ice ? 0.65 : 0.18;
+  waterMat.roughness = s.ice ? 0.65 : 0.14;
   dl.color.setHex(s.sun);
   dl.intensity = s.sunInt;
-  winGlowMat.emissiveIntensity = (S.sn % 4 === 2 || S.sn % 4 === 3) ? 0.8 : 0.35;
+  winGlowMat.emissiveIntensity = (S.sn % 4 === 2 || S.sn % 4 === 3) ? 0.85 : 0.4;
   deciduousLeaves.forEach(l => { l.m1.color.setHex(s.leaf1); l.m2.color.setHex(s.leaf2); });
   mountainMaterials.forEach(m => m.color.setHex(s.mtn));
   snowPeakMaterials.forEach(m => m.color.setHex(s.snow ? 0xffffff : 0xeef5fa));
@@ -1291,7 +1407,6 @@ function click(e) {
   }
 
   if (S.g[i] >= 0) return toast(`Case occupée (${TY[S.g[i]][0]} : ${S.hp[i]}/${TY[S.g[i]][4]} PV)`);
-  // Les décors simples (sols, arbres, palissades, canons) peuvent être posés même sans action si on a les livres!
   const freeActionTypes = [8, 9, 16, 17, 18];
   if (!freeActionTypes.includes(sel) && S.ap < 1) return toast("Plus d’actions de construction majeure : termine l’ère!");
   if (S.l < TY[sel][2]) return toast("Pas assez de livres ($)");
@@ -1330,7 +1445,18 @@ function clearBattleShips() {
 }
 
 function startEnglishBattle(force = false) {
-  if (S.end || battle.active) return;
+  if (S.end && !force) return;
+  if (S.end && force) {
+    S = fresh();
+    S.ph = "b";
+    applySeason();
+  }
+  if (S.ph !== "b" && force) {
+    S.ph = "b";
+    ui();
+  }
+  if (battle.active && !force) return;
+
   const curS = SEASONS[S.sn % 4];
   if (curS.ice && !force) {
     S.playTime = 0;
@@ -1342,9 +1468,7 @@ function startEnglishBattle(force = false) {
   battle.cannonTimer = 0;
   battle.enemyFireTimer = 2.0;
 
-  // 3 à 5 navires anglais aléatoires
   const shipCount = 3 + Math.floor(Math.random() * 3);
-  // 1ère fois : 10 PV, 2ème fois : 30 PV, +10 PV chaque fois après une victoire
   const shipHP = S.englishWins === 0 ? 10 : (30 + (S.englishWins - 1) * 10);
 
   for (let i = 0; i < shipCount; i++) {
@@ -1392,7 +1516,6 @@ function endEnglishBattle(victory) {
     const nextHP = 30 + (S.englishWins - 1) * 10;
     toast(`🏆 VICTOIRE! Flotte anglaise coulée! +${reward} livres (Prochaine vague : ${nextHP} PV/navire)`);
   } else {
-    // Défaite : on garde sa progression (ère, améliorations, trouvailles), mais l'argent tombe à 0 $!
     S.l = 0;
     toast("💥 Défaite! Les Anglais ont pillé tes coffres : ton argent retombe à 0 $, mais ta progression est conservée!");
   }
@@ -1408,7 +1531,6 @@ let clock = 0, lastFrame = performance.now(), saveTimer = 0;
   lastFrame = now;
   clock += dt;
 
-  // Déclenchement automatique toutes les 10 minutes (600s) sauf en hiver
   if (!S.end && S.ph === "b" && !battle.active) {
     S.playTime = (S.playTime || 0) + dt;
     saveTimer += dt;
@@ -1418,23 +1540,19 @@ let clock = 0, lastFrame = performance.now(), saveTimer = 0;
     }
   }
 
-  // Combat naval en temps réel
   if (battle.active) {
     battle.cannonTimer += dt;
     battle.enemyFireTimer += dt;
     updateBattleHUD();
 
-    // Tirs des canons + milice + bateaux du joueur toutes les 5 secondes
     if (battle.cannonTimer >= 5.0) {
       battle.cannonTimer = 0;
       const c = cnt();
       const cannonCount = c[8];
       const dmgPerCannon = getCannonDamage();
-      // Dégâts bonus de la milice et de tes navires de guerre
       const bonusDmg = (S.militiaLvl - 1) * 1.5 + (S.warships || 0) * 1.5;
       let totalVolley = cannonCount * dmgPerCannon + bonusDmg;
 
-      // Effet visuel de boulets tirés depuis chaque canon et navire
       S.g.forEach((t, idx) => {
         if (t === 8 && battle.ships.length > 0) {
           const targetShip = battle.ships[idx % battle.ships.length];
@@ -1468,7 +1586,6 @@ let clock = 0, lastFrame = performance.now(), saveTimer = 0;
       }
     }
 
-    // Tirs des navires anglais sur les bâtiments du joueur (toutes les 4.5 secondes)
     if (battle.active && battle.enemyFireTimer >= 4.5) {
       battle.enemyFireTimer = 0;
       const occupied = [];
@@ -1483,7 +1600,6 @@ let clock = 0, lastFrame = performance.now(), saveTimer = 0;
           const tile = TILES[targetIdx];
           spawnProjectile(s.mesh.position.x, -1.1, s.mesh.position.z, tile.x, tile.y + 0.3, tile.z, 0xd45b43);
 
-          // Chaque navire anglais inflige 2.5 dégâts par salve
           S.hp[targetIdx] = (S.hp[targetIdx] || 5) - 2.5;
           if (S.hp[targetIdx] <= 0) {
             const destroyedName = TY[S.g[targetIdx]][0];
@@ -1491,7 +1607,10 @@ let clock = 0, lastFrame = performance.now(), saveTimer = 0;
             S.hp[targetIdx] = 0;
             S.rot[targetIdx] = 0;
             if (bm[targetIdx]) { sc.remove(bm[targetIdx]); delete bm[targetIdx]; }
+            updateTileHPBar(targetIdx);
             toast(`💥 ${destroyedName} détruit par les canons anglais!`);
+          } else {
+            updateTileHPBar(targetIdx);
           }
         });
         save();
@@ -1500,7 +1619,6 @@ let clock = 0, lastFrame = performance.now(), saveTimer = 0;
     }
   }
 
-  // Animation des boulets de canon
   for (let i = battle.projectiles.length - 1; i >= 0; i--) {
     const p = battle.projectiles[i];
     p.t += dt;
@@ -1617,7 +1735,6 @@ function ui() {
     : `🏗️ ${TY[sel][0]} (${TY[sel][4]} PV · ${buildRot * 90}°)`;
   $("eg").textContent = S.eg;
 
-  // Barre d'améliorations militaires & navales
   const upCannonCost = 15 * S.cannonLvl;
   const upMilitiaCost = 15 * S.militiaLvl;
   const buildShipCost = 18;
@@ -1650,7 +1767,7 @@ function ui() {
 
   const buildBtns = TY.map((b, i) => `<button class="tb ${sel === i ? "on" : ""}" data-sel="${i}">${b[1]} ${b[0]}<small>${b[2]}$ · ${b[3]}</small></button>`).join("");
   const toolBtns = `
-    <button class="tb tool ${sel === "info" ? "on" : ""}" data-sel="info">🔍 PV<small>Voir santé</small></button>
+    <button class="tb tool ${sel === "info" ? "on" : ""}" data-sel="info">🔍 PV<small>Détails santé</small></button>
     <button class="tb tool ${sel === "move" ? "on" : ""}" data-sel="move">✋ Déplacer<small>Gratuit</small></button>
     <button class="tb tool ${sel === "rot" ? "on" : ""}" data-sel="rot">🔄 Pivoter<small>90°</small></button>
     <button class="tb tool ${sel === "del" ? "on" : ""}" data-sel="del">🗑️ Démolir<small>+50% $</small></button>
@@ -1714,7 +1831,6 @@ function endBuild() {
   movingFrom = -1;
   updateSelectionRing();
   const c = cnt();
-  // Revenus de la colonie : maisons (petite +3$, normale +6$, grande +12$), moulin +4$, forge +6$, comptoir +7$, manoir +10$
   const income = c[0] * 3 + c[1] * 6 + c[2] * 12 + c[4] * 4 + c[5] * 6 + c[6] * 7 + c[13] * 10;
   S.l += income;
   S.v = Math.max(0, S.v + c[3] * 6 + c[4] * 5 - Math.round(S.pop / 25));
@@ -1800,8 +1916,16 @@ window.addEventListener("load", () => {
     google.accounts.id.initialize({
       client_id: GOOGLE_CLIENT_ID,
       callback: (resp) => {
-        const p = parseJwt(resp.credential);
-        onGoogleUser({ uid: p.sub, displayName: p.name, email: p.email, photoURL: p.picture });
+        if (auth) {
+          const cred = firebase.auth.GoogleAuthProvider.credential(resp.credential);
+          auth.signInWithCredential(cred).catch(() => {
+            const p = parseJwt(resp.credential);
+            onGoogleUser({ uid: p.sub, displayName: p.name, email: p.email, photoURL: p.picture });
+          });
+        } else {
+          const p = parseJwt(resp.credential);
+          onGoogleUser({ uid: p.sub, displayName: p.name, email: p.email, photoURL: p.picture });
+        }
       }
     });
   }
@@ -1810,7 +1934,7 @@ $("login").onclick = () => {
   if (user) { if (auth && auth.currentUser) auth.signOut(); user = null; admin(); ui(); return toast("Déconnecté"); }
   if (auth) {
     auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(() => {
-      if (window.google && google.accounts) google.accounts.id.prompt();
+      if (window.google && google.accounts && google.accounts.id) google.accounts.id.prompt();
     });
   } else if (window.google && google.accounts && google.accounts.id) google.accounts.id.prompt();
 };
@@ -1829,17 +1953,30 @@ if (auth) {
 }
 
 // Écouteur temps réel pour l'événement déclenché par l'Admin à tous les joueurs connectés
+let firstGlobalSnap = true;
 if (db) {
   db.collection("globalEvents").doc("englishAttack").onSnapshot(doc => {
-    if (!doc.exists) return;
+    if (!doc.exists) { firstGlobalSnap = false; return; }
     const data = doc.data();
-    if (data && data.eventId && data.eventId !== S.lastGlobalEventId) {
+    if (!data || !data.eventId) { firstGlobalSnap = false; return; }
+
+    // Ignore les événements vieux de plus de 90 secondes à l'ouverture initiale de la page
+    const isFreshEvent = !data.timestamp || (Date.now() - data.timestamp < 90000);
+    if (firstGlobalSnap && !isFreshEvent) {
+      firstGlobalSnap = false;
+      S.lastGlobalEventId = data.eventId;
+      save();
+      return;
+    }
+    firstGlobalSnap = false;
+
+    if (data.eventId !== S.lastGlobalEventId) {
       S.lastGlobalEventId = data.eventId;
       save();
       toast("📢 L'administrateur a déclenché une attaque anglaise pour tous les joueurs connectés!");
       startEnglishBattle(true);
     }
-  }, () => {});
+  }, err => console.warn("Listener globalEvents:", err.message));
 }
 
 /* ===== PANNEAU ADMIN ===== */
@@ -1866,7 +2003,7 @@ function admin() {
       <button class="adm-btn" onclick="run('/season 2')">🍁 Automne</button>
       <button class="adm-btn" onclick="run('/season 3')">❄️ Hiver (gèle l'eau)</button>
       <button class="adm-btn" onclick="run('/attack')">⚔️ Attaque (Moi)</button>
-      <button class="adm-btn" style="background:#7a1f1f;border-color:#ff8a75" onclick="run('/eventall')">🌍 Déclencher l'event à TOUS les connectés</button>
+      <button class="adm-btn" style="background:#7a1f1f;border-color:#ff8a75;font-weight:700" onclick="run('/eventall')">🌍 Déclencher l'event à TOUS les connectés</button>
       <button class="adm-btn" onclick="run('/reset')">🔄 Reset</button>
     </div>
     <div class="adm-help">
@@ -1894,18 +2031,23 @@ async function run(s) {
       o.textContent = "✅ Attaque anglaise déclenchée localement!";
       return;
     } else if (c == "/eventall") {
-      const eventId = "evt_" + Date.now();
+      const eventId = "evt_" + Date.now() + "_" + Math.floor(Math.random() * 9999);
       S.lastGlobalEventId = eventId;
       startEnglishBattle(true);
       if (db) {
+        if (!auth || !auth.currentUser) {
+          o.textContent = "⚠️ Attaque lancée chez toi, mais connecte-toi avec Google (Connexion Google en haut à droite) pour diffuser aux autres joueurs!";
+          save(); ui();
+          return;
+        }
         await db.collection("globalEvents").doc("englishAttack").set({
           eventId,
-          triggeredBy: user ? user.email : ADMIN,
+          triggeredBy: auth.currentUser.email || ADMIN,
           timestamp: Date.now()
         });
         o.textContent = "🌍 Événement envoyé à TOUS les joueurs connectés (Firestore) + déclenché chez toi!";
       } else {
-        o.textContent = "⚠️ Clé Firebase non configurée : événement déclenché localement.";
+        o.textContent = "⚠️ Clé Firebase non configurée (remplace YOUR_API_KEY) : événement déclenché localement.";
       }
       save(); ui();
       return;
