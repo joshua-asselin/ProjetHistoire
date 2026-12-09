@@ -3,104 +3,384 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bâtisseur de Québec 3D (1608–1744)</title>
+<title>Bâtisseur de Québec 3D — Édition Royale</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0b1924;--pn:#142a38;--pn2:#1c394b;--tx:#eef4f6;--mut:#9cb5c0;--or:#e2bc59;--ro:#d45b43;--vt:#68b88a}
+:root{
+  --bg:#07111a;
+  --glass:rgba(12,26,38,0.82);
+  --glass-solid:#0f2130;
+  --card:rgba(20,41,58,0.88);
+  --border:rgba(126,177,204,0.24);
+  --border-gold:rgba(232,193,94,0.55);
+  --tx:#f1f6f9;
+  --mut:#93b0c2;
+  --or:#e8c15e;
+  --or2:#f7dc88;
+  --ro:#e05a47;
+  --vt:#4cc38a;
+  --bl:#4ea8de;
+}
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(circle at top,#163245,var(--bg));color:var(--tx);font:16px/1.5 Palatino,Georgia,serif;min-height:100vh}
-#app{max-width:1280px;margin:0 auto;padding:12px}
-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding-bottom:8px;border-bottom:1px solid #27485c}
-h1{font-size:1.2rem;margin:0;color:var(--or);letter-spacing:.3px;user-select:none;cursor:pointer}
-button{font:inherit;cursor:pointer;transition:transform .12s,border-color .15s,background .15s}
-button:active{transform:scale(.95)}
-.btn{background:linear-gradient(180deg,#edd074,var(--or));color:#1a1405;border:0;border-radius:7px;padding:9px 15px;font-weight:700;box-shadow:0 3px 10px #0004}
-.btn:hover{filter:brightness(1.06)}
-.btn.red{background:linear-gradient(180deg,#eb7860,var(--ro));color:#fff}
-.gh{background:#183344;color:var(--tx);border:1px solid #496e82;border-radius:7px;padding:5px 11px;font-size:.85rem}
-.gh:hover{border-color:var(--or)}
-#stats{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}
-.st{background:var(--pn);border:1px solid #27495e;border-radius:8px;padding:6px 10px;flex:1;min-width:95px;box-shadow:0 2px 6px #0003}
-.st small{color:var(--mut);display:block;font-size:.72rem}
-.st b{font-size:1.05rem}
-#c{position:relative;height:64vh;min-height:430px;border-radius:12px;overflow:hidden;touch-action:none;border:2px solid #2e556b;box-shadow:0 12px 30px #0007}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--tx);
+  font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;
+  height:100vh;
+  overflow:hidden;
+  user-select:none;
+}
+button,input,select{font:inherit}
+button{cursor:pointer;transition:all .16s ease}
+button:active{transform:scale(.96)}
+
+/* ===== PLEIN ÉCRAN 3D ===== */
+#c{position:fixed;inset:0;width:100vw;height:100vh;touch-action:none;z-index:1}
 #c canvas{display:block;width:100%;height:100%}
-#yr{position:absolute;top:10px;left:14px;font-size:1.6rem;font-weight:700;color:#10252f;background:#fffc;backdrop-filter:blur(5px);padding:3px 12px;border-radius:8px;pointer-events:none;box-shadow:0 2px 8px #0002}
-#era-tag{position:absolute;top:12px;right:14px;font-size:.85rem;font-weight:700;color:#10252f;background:#fffc;backdrop-filter:blur(5px);padding:4px 11px;border-radius:8px;pointer-events:none;box-shadow:0 2px 8px #0002}
-#season-tag{position:absolute;bottom:12px;left:14px;font-size:.85rem;font-weight:700;color:#10252f;background:#fffc;backdrop-filter:blur(5px);padding:4px 11px;border-radius:8px;pointer-events:none;box-shadow:0 2px 8px #0002}
-#hint-tag{position:absolute;bottom:12px;right:14px;font-size:.8rem;font-weight:700;color:#10252f;background:#fffc;backdrop-filter:blur(5px);padding:4px 11px;border-radius:8px;pointer-events:none;box-shadow:0 2px 8px #0002}
-#battle-hud{position:absolute;top:54px;left:50%;transform:translateX(-50%);background:#2b1111ee;border:2px solid #d45b43;border-radius:10px;padding:8px 14px;display:none;flex-wrap:wrap;gap:12px;align-items:center;z-index:6;box-shadow:0 6px 20px #0008;font-size:.85rem;max-width:95%}
+
+/* ===== ÉCRAN DE CONNEXION OBLIGATOIRE ===== */
+#auth-gate{
+  position:fixed;inset:0;z-index:50;
+  background:radial-gradient(circle at 50% 35%,rgba(22,52,77,0.88),rgba(5,12,19,0.97));
+  backdrop-filter:blur(14px);
+  display:flex;align-items:center;justify-content:center;padding:20px;
+}
+#auth-gate.hidden{display:none}
+.gate-box{
+  max-width:460px;width:100%;
+  background:linear-gradient(160deg,rgba(19,39,56,0.95),rgba(10,22,33,0.98));
+  border:1px solid var(--border-gold);
+  border-radius:20px;padding:32px 28px;text-align:center;
+  box-shadow:0 24px 60px rgba(0,0,0,0.65),0 0 40px rgba(232,193,94,0.12);
+}
+.gate-crest{font-size:3rem;margin-bottom:8px;filter:drop-shadow(0 4px 12px rgba(232,193,94,0.4))}
+.gate-box h1{font-family:'Cinzel',Georgia,serif;color:var(--or);font-size:1.55rem;margin:0 0 8px}
+.gate-box p{color:var(--mut);font-size:.92rem;line-height:1.55;margin:0 0 22px}
+.google-btn{
+  width:100%;display:flex;align-items:center;justify-content:center;gap:12px;
+  background:#ffffff;color:#141b22;border:0;border-radius:12px;
+  padding:13px 18px;font-weight:700;font-size:.98rem;
+  box-shadow:0 8px 24px rgba(0,0,0,0.35);
+}
+.google-btn:hover{background:#f4f7fa;transform:translateY(-1px)}
+.gate-note{margin-top:14px;font-size:.78rem;color:#7896a8}
+
+/* ===== BARRE SUPÉRIEURE FLOTTANTE ===== */
+#topbar{
+  position:fixed;top:12px;left:12px;right:12px;z-index:10;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  pointer-events:none;
+}
+#topbar > *{pointer-events:auto}
+.brand-pill{
+  display:flex;align-items:center;gap:10px;
+  background:var(--glass);backdrop-filter:blur(12px);
+  border:1px solid var(--border);border-radius:14px;padding:7px 14px;
+  box-shadow:0 8px 24px rgba(0,0,0,0.35);
+}
+.brand-pill h2{
+  font-family:'Cinzel',Georgia,serif;font-size:1rem;margin:0;color:var(--or);cursor:pointer;
+}
+.era-badge{
+  background:rgba(232,193,94,0.15);border:1px solid var(--border-gold);
+  color:var(--or2);font-size:.76rem;font-weight:700;padding:3px 9px;border-radius:8px;
+}
+#stats{
+  display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+  background:var(--glass);backdrop-filter:blur(12px);
+  border:1px solid var(--border);border-radius:14px;padding:6px 10px;
+  box-shadow:0 8px 24px rgba(0,0,0,0.35);
+}
+.st{
+  display:flex;align-items:center;gap:6px;
+  background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.06);
+  border-radius:9px;padding:4px 9px;font-size:.82rem;
+}
+.st span.ic{font-size:1rem}
+.st b{font-weight:700;color:#fff}
+.st small{color:var(--mut);font-size:.7rem}
+.st.score{background:rgba(232,193,94,0.14);border-color:var(--border-gold)}
+.st.score b{color:var(--or2)}
+
+.top-actions{display:flex;align-items:center;gap:8px}
+.pill-btn{
+  background:var(--glass);backdrop-filter:blur(12px);
+  color:var(--tx);border:1px solid var(--border);border-radius:12px;
+  padding:8px 13px;font-size:.83rem;font-weight:600;
+  display:flex;align-items:center;gap:7px;
+  box-shadow:0 6px 18px rgba(0,0,0,0.3);
+}
+.pill-btn:hover{border-color:var(--or);color:var(--or2)}
+.pill-btn.gold{background:linear-gradient(135deg,#edd074,#d9a93e);color:#1a1304;border:0;font-weight:700}
+#user-pill{
+  display:flex;align-items:center;gap:8px;
+  background:var(--glass);backdrop-filter:blur(12px);
+  border:1px solid rgba(76,195,138,0.45);border-radius:12px;padding:5px 10px;font-size:.8rem;
+}
+#avatar{width:24px;height:24px;border-radius:50%;border:1px solid var(--or);object-fit:cover;display:none}
+.logout-btn{background:rgba(255,255,255,0.08);border:0;color:var(--mut);border-radius:7px;padding:4px 8px;font-size:.75rem}
+.logout-btn:hover{color:#fff;background:rgba(224,90,71,0.35)}
+
+/* ===== BADGES INFOS FLOTTANTS ===== */
+#sub-hud{
+  position:fixed;top:68px;left:12px;z-index:9;
+  display:flex;gap:8px;flex-wrap:wrap;pointer-events:none;
+}
+.tag-pill{
+  background:var(--glass);backdrop-filter:blur(10px);
+  border:1px solid var(--border);border-radius:10px;
+  padding:5px 11px;font-size:.78rem;font-weight:600;color:var(--tx);
+}
+
+#battle-hud{
+  position:fixed;top:110px;left:50%;transform:translateX(-50%);
+  background:rgba(54,16,16,0.92);backdrop-filter:blur(10px);
+  border:1px solid var(--ro);border-radius:12px;padding:9px 16px;
+  display:none;flex-wrap:wrap;gap:14px;align-items:center;z-index:12;
+  box-shadow:0 10px 30px rgba(0,0,0,0.6);font-size:.84rem;
+}
 #battle-hud.on{display:flex}
-#zoom-ctrl{position:absolute;right:14px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px;z-index:5}
-.zbtn{width:40px;height:40px;border-radius:10px;border:2px solid #2e556b;background:#142a38dd;backdrop-filter:blur(5px);color:#fff;font-size:1.35rem;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px #0005;user-select:none}
-.zbtn:hover{border-color:var(--or);background:#1f3f54;color:var(--or)}
-.zbtn.sm{font-size:1rem;height:34px}
-#upgrades{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;background:#10222e;padding:8px 10px;border-radius:9px;border:1px solid #27485c;align-items:center}
-#upgrades span.lbl{font-size:.82rem;color:var(--or);font-weight:700;margin-right:4px}
-.upbtn{background:#1b384a;color:var(--tx);border:1px solid #48738c;border-radius:7px;padding:5px 10px;font-size:.8rem}
-.upbtn:hover{border-color:var(--or);background:#244a61}
-#bar{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0;align-items:stretch}
-.tb{background:var(--pn2);color:var(--tx);border:2px solid #31566b;border-radius:8px;padding:5px 6px;flex:1;min-width:86px;text-align:center;font-size:.78rem}
-.tb:hover{border-color:#749cb0}
-.tb.on{border-color:var(--or);background:#264b61;box-shadow:0 0 12px #e0b95633}
-.tb.tool{background:#182e3d;border-color:#45687d}
-.tb.tool.on{border-color:#68b88a;background:#1f424a;box-shadow:0 0 12px #68b88a33}
-.tb small{display:block;color:var(--mut);font-size:.66rem;margin-top:2px}
-#modal{position:fixed;inset:0;background:#050d13cc;backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;padding:12px;z-index:8}
+
+/* ===== CONTRÔLES CAMÉRA DROITE ===== */
+#zoom-ctrl{
+  position:fixed;right:14px;top:50%;transform:translateY(-50%);
+  display:flex;flex-direction:column;gap:7px;z-index:9;
+}
+.zbtn{
+  width:40px;height:40px;border-radius:11px;border:1px solid var(--border);
+  background:var(--glass);backdrop-filter:blur(10px);color:#fff;
+  font-size:1.25rem;font-weight:700;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 6px 16px rgba(0,0,0,0.35);
+}
+.zbtn:hover{border-color:var(--or);color:var(--or)}
+
+/* ===== TIROIR CLASSEMENT EN DIRECT ===== */
+#lb-drawer{
+  position:fixed;top:68px;right:14px;width:330px;max-width:calc(100vw - 28px);
+  max-height:calc(100vh - 250px);overflow-y:auto;
+  background:var(--glass);backdrop-filter:blur(16px);
+  border:1px solid var(--border-gold);border-radius:16px;padding:14px;z-index:15;
+  box-shadow:0 16px 40px rgba(0,0,0,0.6);
+  display:none;
+}
+#lb-drawer.on{display:block}
+.lb-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.lb-head h3{font-family:'Cinzel',Georgia,serif;margin:0;font-size:.98rem;color:var(--or)}
+.lb-close{background:none;border:0;color:var(--mut);font-size:1.1rem;padding:2px 6px}
+.lb-item{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:8px 10px;border-radius:10px;margin-bottom:6px;
+  background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.05);font-size:.82rem;
+}
+.lb-item.me{background:rgba(232,193,94,0.16);border-color:var(--border-gold)}
+.lb-rank{font-weight:800;width:26px;color:var(--or)}
+.lb-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.lb-sub{display:block;font-size:.7rem;color:var(--mut);font-weight:400}
+.lb-pts{font-weight:800;color:var(--vt);text-align:right}
+
+/* ===== DOCK DE CONSTRUCTION INFÉRIEUR ===== */
+#dock{
+  position:fixed;bottom:12px;left:12px;right:12px;z-index:10;
+  max-width:1240px;margin:0 auto;
+  background:var(--glass);backdrop-filter:blur(16px);
+  border:1px solid var(--border);border-radius:18px;padding:10px 12px;
+  box-shadow:0 16px 40px rgba(0,0,0,0.55);
+}
+.dock-top{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,0.08);
+}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab-btn{
+  background:rgba(255,255,255,0.05);color:var(--mut);
+  border:1px solid transparent;border-radius:9px;padding:5px 11px;font-size:.79rem;font-weight:600;
+}
+.tab-btn:hover{color:#fff;background:rgba(255,255,255,0.09)}
+.tab-btn.on{background:rgba(232,193,94,0.18);color:var(--or2);border-color:var(--border-gold)}
+
+#upgrades{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.upbtn{
+  background:rgba(78,168,222,0.14);color:#d7eefc;
+  border:1px solid rgba(78,168,222,0.35);border-radius:8px;padding:4px 9px;font-size:.75rem;font-weight:600;
+}
+.upbtn:hover{border-color:var(--or);background:rgba(232,193,94,0.2);color:#fff}
+
+.dock-main{display:flex;align-items:stretch;gap:8px}
+#bar{
+  flex:1;display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;
+}
+#bar::-webkit-scrollbar{height:5px}
+#bar::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.2);border-radius:4px}
+.tb{
+  background:rgba(255,255,255,0.04);color:var(--tx);
+  border:1px solid rgba(255,255,255,0.1);border-radius:11px;
+  padding:7px 10px;min-width:116px;flex-shrink:0;text-align:left;font-size:.78rem;
+}
+.tb:hover{border-color:rgba(255,255,255,0.3);background:rgba(255,255,255,0.08)}
+.tb.on{border-color:var(--or);background:rgba(232,193,94,0.18);box-shadow:inset 0 0 12px rgba(232,193,94,0.18)}
+.tb.tool.on{border-color:var(--vt);background:rgba(76,195,138,0.18)}
+.tb-title{font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:4px}
+.tb-cost{color:var(--or2);font-size:.72rem}
+.tb small{display:block;color:var(--mut);font-size:.68rem;margin-top:2px;line-height:1.25}
+
+.era-next-btn{
+  background:linear-gradient(135deg,#f0d27a,#d4a135);color:#1a1304;
+  border:0;border-radius:12px;padding:0 18px;font-weight:800;font-size:.86rem;
+  white-space:nowrap;box-shadow:0 4px 16px rgba(232,193,94,0.3);
+}
+.era-next-btn:hover{filter:brightness(1.07)}
+
+/* ===== MODALE HISTOIRE & ADMIN ===== */
+#modal{
+  position:fixed;inset:0;background:rgba(4,10,16,0.78);backdrop-filter:blur(6px);
+  display:none;align-items:center;justify-content:center;padding:16px;z-index:25;
+}
 #modal.on{display:flex}
-.card{background:var(--pn);border:1px solid #355d75;border-left:5px solid var(--or);border-radius:10px;padding:20px;max-width:580px;max-height:90vh;overflow:auto;box-shadow:0 16px 40px #0009}
-.card h2{margin:4px 0 8px;color:#fff}.y{font-size:1.85rem;color:var(--or);font-weight:700}
-.ch{display:block;width:100%;text-align:left;background:var(--pn2);color:var(--tx);border:1px solid #386178;border-radius:8px;padding:11px 13px;margin-top:9px}
-.ch:hover{border-color:var(--or);background:#25495e}
-.fx{color:var(--mut);font-size:.9rem;margin-top:3px}.up{color:var(--vt);font-weight:700}.dn{color:var(--ro);font-weight:700}
-.fact{background:#0f2330;border-left:3px solid #68b88a;padding:8px 11px;border-radius:6px;margin:12px 0;font-size:.9rem;color:#cfe2ea}
-#user{font-size:.85rem;color:var(--tx);display:flex;gap:8px;align-items:center;background:#142a38;padding:4px 10px;border-radius:20px;border:1px solid #2e556b}
-#user.connected{border-color:#68b88a;background:#153633}
-#avatar{width:26px;height:26px;border-radius:50%;display:none;border:1px solid var(--or);object-fit:cover}
-#admin{background:#231929;border:2px dashed var(--or);border-radius:10px;padding:14px;margin-top:12px;font-size:.86rem}
-#admin h3{margin:0 0 8px;color:var(--or);font-size:1rem}
-.adm-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
-.adm-btn{background:#34243d;color:#fff;border:1px solid #6c4d7d;border-radius:6px;padding:5px 9px;font-size:.8rem}
-.adm-btn:hover{border-color:var(--or);background:#442f50}
-.adm-help{background:#160f1a;border-radius:6px;padding:8px 10px;margin:8px 0;color:#d6c8de;font-size:.8rem;line-height:1.45}
-.adm-help code{color:var(--or);background:#2b1e33;padding:1px 5px;border-radius:4px}
-#admin input{width:100%;font:inherit;background:#0f2230;color:var(--tx);border:1px solid var(--mut);border-radius:6px;padding:7px 9px;margin-top:4px}
-#admin pre{white-space:pre-wrap;max-height:140px;overflow:auto;margin:6px 0 0;color:#9ee6b8}
-#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--or);color:#1a1405;padding:9px 16px;border-radius:8px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .25s;z-index:9;box-shadow:0 4px 14px #0006;max-width:92vw;text-align:center}
+.card{
+  background:linear-gradient(170deg,#13283a,#0c1b28);
+  border:1px solid var(--border-gold);border-radius:18px;
+  padding:24px;max-width:560px;width:100%;max-height:88vh;overflow-y:auto;
+  box-shadow:0 24px 60px rgba(0,0,0,0.75);
+}
+.card h2{font-family:'Cinzel',Georgia,serif;margin:4px 0 10px;color:#fff;font-size:1.35rem}
+.y{font-family:'Cinzel',Georgia,serif;font-size:1.6rem;color:var(--or);font-weight:700}
+.ch{
+  display:block;width:100%;text-align:left;background:rgba(255,255,255,0.05);
+  color:var(--tx);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-top:10px;
+}
+.ch:hover{border-color:var(--or);background:rgba(232,193,94,0.14)}
+.fx{color:var(--mut);font-size:.85rem;margin-top:4px}.up{color:var(--vt);font-weight:700}.dn{color:var(--ro);font-weight:700}
+.fact{background:rgba(76,195,138,0.1);border-left:3px solid var(--vt);padding:10px 12px;border-radius:8px;margin:14px 0;font-size:.88rem;color:#d6eee2}
+.btn{background:linear-gradient(135deg,#f0d27a,#d4a135);color:#1a1304;border:0;border-radius:10px;padding:10px 18px;font-weight:700}
+
+/* ===== PANNEAU ADMIN FLOTTANT ===== */
+#admin-modal{
+  position:fixed;inset:0;background:rgba(4,10,16,0.78);backdrop-filter:blur(6px);
+  display:none;align-items:center;justify-content:center;padding:16px;z-index:30;
+}
+#admin-modal.on{display:flex}
+.adm-card{
+  background:linear-gradient(170deg,#211629,#130d18);
+  border:1px solid var(--or);border-radius:18px;padding:20px;
+  max-width:650px;width:100%;max-height:88vh;overflow-y:auto;
+  box-shadow:0 24px 60px rgba(0,0,0,0.8);font-size:.86rem;
+}
+.adm-card h3{font-family:'Cinzel',Georgia,serif;margin:0 0 12px;color:var(--or);font-size:1.1rem;display:flex;justify-content:space-between;align-items:center}
+.adm-section{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:12px;margin-bottom:10px}
+.adm-section h4{margin:0 0 8px;font-size:.82rem;color:#e0c3f0;text-transform:uppercase;letter-spacing:.5px}
+.adm-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.adm-btn{background:#342240;color:#fff;border:1px solid #6b4b80;border-radius:8px;padding:6px 10px;font-size:.79rem;font-weight:600}
+.adm-btn:hover{border-color:var(--or);background:#472f57}
+.adm-btn.gold{background:linear-gradient(135deg,#f0d27a,#d4a135);color:#1a1304;border:0}
+.adm-input,.adm-select{
+  background:#0f1722;color:#fff;border:1px solid #594666;border-radius:8px;padding:7px 10px;font-size:.82rem;
+}
+.adm-select{flex:1;min-width:180px}
+#admin-out{white-space:pre-wrap;background:#0b080e;padding:8px 10px;border-radius:8px;margin:8px 0 0;color:#8ee8b5;font-size:.8rem}
+
+#toast{
+  position:fixed;top:72px;left:50%;transform:translateX(-50%);
+  background:linear-gradient(135deg,#f2d57e,#dba93c);color:#1a1304;
+  padding:9px 18px;border-radius:12px;font-weight:700;font-size:.86rem;
+  opacity:0;pointer-events:none;transition:opacity .25s;z-index:40;
+  box-shadow:0 8px 24px rgba(0,0,0,0.45);max-width:90vw;text-align:center;
+}
 #toast.on{opacity:1}
-.egg{position:fixed;font-size:2.1rem;background:none;border:0;z-index:7;filter:drop-shadow(0 3px 6px #0008);animation:bob 1.2s infinite alternate}
-@keyframes bob{from{transform:translateY(0)}to{transform:translateY(-7px)}}
-footer{color:var(--mut);font-size:.78rem;text-align:center;margin-top:10px}
+.egg{position:fixed;font-size:2.1rem;background:none;border:0;z-index:14;filter:drop-shadow(0 4px 8px #0009);animation:bob 1.1s infinite alternate}
+@keyframes bob{from{transform:translateY(0)}to{transform:translateY(-8px)}}
 </style>
 </head>
 <body>
-<div id="app">
- <header>
-  <h1 id="logo">⚜️ Bâtisseur de Québec 3D (1608–1744)</h1>
-  <div id="user">
-   <img id="avatar" alt="">
-   <span id="mode">Mode local</span>
-   <button class="gh" id="login">Connexion Google</button>
+
+<!-- ÉCRAN DE CONNEXION OBLIGATOIRE -->
+<div id="auth-gate">
+  <div class="gate-box">
+    <div class="gate-crest">⚜️</div>
+    <h1>Bâtisseur de Québec 3D</h1>
+    <p>Connecte-toi avec ton compte Google pour fonder ta colonie sur le cap Diamant, sauvegarder ta progression et grimper dans le classement en direct.</p>
+    <button class="google-btn" id="gate-login-btn">
+      <svg width="20" height="20" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+      Se connecter avec Google pour jouer
+    </button>
+    <div class="gate-note" id="gate-status">Authentification Google requise</div>
   </div>
- </header>
- <div id="stats"></div>
- <div id="c">
-  <div id="yr"></div>
-  <div id="era-tag"></div>
-  <div id="season-tag"></div>
-  <div id="hint-tag"></div>
-  <div id="battle-hud"></div>
-  <div id="zoom-ctrl">
-   <button class="zbtn" id="zin" title="Agrandir (+)">+</button>
-   <button class="zbtn" id="zout" title="Dégrandir (-)">−</button>
-   <button class="zbtn sm" id="zrst" title="Recentrer la vue">⟲</button>
-  </div>
- </div>
- <div id="upgrades"></div>
- <div id="bar"></div>
- <section id="admin" hidden></section>
- <footer>Cap Diamant + 5 îles (1170 cases) · Clic gauche : bâtir/sélectionner · Glisser gauche : tourner · Glisser droit/WASD : déplacer · Touche R : pivoter · Trouvailles : <span id="eg">0</span></footer>
 </div>
+
+<!-- MONDE 3D PLEIN ÉCRAN -->
+<div id="c"></div>
+
+<!-- HUD SUPÉRIEUR -->
+<header id="topbar">
+  <div class="brand-pill">
+    <h2 id="logo">⚜️ Québec 3D</h2>
+    <span class="era-badge" id="yr">1608</span>
+    <span class="era-badge" id="era-tag">Ère 1/12</span>
+  </div>
+
+  <div id="stats"></div>
+
+  <div class="top-actions">
+    <button class="pill-btn gold" id="toggle-lb">🏆 Classement</button>
+    <button class="pill-btn" id="open-admin-btn" hidden>🛠️ Admin</button>
+    <div id="user-pill">
+      <img id="avatar" alt="">
+      <span id="mode">Non connecté</span>
+      <button class="logout-btn" id="logout-btn">Quitter</button>
+    </div>
+  </div>
+</header>
+
+<!-- INDICATEURS SECONDAIRES -->
+<div id="sub-hud">
+  <div class="tag-pill" id="season-tag">🌸 Printemps</div>
+  <div class="tag-pill" id="hint-tag">🏗️ Maison</div>
+  <div class="tag-pill">🎁 Trouvailles : <b id="eg">0</b></div>
+</div>
+
+<div id="battle-hud"></div>
+
+<!-- CONTRÔLES ZOOM -->
+<div id="zoom-ctrl">
+  <button class="zbtn" id="zin" title="Agrandir (+)">+</button>
+  <button class="zbtn" id="zout" title="Dégrandir (-)">−</button>
+  <button class="zbtn" id="zrst" title="Recentrer" style="font-size:1rem">⟲</button>
+</div>
+
+<!-- CLASSEMENT EN DIRECT -->
+<aside id="lb-drawer">
+  <div class="lb-head">
+    <h3>🏆 Meilleures Colonies</h3>
+    <button class="lb-close" id="close-lb">✕</button>
+  </div>
+  <div id="lb-list"><div style="color:var(--mut);font-size:.82rem">Chargement du classement...</div></div>
+</aside>
+
+<!-- DOCK DE CONSTRUCTION -->
+<div id="dock">
+  <div class="dock-top">
+    <div class="tabs" id="cat-tabs">
+      <button class="tab-btn on" data-cat="eco">🏠 Habitations & Économie</button>
+      <button class="tab-btn" data-cat="def">⚔️ Défense & Marine</button>
+      <button class="tab-btn" data-cat="env">🌲 Terrain & Outils</button>
+    </div>
+    <div id="upgrades"></div>
+  </div>
+  <div class="dock-main">
+    <div id="bar"></div>
+    <button class="era-next-btn" id="fin">Terminer l’ère ➔</button>
+  </div>
+</div>
+
+<!-- MODALE HISTOIRE -->
 <div id="modal"><div class="card" id="card"></div></div>
+
+<!-- MODALE ADMIN -->
+<div id="admin-modal">
+  <div class="adm-card" id="admin-content"></div>
+</div>
+
 <div id="toast"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -119,7 +399,7 @@ const firebaseConfig = {
   measurementId: "G-FF9MEWP8GX"
 };
 const ADMINS = ["asselinj24@emm.qc.ca", "josh.asselin15@gmail.com"];
-const KEY = "nf3d_save_v13";
+const KEY = "nf3d_save_v14";
 
 /* ===== SAISONS ===== */
 const SEASONS = [
@@ -129,27 +409,27 @@ const SEASONS = [
   { name: "❄️ Hiver",     skyTop: 0x82acc9, skyBot: 0xebf3fa, fog: 0xe5eff7, water: 0x89b5d4, leaf1: 0xddebf2, leaf2: 0xeef6fa, mtn: 0x8fa3b0, road: 0xcbd8e3, snow: true,  ice: true,  sun: 0xeef6ff, sunInt: 0.96 }
 ];
 
-/* ===== DONNÉES : 19 types constructibles [nom, emoji, coût, effet, maxHP, hauteurBarrePV] ===== */
+/* ===== DONNÉES : 19 types constructibles [nom, emoji, coût, effet, maxHP, hauteurBarrePV, catégorie] ===== */
 const TY = [
-  ["Petite maison",  "🛖", 5,  "+3 hab. · +3$/ère", 6, 0.85],
-  ["Maison",         "🏠", 8,  "+6 hab. · +6$/ère", 10, 1.12],
-  ["Grande maison",  "🏡", 14, "+12 hab. · +12$/ère", 16, 1.38],
-  ["Ferme 1600",     "🌾", 10, "+6 vivres", 10, 0.88],
-  ["Moulin",         "🌬️", 13, "+5 vivres · +4$", 12, 1.48],
-  ["Forge",          "⚒️", 15, "+6$ · renforce canons", 14, 1.15],
-  ["Comptoir",       "🦫", 12, "+7$ (livres)", 10, 1.02],
-  ["Chantier naval", "⚓", 16, "+2 cap. bateaux (près port)", 15, 1.25],
-  ["Canon",          "💣", 12, "Tire 2.5 dég. / 5s", 10, 0.75],
-  ["Palissade",      "🪵", 6,  "Muraille (5 PV)", 5, 0.95],
-  ["Château milieu", "🧱", 16, "Rempart central", 25, 1.18],
-  ["Château coin",   "🏰", 20, "Tour d'angle déf.", 30, 1.82],
-  ["Fort",           "🛡️", 18, "+3 hab. · bastions", 30, 1.12],
-  ["Manoir seigneur","🏛️", 22, "+8 hab. · +10$/ère", 22, 1.35],
-  ["Église",         "⛪", 20, "+6 hab. · +4 alliances", 22, 1.80],
-  ["Campement",      "🪶", 10, "+5 alliances", 8, 1.02],
-  ["Sol brun",       "🟫", 2,  "Terre / chemin", 999, 0],
-  ["Sol bleu",       "🟦", 3,  "Rivière (gèle l'hiver)", 999, 0],
-  ["Arbre",          "🌲", 2,  "Forêt / décor", 6, 1.50]
+  ["Petite maison",  "🛖", 5,  "+3 hab. · +3$/ère", 6, 0.85, "eco"],
+  ["Maison",         "🏠", 8,  "+6 hab. · +6$/ère", 10, 1.12, "eco"],
+  ["Grande maison",  "🏡", 14, "+12 hab. · +12$/ère", 16, 1.38, "eco"],
+  ["Ferme 1600",     "🌾", 10, "+6 vivres", 10, 0.88, "eco"],
+  ["Moulin",         "🌬️", 13, "+5 vivres · +4$", 12, 1.48, "eco"],
+  ["Forge",          "⚒️", 15, "+6$ · +0.5 dég. canon", 14, 1.15, "eco"],
+  ["Comptoir",       "🦫", 12, "+7$ (fourrures)", 10, 1.02, "eco"],
+  ["Chantier naval", "⚓", 16, "+3 cap. bateaux (port)", 15, 1.25, "def"],
+  ["Canon",          "💣", 12, "Tire 2.5 dég. / 5s", 10, 0.75, "def"],
+  ["Palissade",      "🪵", 6,  "Muraille (5 PV)", 5, 0.95, "def"],
+  ["Château milieu", "🧱", 16, "Rempart central (25 PV)", 25, 1.18, "def"],
+  ["Château coin",   "🏰", 20, "Tour d'angle (30 PV)", 30, 1.82, "def"],
+  ["Fort",           "🛡️", 18, "+3 hab. · 30 PV", 30, 1.12, "def"],
+  ["Manoir seigneur","🏛️", 22, "+8 hab. · +10$/ère", 22, 1.35, "eco"],
+  ["Église",         "⛪", 20, "+6 hab. · +4 alliances", 22, 1.80, "eco"],
+  ["Campement",      "🪶", 10, "+5 alliances", 8, 1.02, "eco"],
+  ["Sol brun",       "🟫", 2,  "Chemin / terre", 999, 0, "env"],
+  ["Sol bleu",       "🟦", 3,  "Rivière (gèle l'hiver)", 999, 0, "env"],
+  ["Arbre",          "🌲", 2,  "Forêt / décor", 6, 1.50, "env"]
 ];
 
 /* ===== CONFIGURATION DE LA CARTE & DES 5 ÎLES CONSTRUCTIBLES ===== */
@@ -185,12 +465,12 @@ ISLAND_SPECS.forEach((isl, idx) => {
 const TOTAL_TILES = TILES.length;
 
 /* ===== HISTOIRE : 12 ères ===== */
-const STORY = "Printemps 1608. Tu es la Voix de Québec : Samuel de Champlain t’a confié le cap Diamant et ses 5 îles sur le Saint-Laurent. Bâtis tes maisons (petites, moyennes ou grandes) pour gagner des livres ($), des fermes de 1600, moulins, forges, églises, manoirs seigneuriaux, chantiers navals près du port et remparts de château. Attention : toutes les 10 minutes (sauf en hiver quand l'eau gèle!), une flotte anglaise de 3 à 5 navires attaque et bombarde tes bâtiments! Place des canons (tirent toutes les 5 sec) et améliore ta milice et tes navires pour les couler!";
+const STORY = "Printemps 1608. Samuel de Champlain t’a confié le cap Diamant et ses 5 îles sur le Saint-Laurent. Développe la meilleure colonie possible pour dominer le classement! Même après les 12 ères historiques, ta colonie continue de grandir sans jamais tout perdre.";
 const T = [
   ["1608","La fondation de Québec","Champlain fait construire l’Habitation au pied du cap Diamant. Vingt-huit hommes passeront l’hiver. Que privilégies-tu?","Québec est fondée le 3 juillet 1608. Seulement 8 des 28 hommes survivront au premier hiver à cause du scorbut.",[["Renforcer l’Habitation et les entrepôts",[8,6,-4,0],"Les murs de bois tiennent bon et les vivres sont protégés."],["Troquer avec les Innus et les Algonquins",[2,4,8,20],"Une alliance commerciale et militaire essentielle naît sur les rives du fleuve."]]],
   ["1609–1620","Les débuts difficiles et contacts autochtones","Le scorbut frappe et le froid mord. Tes alliés autochtones demandent ton appui contre les Haudenosaunee (Iroquois).","En 1609, Champlain appuie ses alliés près du lac Champlain. Les Autochtones montrent aussi aux Français comment survivre à l’hiver.",[["Soutenir tes alliés à la guerre",[-6,0,0,22],"Tes alliés te sont fidèles, mais un long conflit s’engage."],["Apprendre leurs remèdes contre le scorbut",[14,6,0,10],"L’infusion d’annedda (cèdre blanc) sauve de nombreux colons."]]],
   ["1627–1635","L’évangélisation et les Cent-Associés","Récollets et Jésuites arrivent pour évangéliser. La Compagnie des Cent-Associés doit peupler la colonie, mais les frères Kirke prennent Québec en 1629.","Les Kirke occupent Québec de 1629 à 1632; la France la récupère au traité de Saint-Germain-en-Laye.",[["Soutenir les missions chez les Wendat",[8,-4,-6,10],"Les missions s’étendent en Huronie; l’accueil est partagé."],["Attirer des familles du Perche",[28,-8,-6,0],"Des familles de défricheurs s’installent durablement."]]],
-  ["1642","Ville-Marie et les guerres iroquoises","Maisonneuve et Jeanne Mance fondent Ville-Marie. Les Haudenosaunee multiplient les raids pour contrôler la traite des fourrures.","Les Haudenosaunee attaquent les convois et les colons isolés. La Huronie (Wendat) est dispersée en 1649.",[["Ériger palissades et forts",[18,-6,-10,0],"Les champs se cultivent mieux à l’abri des fortins."],["Chercher une trêve fragile",[-12,0,-4,-8],"Les raids repuisent vite; tes alliés doutent de ton appui."]]],
+  ["1642","Ville-Marie et les guerres iroquoises","Maisonneuve et Jeanne Mance fondent Ville-Marie. Les Haudenosaunee multiplient les raids pour contrôler la traite des fourrures.","Les Haudenosaunee attaquent les convois et les colons isolés. La Huronie (Wendat) est dispersée en 1649.",[["Ériger palissades et forts",[18,-6,-10,0],"Les champs se cultivent mieux à l’abri des fortins."],["Chercher une trêve fragile",[-12,0,-4,-8],"Les raids reprennent vite; tes alliés doutent de ton appui."]]],
   ["1650–1670","La traite des fourrures et les coureurs des bois","Le castor est roi. Des jeunes hommes partent sans permis vers l’intérieur des terres : ce sont les coureurs des bois.","Les coureurs des bois traitent illégalement sans congé; les voyageurs sont engagés légalement pour transporter les fourrures en canot d’écorce.",[["Délivrer des congés (permis) aux voyageurs",[0,0,18,6],"Les permis encadrent le commerce et remplissent les coffres."],["Laisser les coureurs des bois libres",[-12,-6,22,12],"Les fourrures abondent, mais les terres manquent de bras."]]],
   ["1663","Colonie royale et régime seigneurial","Louis XIV reprend la colonie en main et instaure le gouvernement royal. Le territoire est divisé en seigneuries perpendiculaires au fleuve.","Le censitaire doit défricher sa terre, moudre son grain au moulin banal du seigneur et payer cens et rentes.",[["Accorder des seigneuries aux officiers",[18,2,4,0],"Les soldats du régiment de Carignan-Salières protègent et peuplent la vallée."],["Alléger les redevances des censitaires",[25,10,-10,0],"Les habitants défrichent les rangs avec ardeur."]]],
   ["1663–1673","Les Filles du Roy","La colonie compte beaucoup plus d’hommes que de femmes. Le roi finance le voyage et la dot de jeunes femmes.","Environ 800 Filles du Roy arrivent en Nouvelle-France; la population double en dix ans, passant de 3 000 à 7 000 habitants.",[["Accueillir les Filles du Roy",[70,-10,-14,0],"Mariages et naissances explosent dans toutes les seigneuries."],["Encourager les unions avec des Autochtones",[20,0,-2,14],"Des liens familiaux se tissent malgré les réserves du clergé."]]],
@@ -203,26 +483,29 @@ const T = [
 
 /* ===== ÉTAT & SAUVEGARDE ===== */
 const fresh = () => ({
-  t: 0, sn: 0, ph: "i", ap: 4, pop: 28, v: 60, l: 75, a: 40,
+  t: 0, sn: 0, ph: "i", ap: 5, pop: 28, v: 60, l: 75, a: 40,
   g: Array(TOTAL_TILES).fill(-1),
   hp: Array(TOTAL_TILES).fill(0),
   rot: Array(TOTAL_TILES).fill(0),
-  end: "", why: "", res: "", eg: 0,
+  endless: false, res: "", eg: 0,
   playTime: 0,
   englishWins: 0,
   cannonLvl: 1,
   militiaLvl: 1,
   warships: 1,
-  lastGlobalEventId: ""
+  lastGlobalEventId: "",
+  lastGiftId: ""
 });
-let S = fresh(), sel = 1, buildRot = 0, movingFrom = -1, db = null, auth = null, user = null, localAdmin = false;
+let S = fresh(), sel = 1, activeCat = "eco", buildRot = 0, movingFrom = -1;
+let db = null, auth = null, user = null, localAdmin = false;
+let allPlayersCache = [];
 const $ = i => document.getElementById(i), cl = n => Math.max(0, Math.min(100, n));
 
 function getUserInfo(u) {
   if (!u) return null;
   const p = (u.providerData && u.providerData[0]) || {};
   const email = (u.email || p.email || "").trim().toLowerCase();
-  const name = (u.displayName || p.displayName || email || "Joueur connecté").trim();
+  const name = (u.displayName || p.displayName || email || "Colon").trim();
   const photo = u.photoURL || p.photoURL || "";
   return { uid: u.uid, email, name, photo };
 }
@@ -233,9 +516,26 @@ function isUserAdmin(u) {
   return ADMINS.includes(info.email);
 }
 
+function computeColonyScore(data = S) {
+  const gArr = Array.isArray(data.g) ? data.g : [];
+  let buildings = 0;
+  gArr.forEach(t => { if (t >= 0 && t !== 16 && t !== 17 && t !== 18) buildings++; });
+  return Math.round(
+    (data.pop || 0) * 3 +
+    (data.l || 0) * 1.5 +
+    (data.v || 0) * 1 +
+    (data.a || 0) * 2 +
+    buildings * 20 +
+    (data.englishWins || 0) * 60 +
+    ((data.cannonLvl || 1) + (data.militiaLvl || 1) + (data.warships || 1)) * 15
+  );
+}
+
 function migrateSave(data) {
   const base = fresh();
   Object.assign(base, data);
+  delete base.end;
+  delete base.why;
   const oldG = Array.isArray(data.g) ? data.g : [];
   const oldR = Array.isArray(data.rot) ? data.rot : [];
   const oldHP = Array.isArray(data.hp) ? data.hp : [];
@@ -258,9 +558,7 @@ function migrateSave(data) {
 }
 
 try {
-  if (!firebase.apps.length) {
-    firebase.initializeApp(firebaseConfig);
-  }
+  if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
   auth = firebase.auth();
   auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(console.warn);
   db = firebase.firestore();
@@ -278,11 +576,21 @@ const save = () => {
   const activeU = user || (auth && auth.currentUser);
   if (db && activeU && activeU.uid) {
     const info = getUserInfo(activeU);
+    let bCount = 0;
+    S.g.forEach(t => { if (t >= 0 && t !== 16 && t !== 17 && t !== 18) bCount++; });
     db.collection("saves3d").doc(activeU.uid).set({
-      ...S, name: info.name, email: info.email, updated: Date.now()
+      ...S,
+      uid: activeU.uid,
+      name: info.name,
+      email: info.email,
+      photo: info.photo,
+      buildingsCount: bCount,
+      score: computeColonyScore(S),
+      updated: Date.now()
     }).catch(e => console.warn("Sauvegarde cloud:", e.code));
   }
 };
+
 const toast = m => {
   const t = $("toast");
   t.textContent = m;
@@ -405,7 +713,6 @@ const skyMat = new THREE.ShaderMaterial({
 sc.add(new THREE.Mesh(skyGeo, skyMat));
 
 const cam = new THREE.PerspectiveCamera(42, 1, 0.2, 500);
-
 const hemiLight = new THREE.HemisphereLight(0xf2faff, 0x3b5c34, 0.92);
 sc.add(hemiLight);
 
@@ -427,120 +734,70 @@ const fillLight = new THREE.DirectionalLight(0x9bd2ff, 0.38);
 fillLight.position.set(-34, 18, -18);
 sc.add(fillLight);
 
-const sunSphere = new THREE.Mesh(
-  new THREE.SphereGeometry(3.4, 20, 20),
-  new THREE.MeshBasicMaterial({ color: 0xfff6d6, fog: false })
-);
+const sunSphere = new THREE.Mesh(new THREE.SphereGeometry(3.4, 20, 20), new THREE.MeshBasicMaterial({ color: 0xfff6d6, fog: false }));
 sunSphere.position.set(70, 82, 52);
 sc.add(sunSphere);
-
-const sunHalo = new THREE.Mesh(
-  new THREE.SphereGeometry(6.2, 20, 20),
-  new THREE.MeshBasicMaterial({ color: 0xffe49e, transparent: true, opacity: 0.24, fog: false })
-);
+const sunHalo = new THREE.Mesh(new THREE.SphereGeometry(6.2, 20, 20), new THREE.MeshBasicMaterial({ color: 0xffe49e, transparent: true, opacity: 0.24, fog: false }));
 sunHalo.position.copy(sunSphere.position);
 sc.add(sunHalo);
 
 const mat = (c, rough = 0.84, metal = 0.05, mapTex = null, bumpScale = 0.02) => {
   const opts = { color: c, roughness: rough, metalness: metal };
-  if (mapTex) {
-    opts.map = mapTex;
-    opts.bumpMap = mapTex;
-    opts.bumpScale = bumpScale;
-  }
+  if (mapTex) { opts.map = mapTex; opts.bumpMap = mapTex; opts.bumpScale = bumpScale; }
   return new THREE.MeshStandardMaterial(opts);
 };
 const box = (w, h, d, c, x = 0, y = 0, z = 0, sh = true, mapTex = null) => {
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(c, 0.82, 0.05, mapTex));
-  m.position.set(x, y, z);
-  m.castShadow = sh;
-  m.receiveShadow = true;
-  return m;
+  m.position.set(x, y, z); m.castShadow = sh; m.receiveShadow = true; return m;
 };
 const cyl = (rt, rb, h, c, x = 0, y = 0, z = 0, seg = 10, mapTex = null) => {
   const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat(c, 0.82, 0.05, mapTex));
-  m.position.set(x, y, z);
-  m.castShadow = true;
-  m.receiveShadow = true;
-  return m;
+  m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; return m;
 };
 const cone = (r, h, c, x = 0, y = 0, z = 0, seg = 4) => {
   const m = new THREE.Mesh(new THREE.ConeGeometry(r, h, seg), mat(c));
-  m.position.set(x, y, z);
-  if (seg === 4) m.rotation.y = Math.PI / 4;
-  m.castShadow = true;
-  m.receiveShadow = true;
-  return m;
+  m.position.set(x, y, z); if (seg === 4) m.rotation.y = Math.PI / 4; m.castShadow = true; m.receiveShadow = true; return m;
 };
 function gableRoof(w, h, d, c, x = 0, y = 0, z = 0, mapTex = null) {
   const shape = new THREE.Shape();
-  shape.moveTo(-w / 2, 0);
-  shape.lineTo(w / 2, 0);
-  shape.lineTo(0, h);
-  shape.closePath();
+  shape.moveTo(-w / 2, 0); shape.lineTo(w / 2, 0); shape.lineTo(0, h); shape.closePath();
   const geo = new THREE.ExtrudeGeometry(shape, { depth: d, bevelEnabled: false });
   geo.translate(0, 0, -d / 2);
   const m = new THREE.Mesh(geo, mat(c, 0.78, 0.05, mapTex, 0.025));
-  m.position.set(x, y, z);
-  m.castShadow = true;
-  m.receiveShadow = true;
-  return m;
+  m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; return m;
 }
 
 // Plateau de Québec
 const groundMat = new THREE.MeshStandardMaterial({ color: 0xffffff, map: texGrassSpring, bumpMap: texGrassSpring, bumpScale: 0.02, roughness: 0.9 });
 const gr = new THREE.Mesh(new THREE.BoxGeometry(NX, 1.8, NZ), groundMat);
-gr.position.y = -0.9;
-gr.receiveShadow = true;
-sc.add(gr);
+gr.position.y = -0.9; gr.receiveShadow = true; sc.add(gr);
 
-// Arrière-pays des Laurentides
 const hinterMat = new THREE.MeshStandardMaterial({ color: 0xffffff, map: texGrassSpring, roughness: 0.94 });
 const hinterland = new THREE.Mesh(new THREE.BoxGeometry(34, 1.8, NZ), hinterMat);
-hinterland.position.set(NX / 2 + 17.01, -0.9, 0);
-hinterland.receiveShadow = true;
-sc.add(hinterland);
+hinterland.position.set(NX / 2 + 17.01, -0.9, 0); hinterland.receiveShadow = true; sc.add(hinterland);
 
 const roadMat = mat(0x9b876a, 0.95);
 const mainRoad = new THREE.Mesh(new THREE.PlaneGeometry(5.0, 1.05), roadMat);
-mainRoad.rotation.x = -Math.PI / 2;
-mainRoad.position.set(-NX / 2 + 2.5, 0.003, 3.0);
-mainRoad.receiveShadow = true;
-sc.add(mainRoad);
+mainRoad.rotation.x = -Math.PI / 2; mainRoad.position.set(-NX / 2 + 2.5, 0.003, 3.0); mainRoad.receiveShadow = true; sc.add(mainRoad);
 
-const mountainMaterials = [];
-const snowPeakMaterials = [];
+const mountainMaterials = [], snowPeakMaterials = [];
 [
-  { x: NX/2 + 18, z: -27.5, r: 5.2, h: 7.0 },
-  { x: NX/2 + 21, z: -21.5, r: 6.2, h: 8.8 },
-  { x: NX/2 + 18, z: -15.5, r: 5.8, h: 7.9 },
-  { x: NX/2 + 21, z:  -9.2, r: 6.3, h: 8.9 },
-  { x: NX/2 + 18, z:  -3.0, r: 5.8, h: 7.8 },
-  { x: NX/2 + 21, z:   3.2, r: 6.2, h: 8.6 },
-  { x: NX/2 + 18, z:   9.4, r: 5.6, h: 7.6 },
-  { x: NX/2 + 21, z:  15.6, r: 6.1, h: 8.4 },
-  { x: NX/2 + 18, z:  21.8, r: 5.5, h: 7.4 },
-  { x: NX/2 + 18, z:  27.5, r: 5.0, h: 6.6 }
+  { x: NX/2 + 18, z: -27.5, r: 5.2, h: 7.0 }, { x: NX/2 + 21, z: -21.5, r: 6.2, h: 8.8 },
+  { x: NX/2 + 18, z: -15.5, r: 5.8, h: 7.9 }, { x: NX/2 + 21, z:  -9.2, r: 6.3, h: 8.9 },
+  { x: NX/2 + 18, z:  -3.0, r: 5.8, h: 7.8 }, { x: NX/2 + 21, z:   3.2, r: 6.2, h: 8.6 },
+  { x: NX/2 + 18, z:   9.4, r: 5.6, h: 7.6 }, { x: NX/2 + 21, z:  15.6, r: 6.1, h: 8.4 },
+  { x: NX/2 + 18, z:  21.8, r: 5.5, h: 7.4 }, { x: NX/2 + 18, z:  27.5, r: 5.0, h: 6.6 }
 ].forEach(p => {
-  const mMat = mat(0x4e6959, 0.95);
-  mountainMaterials.push(mMat);
+  const mMat = mat(0x4e6959, 0.95); mountainMaterials.push(mMat);
   const mtn = new THREE.Mesh(new THREE.ConeGeometry(p.r, p.h, 8), mMat);
-  mtn.position.set(p.x, p.h / 2 - 0.1, p.z);
-  mtn.rotation.y = p.z * 0.25;
-  sc.add(mtn);
-
-  const sMat = mat(0xf7fbff, 0.85);
-  snowPeakMaterials.push(sMat);
+  mtn.position.set(p.x, p.h / 2 - 0.1, p.z); mtn.rotation.y = p.z * 0.25; sc.add(mtn);
+  const sMat = mat(0xf7fbff, 0.85); snowPeakMaterials.push(sMat);
   const capH = p.h * 0.34;
   const cap = new THREE.Mesh(new THREE.ConeGeometry(p.r * 0.34, capH, 8), sMat);
-  cap.position.set(p.x, p.h - capH / 2 - 0.06, p.z);
-  cap.rotation.y = p.z * 0.25;
-  sc.add(cap);
+  cap.position.set(p.x, p.h - capH / 2 - 0.06, p.z); cap.rotation.y = p.z * 0.25; sc.add(cap);
 });
 
-// Falaise du Cap Diamant
 const cliffGroup = new THREE.Group();
-const foamBars = [];
 const rockCount = 136;
 for (let i = 0; i < rockCount; i++) {
   const zPos = -NZ/2 + 0.22 + i * ((NZ - 0.44) / (rockCount - 1));
@@ -548,72 +805,44 @@ for (let i = 0; i < rockCount; i++) {
   const rock = box(1.15, hRock, 0.68, i % 2 ? 0x9aa0a6 : 0x7e858c, -NX/2 - 0.52 - (i % 2) * 0.15, -0.92, zPos, true, texRock);
   rock.rotation.y = (i % 3 - 1) * 0.12;
   cliffGroup.add(rock);
-
   if (i % 2 === 0) {
     const shore = box(1.55, 0.34, 0.96, 0x9c9488, -NX/2 - 1.4, -1.52, zPos, false, texRock);
-    shore.rotation.y = i * 0.35;
-    cliffGroup.add(shore);
+    shore.rotation.y = i * 0.35; cliffGroup.add(shore);
   }
   if (i % 3 === 0) {
-    const foam = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.45, 1.1),
-      new THREE.MeshBasicMaterial({ color: 0xf0f8ff, transparent: true, opacity: 0.48 })
-    );
-    foam.rotation.x = -Math.PI / 2;
-    foam.position.set(-NX/2 - 2.2, -1.56, zPos);
-    cliffGroup.add(foam);
-    foamBars.push({ m: foam, phase: i * 0.7 });
+    const foam = new THREE.Mesh(new THREE.PlaneGeometry(0.45, 1.1), new THREE.MeshBasicMaterial({ color: 0xf0f8ff, transparent: true, opacity: 0.48 }));
+    foam.rotation.x = -Math.PI / 2; foam.position.set(-NX/2 - 2.2, -1.56, zPos); cliffGroup.add(foam);
   }
 }
 const slopeRoad = box(3.0, 0.22, 1.05, 0x8f7e68, -NX/2 - 1.0, -0.82, 3.0, true, texRock);
-slopeRoad.rotation.z = 0.46;
-cliffGroup.add(slopeRoad);
-sc.add(cliffGroup);
+slopeRoad.rotation.z = 0.46; cliffGroup.add(slopeRoad); sc.add(cliffGroup);
 
-// Fleuve Saint-Laurent
 const waterLength = 160;
 const waterGeo = new THREE.PlaneGeometry(waterLength, NZ, 56, 36);
 const waterMat = new THREE.MeshStandardMaterial({ color: 0x165a91, roughness: 0.14, metalness: 0.68 });
 const rv = new THREE.Mesh(waterGeo, waterMat);
-rv.rotation.x = -Math.PI / 2;
-rv.position.set(-NX/2 - waterLength/2, -1.62, 0);
-rv.receiveShadow = true;
-sc.add(rv);
+rv.rotation.x = -Math.PI / 2; rv.position.set(-NX/2 - waterLength/2, -1.62, 0); rv.receiveShadow = true; sc.add(rv);
 const waterBasePos = Float32Array.from(waterGeo.attributes.position.array);
 
-// Banquises d'hiver
 const iceFloes = new THREE.Group();
-const floeCount = 60;
-for (let i = 0; i < floeCount; i++) {
-  const floe = box(1.9 + (i % 3) * 0.7, 0.1, 2.3 + (i % 2) * 0.8, 0xf2f8fc, -NX/2 - 3.6 - (i % 6) * 3.2, -1.56, -NZ/2 + 1.5 + i * ((NZ - 3) / floeCount), false);
-  floe.rotation.y = i * 0.5;
-  iceFloes.add(floe);
+for (let i = 0; i < 60; i++) {
+  const floe = box(1.9 + (i % 3) * 0.7, 0.1, 2.3 + (i % 2) * 0.8, 0xf2f8fc, -NX/2 - 3.6 - (i % 6) * 3.2, -1.56, -NZ/2 + 1.5 + i * ((NZ - 3) / 60), false);
+  floe.rotation.y = i * 0.5; iceFloes.add(floe);
 }
-iceFloes.visible = false;
-sc.add(iceFloes);
+iceFloes.visible = false; sc.add(iceFloes);
 
-const deciduousLeaves = [];
-const snowCaps = [];
+const deciduousLeaves = [], snowCaps = [], flags = [];
 function makeSnowCap(mesh) { snowCaps.push(mesh); return mesh; }
-const flags = [];
 
-// ===== PORT DE QUÉBEC =====
+// Port
 const lanternMat = new THREE.MeshBasicMaterial({ color: 0xffd269 });
 const portGroup = new THREE.Group();
-portGroup.add(
-  box(2.2, 0.28, 11.2, 0x8d8880, -NX/2 - 1.8, -1.50, 3.0, true, texRock),
-  box(0.25, 0.36, 11.2, 0x6b665f, -NX/2 - 2.85, -1.46, 3.0, true, texRock)
-);
+portGroup.add(box(2.2, 0.28, 11.2, 0x8d8880, -NX/2 - 1.8, -1.50, 3.0, true, texRock), box(0.25, 0.36, 11.2, 0x6b665f, -NX/2 - 2.85, -1.46, 3.0, true, texRock));
 [-1.0, 3.0, 7.0].forEach((jz, idx) => {
-  const len = idx === 1 ? 4.4 : 3.4;
-  const wid = idx === 1 ? 1.8 : 1.3;
-  const xCenter = -NX/2 - 2.9 - len / 2;
+  const len = idx === 1 ? 4.4 : 3.4, wid = idx === 1 ? 1.8 : 1.3, xCenter = -NX/2 - 2.9 - len / 2;
   portGroup.add(box(len, 0.16, wid, 0x8a5e36, xCenter, -1.44, jz, true, texWood));
   for (let px = -NX/2 - 3.3; px >= -NX/2 - 2.9 - len + 0.2; px -= 1.2) {
-    portGroup.add(
-      cyl(0.08, 0.08, 0.85, 0x3f2814, px, -1.78, jz - wid/2 + 0.12, 6),
-      cyl(0.08, 0.08, 0.85, 0x3f2814, px, -1.78, jz + wid/2 - 0.12, 6)
-    );
+    portGroup.add(cyl(0.08, 0.08, 0.85, 0x3f2814, px, -1.78, jz - wid/2 + 0.12, 6), cyl(0.08, 0.08, 0.85, 0x3f2814, px, -1.78, jz + wid/2 - 0.12, 6));
   }
   const endX = -NX/2 - 2.9 - len + 0.25;
   const lanternBulb = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 8), lanternMat);
@@ -631,70 +860,37 @@ portGroup.add(
 const portFlag = box(0.32, 0.18, 0.02, 0x2463a8, -NX/2 - 1.39, 0.22, 6.4);
 flags.push(portFlag);
 portGroup.add(cyl(0.02, 0.02, 0.45, 0x3b2614, -NX/2 - 1.55, 0.14, 6.4, 6), portFlag);
-const dockedShip = new THREE.Group();
-dockedShip.add(
-  box(0.62, 0.28, 1.9, 0x6e4120, 0, 0.14, 0, true, texWood),
-  box(0.54, 0.20, 0.55, 0x87522b, 0, 0.34, -0.55),
-  cyl(0.03, 0.03, 1.5, 0x3d2412, 0, 0.82, 0.1, 6),
-  box(0.65, 0.04, 0.04, 0x3d2412, 0, 1.25, 0.1)
-);
-dockedShip.position.set(-NX/2 - 6.3, -1.56, 4.3);
-portGroup.add(dockedShip);
 sc.add(portGroup);
 
 function createRectGrid(nx, nz, color) {
   const pts = [];
-  for (let i = 0; i <= nx; i++) {
-    const x = -nx / 2 + i;
-    pts.push(x, 0, -nz / 2, x, 0, nz / 2);
-  }
-  for (let j = 0; j <= nz; j++) {
-    const z = -nz / 2 + j;
-    pts.push(-nx / 2, 0, z, nx / 2, 0, z);
-  }
+  for (let i = 0; i <= nx; i++) { const x = -nx / 2 + i; pts.push(x, 0, -nz / 2, x, 0, nz / 2); }
+  for (let j = 0; j <= nz; j++) { const z = -nz / 2 + j; pts.push(-nx / 2, 0, z, nx / 2, 0, z); }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
   return new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.28 }));
 }
 const grid = createRectGrid(NX, NZ, 0x3b6b2f);
-grid.position.y = 0.006;
-sc.add(grid);
+grid.position.y = 0.006; sc.add(grid);
 
-// ===== 5 ÎLES CONSTRUCTIBLES =====
-const islandsGroup = new THREE.Group();
-const islandClickMeshes = [];
+// 5 Îles
+const islandsGroup = new THREE.Group(), islandClickMeshes = [];
 ISLAND_SPECS.forEach((isl, idx) => {
   const ig = new THREE.Group();
-  const beachGeo = new THREE.CylinderGeometry(1, 1.14, 0.36, 18);
-  beachGeo.scale(isl.rx * 1.15, 1, isl.rz * 1.15);
-  const beach = new THREE.Mesh(beachGeo, mat(0xa89f91, 0.92, 0.02, texRock));
-  beach.position.y = -1.48; beach.receiveShadow = true;
-  ig.add(beach);
-
-  const slopeGeo = new THREE.CylinderGeometry(0.86, 1.02, isl.h, 18);
-  slopeGeo.scale(isl.rx, 1, isl.rz);
-  const slope = new THREE.Mesh(slopeGeo, groundMat);
-  slope.position.y = -1.62 + isl.h / 2; slope.castShadow = true; slope.receiveShadow = true;
-  ig.add(slope);
-
+  const beachGeo = new THREE.CylinderGeometry(1, 1.14, 0.36, 18); beachGeo.scale(isl.rx * 1.15, 1, isl.rz * 1.15);
+  const beach = new THREE.Mesh(beachGeo, mat(0xa89f91, 0.92, 0.02, texRock)); beach.position.y = -1.48; beach.receiveShadow = true; ig.add(beach);
+  const slopeGeo = new THREE.CylinderGeometry(0.86, 1.02, isl.h, 18); slopeGeo.scale(isl.rx, 1, isl.rz);
+  const slope = new THREE.Mesh(slopeGeo, groundMat); slope.position.y = -1.62 + isl.h / 2; slope.castShadow = true; slope.receiveShadow = true; ig.add(slope);
   const padMesh = new THREE.Mesh(new THREE.BoxGeometry(isl.gnx, 0.16, isl.gnz), groundMat);
-  padMesh.position.set(0, isl.topY - 0.08, 0); padMesh.receiveShadow = true;
-  padMesh.userData.islandIdx = idx;
-  ig.add(padMesh);
+  padMesh.position.set(0, isl.topY - 0.08, 0); padMesh.receiveShadow = true; padMesh.userData.islandIdx = idx; ig.add(padMesh);
   islandClickMeshes.push(padMesh);
-
-  const islGrid = createRectGrid(isl.gnx, isl.gnz, 0x3b6b2f);
-  islGrid.position.set(0, isl.topY + 0.006, 0);
-  ig.add(islGrid);
-
+  const islGrid = createRectGrid(isl.gnx, isl.gnz, 0x3b6b2f); islGrid.position.set(0, isl.topY + 0.006, 0); ig.add(islGrid);
   if (isl.lighthouse) {
     const lz = -isl.gnz / 2 - 1.35, ly = isl.topY - 0.14;
-    const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 8), lanternMat);
-    beacon.position.set(0, ly + 1.12, lz);
+    const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 8), lanternMat); beacon.position.set(0, ly + 1.12, lz);
     ig.add(cyl(0.22, 0.30, 1.0, 0xf5efe0, 0, ly + 0.5, lz, 10), cone(0.28, 0.28, 0x993626, 0, ly + 1.32, lz, 10), beacon);
   }
-  ig.position.set(isl.x, 0, isl.z);
-  islandsGroup.add(ig);
+  ig.position.set(isl.x, 0, isl.z); islandsGroup.add(ig);
 });
 sc.add(islandsGroup);
 
@@ -706,14 +902,8 @@ for (let row = 0; row < 5; row++) {
     const tr = new THREE.Group();
     const scTree = 0.8 + ((row + col) % 4) * 0.16;
     if ((row + col) % 3 !== 0) {
-      tr.add(
-        cyl(0.05, 0.08, 0.4, 0x5c3c24, 0, 0.2, 0, 6),
-        cone(0.38, 0.68, 0x24592e, 0, 0.55, 0, 7),
-        cone(0.27, 0.55, 0x2f6e3b, 0, 0.88, 0, 7)
-      );
-      const sCap = cone(0.28, 0.3, 0xf7fbff, 0, 1.0, 0, 7);
-      sCap.visible = false;
-      tr.add(makeSnowCap(sCap));
+      tr.add(cyl(0.05, 0.08, 0.4, 0x5c3c24, 0, 0.2, 0, 6), cone(0.38, 0.68, 0x24592e, 0, 0.55, 0, 7), cone(0.27, 0.55, 0x2f6e3b, 0, 0.88, 0, 7));
+      const sCap = cone(0.28, 0.3, 0xf7fbff, 0, 1.0, 0, 7); sCap.visible = false; tr.add(makeSnowCap(sCap));
     } else {
       tr.add(cyl(0.04, 0.07, 0.44, 0x5c3c24, 0, 0.22, 0, 6));
       const lMat1 = mat(0x3b873e, 0.9), lMat2 = mat(0x58a84c, 0.9);
@@ -722,25 +912,20 @@ for (let row = 0; row < 5; row++) {
       const c2 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.25, 1), lMat2); c2.position.set(0.14, 0.82, 0.07); c2.castShadow = true;
       tr.add(c1, c2);
     }
-    tr.scale.setScalar(scTree);
-    tr.position.set(x, 0, z);
-    sc.add(tr);
+    tr.scale.setScalar(scTree); tr.position.set(x, 0, z); sc.add(tr);
   }
 }
 
-// Nuages
 const clouds = [];
 for (let i = 0; i < 16; i++) {
   const cg = new THREE.Group();
   const cMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, transparent: true, opacity: 0.86 });
   for (let j = 0; j < 3; j++) {
     const puff = new THREE.Mesh(new THREE.DodecahedronGeometry(1.05 - j * 0.16, 1), cMat);
-    puff.position.set(j * 0.82 - 0.65, (j % 2) * 0.22, 0);
-    cg.add(puff);
+    puff.position.set(j * 0.82 - 0.65, (j % 2) * 0.22, 0); cg.add(puff);
   }
   cg.position.set(-28 + i * 4.2, 16.5 + (i % 3) * 1.8, -32 + (i % 6) * 12.8);
-  sc.add(cg);
-  clouds.push(cg);
+  sc.add(cg); clouds.push(cg);
 }
 
 /* ===== NAVIRES & PROJECTILES ===== */
@@ -761,8 +946,8 @@ function createTallShip(scale = 1, hullColor = 0x633b1e, flagColor = 0x2463a8) {
 }
 
 const fleet = [
-  { mesh: createTallShip(1.05, 0x5c3519, 0x2463a8), x: -NX/2 - 7.8,  z0: 0,   amp: 25, spd: 0.11, phase: 0.2 },
-  { mesh: createTallShip(0.92, 0x734422, 0x1e5799), x: -NX/2 - 20.5, z0: 0,   amp: 25, spd: -0.09, phase: 2.1 }
+  { mesh: createTallShip(1.05, 0x5c3519, 0x2463a8), x: -NX/2 - 7.8,  z0: 0, amp: 25, spd: 0.11, phase: 0.2 },
+  { mesh: createTallShip(0.92, 0x734422, 0x1e5799), x: -NX/2 - 20.5, z0: 0, amp: 25, spd: -0.09, phase: 2.1 }
 ];
 fleet.forEach(b => { b.mesh.position.set(b.x, -1.56, b.z0); sc.add(b.mesh); });
 
@@ -782,33 +967,20 @@ function syncPlayerFleetVisuals() {
 
 const englishFleetGroup = new THREE.Group();
 sc.add(englishFleetGroup);
-let battle = {
-  active: false,
-  ships: [],
-  cannonTimer: 0,
-  enemyFireTimer: 0,
-  projectiles: []
-};
+let battle = { active: false, ships: [], cannonTimer: 0, enemyFireTimer: 0, projectiles: [] };
 
 function spawnProjectile(sx, sy, sz, tx, ty, tz, color = 0x222222) {
-  const m = new THREE.Mesh(
-    new THREE.SphereGeometry(0.14, 6, 6),
-    new THREE.MeshBasicMaterial({ color })
-  );
-  m.position.set(sx, sy, sz);
-  sc.add(m);
+  const m = new THREE.Mesh(new THREE.SphereGeometry(0.14, 6, 6), new THREE.MeshBasicMaterial({ color }));
+  m.position.set(sx, sy, sz); sc.add(m);
   battle.projectiles.push({ mesh: m, sx, sy, sz, tx, ty, tz, t: 0, dur: 0.75 });
 }
 
-// Oiseaux & Habitants
 const birds = [];
 for (let i = 0; i < 12; i++) {
   const bg = new THREE.Group();
   const w1 = box(0.22, 0.02, 0.06, 0x2a3640, -0.11, 0, 0, false);
   const w2 = box(0.22, 0.02, 0.06, 0x2a3640, 0.11, 0, 0, false);
-  bg.add(w1, w2);
-  bg.position.set(-14 + i * 2.2, 7.2 + (i % 2) * 1.1, -24 + i * 3.6);
-  sc.add(bg);
+  bg.add(w1, w2); bg.position.set(-14 + i * 2.2, 7.2 + (i % 2) * 1.1, -24 + i * 3.6); sc.add(bg);
   birds.push({ g: bg, w1, w2, phase: i * 1.3 });
 }
 
@@ -816,19 +988,14 @@ const villagers = [];
 for (let i = 0; i < 20; i++) {
   const vg = new THREE.Group();
   const coatColor = i % 3 === 0 ? 0x2b547e : (i % 3 === 1 ? 0x8c4a27 : 0xd4c29a);
-  vg.add(
-    cyl(0.045, 0.055, 0.18, coatColor, 0, 0.11, 0, 7),
-    new THREE.Mesh(new THREE.SphereGeometry(0.042, 7, 7), mat(0xf2cfb3))
-  );
+  vg.add(cyl(0.045, 0.055, 0.18, coatColor, 0, 0.11, 0, 7), new THREE.Mesh(new THREE.SphereGeometry(0.042, 7, 7), mat(0xf2cfb3)));
   vg.children[1].position.y = 0.24;
-  vg.position.set((Math.random() - 0.5) * (NX - 2), 0, (Math.random() - 0.5) * (NZ - 2));
-  sc.add(vg);
+  vg.position.set((Math.random() - 0.5) * (NX - 2), 0, (Math.random() - 0.5) * (NZ - 2)); sc.add(vg);
   villagers.push({ g: vg, tx: vg.position.x, tz: vg.position.z, wait: i * 0.4 });
 }
 
 const snowGeo = new THREE.BufferGeometry();
-const snowCount = 900;
-const snowPos = new Float32Array(snowCount * 3);
+const snowCount = 900, snowPos = new Float32Array(snowCount * 3);
 for (let i = 0; i < snowCount; i++) {
   snowPos[i * 3] = (Math.random() - 0.5) * 64 - 14;
   snowPos[i * 3 + 1] = Math.random() * 12;
@@ -836,56 +1003,34 @@ for (let i = 0; i < snowCount; i++) {
 }
 snowGeo.setAttribute("position", new THREE.BufferAttribute(snowPos, 3));
 const snowParticles = new THREE.Points(snowGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.13, transparent: true, opacity: 0.92 }));
-snowParticles.visible = false;
-sc.add(snowParticles);
+snowParticles.visible = false; sc.add(snowParticles);
 
 const smokes = [];
 function addSmoke(parent, x, y, z) {
-  const s = new THREE.Mesh(
-    new THREE.SphereGeometry(0.075, 6, 6),
-    new THREE.MeshBasicMaterial({ color: 0xf2f2f2, transparent: true, opacity: 0.65 })
-  );
-  s.position.set(x, y, z);
-  parent.add(s);
-  smokes.push({ m: s, y0: y, phase: Math.random() * 6.28 });
+  const s = new THREE.Mesh(new THREE.SphereGeometry(0.075, 6, 6), new THREE.MeshBasicMaterial({ color: 0xf2f2f2, transparent: true, opacity: 0.65 }));
+  s.position.set(x, y, z); parent.add(s); smokes.push({ m: s, y0: y, phase: Math.random() * 6.28 });
 }
 
-const winGlowMat = new THREE.MeshStandardMaterial({
-  color: 0xffe49e, emissive: 0xffb84d, emissiveIntensity: 0.5, roughness: 0.2, metalness: 0.6
-});
+const winGlowMat = new THREE.MeshStandardMaterial({ color: 0xffe49e, emissive: 0xffb84d, emissiveIntensity: 0.5, roughness: 0.2, metalness: 0.6 });
 
-/* ===== BARRES DE PV 3D TOUJOURS VISIBLES ===== */
+/* ===== BARRES DE PV 3D ===== */
 const hpSprites = {};
 function makeHPSprite(curHP, maxHP) {
   const cvH = document.createElement("canvas");
-  cvH.width = 160;
-  cvH.height = 44;
+  cvH.width = 160; cvH.height = 44;
   const ctx = cvH.getContext("2d");
-
   ctx.fillStyle = "rgba(11, 25, 36, 0.84)";
-  ctx.beginPath();
-  ctx.roundRect(4, 4, 152, 36, 9);
-  ctx.fill();
-  ctx.strokeStyle = "rgba(226, 188, 89, 0.65)";
-  ctx.lineWidth = 2;
-  ctx.stroke();
-
+  ctx.beginPath(); ctx.roundRect(4, 4, 152, 36, 9); ctx.fill();
+  ctx.strokeStyle = "rgba(226, 188, 89, 0.65)"; ctx.lineWidth = 2; ctx.stroke();
   const ratio = Math.max(0, Math.min(1, curHP / maxHP));
-  ctx.fillStyle = "#1b2e3b";
-  ctx.fillRect(14, 24, 132, 10);
+  ctx.fillStyle = "#1b2e3b"; ctx.fillRect(14, 24, 132, 10);
   ctx.fillStyle = ratio > 0.55 ? "#68b88a" : (ratio > 0.28 ? "#e2bc59" : "#d45b43");
   ctx.fillRect(14, 24, Math.round(132 * ratio), 10);
-
-  ctx.fillStyle = "#eef4f6";
-  ctx.font = "bold 14px sans-serif";
-  ctx.textAlign = "center";
+  ctx.fillStyle = "#eef4f6"; ctx.font = "bold 14px sans-serif"; ctx.textAlign = "center";
   const dispCur = Number.isInteger(curHP) ? curHP : curHP.toFixed(1);
   ctx.fillText(`${dispCur}/${maxHP} PV`, 80, 19);
-
-  const tex = new THREE.CanvasTexture(cvH);
-  tex.minFilter = THREE.LinearFilter;
-  const spMat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
-  const sp = new THREE.Sprite(spMat);
+  const tex = new THREE.CanvasTexture(cvH); tex.minFilter = THREE.LinearFilter;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
   sp.scale.set(0.95, 0.26, 1);
   return sp;
 }
@@ -899,276 +1044,86 @@ function updateTileHPBar(i) {
   }
   const t = S.g[i];
   if (t < 0 || t >= TY.length) return;
-  const maxHP = TY[t][4];
-  const barH = TY[t][5];
+  const maxHP = TY[t][4], barH = TY[t][5];
   if (maxHP >= 900 || barH <= 0) return;
-
-  const tile = TILES[i];
-  const curHP = S.hp[i] > 0 ? S.hp[i] : maxHP;
+  const tile = TILES[i], curHP = S.hp[i] > 0 ? S.hp[i] : maxHP;
   const sp = makeHPSprite(curHP, maxHP);
   sp.position.set(tile.x, tile.y + barH, tile.z);
-  sc.add(sp);
-  hpSprites[i] = sp;
+  sc.add(sp); hpSprites[i] = sp;
 }
 
-/* ===== MODÈLES 3D DES 19 BÂTIMENTS & DÉCORS ===== */
+/* ===== MODÈLES 3D DES 19 BÂTIMENTS ===== */
 function mk(t) {
   const g = new THREE.Group();
-  const isSnow = SEASONS[S.sn % 4].snow;
-  const isIce = SEASONS[S.sn % 4].ice;
-
+  const isSnow = SEASONS[S.sn % 4].snow, isIce = SEASONS[S.sn % 4].ice;
   if (t === 0) {
-    g.add(
-      box(0.54, 0.08, 0.48, 0x8b9094, 0, 0.04, 0, true, texRock),
-      box(0.48, 0.28, 0.42, 0x9c6b3e, 0, 0.22, 0, true, texWood),
-      gableRoof(0.56, 0.24, 0.48, isSnow ? 0xf7fbff : 0x6b3e26, 0, 0.36, 0),
-      box(0.11, 0.18, 0.03, 0x452b15, 0, 0.17, 0.215),
-      box(0.10, 0.56, 0.10, 0x7d8287, 0.22, 0.28, -0.05, true, texRock)
-    );
+    g.add(box(0.54, 0.08, 0.48, 0x8b9094, 0, 0.04, 0, true, texRock), box(0.48, 0.28, 0.42, 0x9c6b3e, 0, 0.22, 0, true, texWood), gableRoof(0.56, 0.24, 0.48, isSnow ? 0xf7fbff : 0x6b3e26, 0, 0.36, 0), box(0.11, 0.18, 0.03, 0x452b15, 0, 0.17, 0.215), box(0.10, 0.56, 0.10, 0x7d8287, 0.22, 0.28, -0.05, true, texRock));
     addSmoke(g, 0.22, 0.62, -0.05);
   } else if (t === 1) {
-    const w1 = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.15, 0.03), winGlowMat);
-    w1.position.set(-0.18, 0.31, 0.305);
-    const w2 = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.15, 0.03), winGlowMat);
-    w2.position.set(0.18, 0.31, 0.305);
-    g.add(
-      box(0.82, 0.11, 0.7, 0x9aa0a6, 0, 0.056, 0, true, texRock),
-      box(0.74, 0.36, 0.6, 0xf5efe0, 0, 0.291, 0),
-      gableRoof(0.86, 0.35, 0.7, isSnow ? 0xf7fbff : 0xffffff, 0, 0.475, 0, isSnow ? null : texShingle),
-      w1, w2,
-      box(0.14, 0.24, 0.03, 0x5c361c, 0, 0.23, 0.306),
-      box(0.15, 0.84, 0.16, 0x8b9094, 0.36, 0.422, -0.05, true, texRock)
-    );
+    const w1 = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.15, 0.03), winGlowMat); w1.position.set(-0.18, 0.31, 0.305);
+    const w2 = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.15, 0.03), winGlowMat); w2.position.set(0.18, 0.31, 0.305);
+    g.add(box(0.82, 0.11, 0.7, 0x9aa0a6, 0, 0.056, 0, true, texRock), box(0.74, 0.36, 0.6, 0xf5efe0, 0, 0.291, 0), gableRoof(0.86, 0.35, 0.7, isSnow ? 0xf7fbff : 0xffffff, 0, 0.475, 0, isSnow ? null : texShingle), w1, w2, box(0.14, 0.24, 0.03, 0x5c361c, 0, 0.23, 0.306), box(0.15, 0.84, 0.16, 0x8b9094, 0.36, 0.422, -0.05, true, texRock));
     addSmoke(g, 0.36, 0.9, -0.05);
   } else if (t === 2) {
-    g.add(
-      box(0.94, 0.12, 0.84, 0x8a9096, 0, 0.06, 0, true, texRock),
-      box(0.88, 0.62, 0.76, 0xf2ead7, 0, 0.43, 0, true, texRock),
-      gableRoof(0.96, 0.40, 0.84, isSnow ? 0xf7fbff : 0x364d63, 0, 0.74, 0, isSnow ? null : texShingle),
-      box(0.16, 0.28, 0.04, 0x4a2c15, 0, 0.26, 0.385),
-      box(0.14, 0.88, 0.14, 0x7d8287, -0.40, 0.56, 0, true, texRock),
-      box(0.14, 0.88, 0.14, 0x7d8287, 0.40, 0.56, 0, true, texRock)
-    );
-    [-0.24, 0.24].forEach(wx => {
-      [0.32, 0.58].forEach(wy => {
-        const w = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.14, 0.03), winGlowMat);
-        w.position.set(wx, wy, 0.385);
-        g.add(w);
-      });
-    });
+    g.add(box(0.94, 0.12, 0.84, 0x8a9096, 0, 0.06, 0, true, texRock), box(0.88, 0.62, 0.76, 0xf2ead7, 0, 0.43, 0, true, texRock), gableRoof(0.96, 0.40, 0.84, isSnow ? 0xf7fbff : 0x364d63, 0, 0.74, 0, isSnow ? null : texShingle), box(0.16, 0.28, 0.04, 0x4a2c15, 0, 0.26, 0.385), box(0.14, 0.88, 0.14, 0x7d8287, -0.40, 0.56, 0, true, texRock), box(0.14, 0.88, 0.14, 0x7d8287, 0.40, 0.56, 0, true, texRock));
+    [-0.24, 0.24].forEach(wx => [0.32, 0.58].forEach(wy => { const w = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.14, 0.03), winGlowMat); w.position.set(wx, wy, 0.385); g.add(w); }));
     addSmoke(g, 0.40, 1.05, 0);
   } else if (t === 3) {
-    g.add(
-      box(0.96, 0.04, 0.96, isSnow ? 0xe8f1f7 : 0x5c3e24, 0, 0.02, 0),
-      box(0.44, 0.06, 0.11, isSnow ? 0xdbe8f0 : 0xd9b338, -0.22, 0.05, -0.28),
-      box(0.44, 0.06, 0.11, isSnow ? 0xdbe8f0 : 0xd9b338, -0.22, 0.05, -0.08),
-      box(0.44, 0.06, 0.11, isSnow ? 0xdbe8f0 : 0xd9b338, -0.22, 0.05, 0.12),
-      box(0.38, 0.26, 0.34, 0xd9d2c5, 0.24, 0.17, -0.24, true, texRock),
-      gableRoof(0.44, 0.24, 0.40, isSnow ? 0xf7fbff : 0x6e4726, 0.24, 0.30, -0.24),
-      box(0.09, 0.54, 0.09, 0x7d8287, 0.38, 0.27, -0.24, true, texRock),
-      box(0.42, 0.30, 0.44, 0x7d4c28, 0.22, 0.19, 0.20, true, texWood),
-      gableRoof(0.48, 0.24, 0.50, isSnow ? 0xf7fbff : 0x4f3520, 0.22, 0.34, 0.20),
-      box(0.16, 0.22, 0.03, 0x3b2312, 0.22, 0.15, 0.425),
-      box(0.92, 0.03, 0.03, 0x6b4423, 0, 0.09, 0.45),
-      box(0.92, 0.03, 0.03, 0x6b4423, 0, 0.16, 0.45)
-    );
+    g.add(box(0.96, 0.04, 0.96, isSnow ? 0xe8f1f7 : 0x5c3e24, 0, 0.02, 0), box(0.44, 0.06, 0.11, isSnow ? 0xdbe8f0 : 0xd9b338, -0.22, 0.05, -0.28), box(0.44, 0.06, 0.11, isSnow ? 0xdbe8f0 : 0xd9b338, -0.22, 0.05, -0.08), box(0.44, 0.06, 0.11, isSnow ? 0xdbe8f0 : 0xd9b338, -0.22, 0.05, 0.12), box(0.38, 0.26, 0.34, 0xd9d2c5, 0.24, 0.17, -0.24, true, texRock), gableRoof(0.44, 0.24, 0.40, isSnow ? 0xf7fbff : 0x6e4726, 0.24, 0.30, -0.24), box(0.09, 0.54, 0.09, 0x7d8287, 0.38, 0.27, -0.24, true, texRock), box(0.42, 0.30, 0.44, 0x7d4c28, 0.22, 0.19, 0.20, true, texWood), gableRoof(0.48, 0.24, 0.50, isSnow ? 0xf7fbff : 0x4f3520, 0.22, 0.34, 0.20), box(0.16, 0.22, 0.03, 0x3b2312, 0.22, 0.15, 0.425), box(0.92, 0.03, 0.03, 0x6b4423, 0, 0.09, 0.45), box(0.92, 0.03, 0.03, 0x6b4423, 0, 0.16, 0.45));
     addSmoke(g, 0.38, 0.60, -0.24);
   } else if (t === 4) {
-    g.add(
-      cyl(0.24, 0.32, 0.86, 0xd9d2c5, 0, 0.43, 0, 12, texRock),
-      cone(0.30, 0.32, isSnow ? 0xf7fbff : 0x6b3e26, 0, 1.02, 0, 12),
-      box(0.14, 0.24, 0.04, 0x4a2e16, 0, 0.13, 0.30)
-    );
+    g.add(cyl(0.24, 0.32, 0.86, 0xd9d2c5, 0, 0.43, 0, 12, texRock), cone(0.30, 0.32, isSnow ? 0xf7fbff : 0x6b3e26, 0, 1.02, 0, 12), box(0.14, 0.24, 0.04, 0x4a2e16, 0, 0.13, 0.30));
     const blades = new THREE.Group();
-    blades.add(
-      box(0.06, 0.96, 0.02, 0x5c3818, 0, 0, 0),
-      box(0.96, 0.06, 0.02, 0x5c3818, 0, 0, 0),
-      box(0.14, 0.36, 0.01, 0xf5efe0, 0.06, 0.26, 0.01),
-      box(0.14, 0.36, 0.01, 0xf5efe0, -0.06, -0.26, 0.01),
-      box(0.36, 0.14, 0.01, 0xf5efe0, 0.26, -0.06, 0.01),
-      box(0.36, 0.14, 0.01, 0xf5efe0, -0.26, 0.06, 0.01)
-    );
-    blades.position.set(0, 0.78, 0.28);
-    blades.rotation.z = 0.4;
-    g.add(blades);
+    blades.add(box(0.06, 0.96, 0.02, 0x5c3818, 0, 0, 0), box(0.96, 0.06, 0.02, 0x5c3818, 0, 0, 0), box(0.14, 0.36, 0.01, 0xf5efe0, 0.06, 0.26, 0.01), box(0.14, 0.36, 0.01, 0xf5efe0, -0.06, -0.26, 0.01), box(0.36, 0.14, 0.01, 0xf5efe0, 0.26, -0.06, 0.01), box(0.36, 0.14, 0.01, 0xf5efe0, -0.26, 0.06, 0.01));
+    blades.position.set(0, 0.78, 0.28); blades.rotation.z = 0.4; g.add(blades);
   } else if (t === 5) {
-    const fire = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.14, 0.16), new THREE.MeshBasicMaterial({ color: 0xff5511 }));
-    fire.position.set(-0.22, 0.20, 0.24);
-    g.add(
-      box(0.84, 0.08, 0.78, 0x666b70, 0, 0.04, 0, true, texRock),
-      box(0.74, 0.36, 0.56, 0x6e4726, 0, 0.26, -0.06, true, texWood),
-      gableRoof(0.82, 0.28, 0.64, isSnow ? 0xf7fbff : 0x3b3532, 0, 0.44, -0.06),
-      box(0.24, 0.88, 0.24, 0x525659, -0.24, 0.44, 0.18, true, texRock),
-      fire,
-      box(0.18, 0.12, 0.10, 0x22252a, 0.18, 0.14, 0.26)
-    );
+    const fire = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.14, 0.16), new THREE.MeshBasicMaterial({ color: 0xff5511 })); fire.position.set(-0.22, 0.20, 0.24);
+    g.add(box(0.84, 0.08, 0.78, 0x666b70, 0, 0.04, 0, true, texRock), box(0.74, 0.36, 0.56, 0x6e4726, 0, 0.26, -0.06, true, texWood), gableRoof(0.82, 0.28, 0.64, isSnow ? 0xf7fbff : 0x3b3532, 0, 0.44, -0.06), box(0.24, 0.88, 0.24, 0x525659, -0.24, 0.44, 0.18, true, texRock), fire, box(0.18, 0.12, 0.10, 0x22252a, 0.18, 0.14, 0.26));
     addSmoke(g, -0.24, 0.96, 0.18);
   } else if (t === 6) {
-    g.add(
-      box(0.88, 0.07, 0.88, 0x593d24, 0, 0.036, 0),
-      box(0.76, 0.42, 0.52, 0x9c6b3e, 0, 0.281, -0.08, true, texWood),
-      gableRoof(0.84, 0.28, 0.62, isSnow ? 0xf7fbff : 0x4a311c, 0, 0.492, -0.06),
-      cyl(0.07, 0.07, 0.17, 0x9c6d3e, -0.22, 0.155, 0.28, 8),
-      box(0.24, 0.14, 0.18, 0x52341e, 0.18, 0.142, 0.28)
-    );
+    g.add(box(0.88, 0.07, 0.88, 0x593d24, 0, 0.036, 0), box(0.76, 0.42, 0.52, 0x9c6b3e, 0, 0.281, -0.08, true, texWood), gableRoof(0.84, 0.28, 0.62, isSnow ? 0xf7fbff : 0x4a311c, 0, 0.492, -0.06), cyl(0.07, 0.07, 0.17, 0x9c6d3e, -0.22, 0.155, 0.28, 8), box(0.24, 0.14, 0.18, 0x52341e, 0.18, 0.142, 0.28));
   } else if (t === 7) {
-    g.add(
-      box(0.96, 0.07, 0.96, 0x7d8287, 0, 0.035, 0, true, texRock),
-      box(0.54, 0.05, 0.90, 0x5e3c1f, -0.18, 0.08, 0, true, texWood)
-    );
-    for (let rz = -0.34; rz <= 0.34; rz += 0.17) {
-      g.add(box(0.46, 0.035, 0.04, 0x3b2412, -0.18, 0.115, rz));
-    }
-    [-0.41, 0.05].forEach(sx => {
-      g.add(
-        cyl(0.018, 0.018, 0.52, 0x4a2e16, sx, 0.30, -0.28, 6),
-        cyl(0.018, 0.018, 0.52, 0x4a2e16, sx, 0.30, 0.28, 6),
-        box(0.03, 0.025, 0.62, 0x7d532f, sx, 0.34, 0, true, texWood),
-        box(0.03, 0.025, 0.62, 0x7d532f, sx, 0.48, 0, true, texWood)
-      );
-    });
+    g.add(box(0.96, 0.07, 0.96, 0x7d8287, 0, 0.035, 0, true, texRock), box(0.54, 0.05, 0.90, 0x5e3c1f, -0.18, 0.08, 0, true, texWood));
     const hull = new THREE.Group();
-    hull.add(
-      box(0.32, 0.18, 0.72, 0x9c6b3e, 0, 0.14, 0, true, texWood),
-      box(0.36, 0.05, 0.76, 0x6e4422, 0, 0.24, 0, true, texWood),
-      box(0.30, 0.12, 0.22, 0x87522b, 0, 0.30, -0.25, true, texWood),
-      box(0.10, 0.08, 0.28, 0x6e4422, 0, 0.24, 0.44)
-    );
-    for (let fz = -0.26; fz <= 0.28; fz += 0.11) {
-      hull.add(box(0.39, 0.16, 0.025, 0x4d3018, 0, 0.26, fz));
-    }
-    hull.add(
-      cyl(0.022, 0.028, 0.68, 0x4a2e16, 0, 0.46, 0.04, 7),
-      box(0.34, 0.025, 0.025, 0x4a2e16, 0, 0.68, 0.04)
-    );
-    hull.rotation.x = 0.06;
-    hull.position.set(-0.18, 0.08, 0);
-    g.add(hull);
-
-    const shopWin = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.12, 0.12), winGlowMat);
-    shopWin.position.set(0.135, 0.28, -0.12);
-    g.add(
-      box(0.32, 0.38, 0.64, 0x7d532f, 0.30, 0.26, -0.08, true, texWood),
-      gableRoof(0.38, 0.20, 0.70, isSnow ? 0xf7fbff : 0x8f3324, 0.30, 0.45, -0.08, isSnow ? null : texShingle),
-      box(0.03, 0.22, 0.14, 0x3b2312, 0.136, 0.18, 0.12),
-      shopWin
-    );
-
-    const craneArm = box(0.46, 0.04, 0.04, 0x3b2412, -0.22, 0.86, 0.34);
-    craneArm.rotation.z = 0.18;
-    g.add(
-      cyl(0.035, 0.05, 0.84, 0x3b2412, -0.40, 0.46, 0.34, 7),
-      craneArm,
-      cyl(0.008, 0.008, 0.24, 0xd8c39e, -0.04, 0.76, 0.34, 5),
-      box(0.24, 0.04, 0.05, 0x9c6b3e, -0.04, 0.63, 0.34),
-      cyl(0.06, 0.06, 0.14, 0x8a5a32, 0.28, 0.14, 0.34, 8),
-      cyl(0.06, 0.06, 0.14, 0x754926, 0.39, 0.14, 0.32, 8),
-      box(0.26, 0.09, 0.14, 0xa87644, 0.28, 0.11, -0.44, true, texWood)
-    );
+    hull.add(box(0.32, 0.18, 0.72, 0x9c6b3e, 0, 0.14, 0, true, texWood), box(0.36, 0.05, 0.76, 0x6e4422, 0, 0.24, 0, true, texWood), cyl(0.022, 0.028, 0.68, 0x4a2e16, 0, 0.46, 0.04, 7));
+    hull.position.set(-0.18, 0.08, 0); g.add(hull);
+    g.add(box(0.32, 0.38, 0.64, 0x7d532f, 0.30, 0.26, -0.08, true, texWood), gableRoof(0.38, 0.20, 0.70, isSnow ? 0xf7fbff : 0x8f3324, 0.30, 0.45, -0.08, isSnow ? null : texShingle));
   } else if (t === 8) {
-    const barrel = cyl(0.075, 0.095, 0.68, 0x222629, 0, 0.30, 0.06, 10);
-    barrel.rotation.x = Math.PI / 2 - 0.12;
-    g.add(
-      box(0.56, 0.06, 0.56, 0x7d8287, 0, 0.03, 0, true, texRock),
-      box(0.28, 0.16, 0.44, 0x7d4c28, 0, 0.16, 0, true, texWood),
-      cyl(0.13, 0.13, 0.05, 0x4a2e16, -0.17, 0.14, 0.10, 10),
-      cyl(0.13, 0.13, 0.05, 0x4a2e16, 0.17, 0.14, 0.10, 10),
-      barrel
-    );
+    const barrel = cyl(0.075, 0.095, 0.68, 0x222629, 0, 0.30, 0.06, 10); barrel.rotation.x = Math.PI / 2 - 0.12;
+    g.add(box(0.56, 0.06, 0.56, 0x7d8287, 0, 0.03, 0, true, texRock), box(0.28, 0.16, 0.44, 0x7d4c28, 0, 0.16, 0, true, texWood), cyl(0.13, 0.13, 0.05, 0x4a2e16, -0.17, 0.14, 0.10, 10), cyl(0.13, 0.13, 0.05, 0x4a2e16, 0.17, 0.14, 0.10, 10), barrel);
     barrel.rotation.z = Math.PI / 2;
   } else if (t === 9) {
-    g.add(
-      box(0.96, 0.06, 0.28, 0x5c3c20, 0, 0.03, 0, true, texWood),
-      box(0.96, 0.05, 0.22, 0x7d532f, 0, 0.34, -0.06, true, texWood)
-    );
+    g.add(box(0.96, 0.06, 0.28, 0x5c3c20, 0, 0.03, 0, true, texWood), box(0.96, 0.05, 0.22, 0x7d532f, 0, 0.34, -0.06, true, texWood));
     for (let k = 0; k < 8; k++) {
       const px = -0.42 + k * 0.12, hLog = 0.56 + (k % 2) * 0.05;
-      g.add(
-        cyl(0.052, 0.056, hLog, k % 2 ? 0x825631 : 0x6e4726, px, hLog / 2 + 0.02, 0.05, 7, texWood),
-        cone(0.054, 0.14, isSnow ? 0xf7fbff : 0x9c6d43, px, hLog + 0.09, 0.05, 7)
-      );
+      g.add(cyl(0.052, 0.056, hLog, k % 2 ? 0x825631 : 0x6e4726, px, hLog / 2 + 0.02, 0.05, 7, texWood), cone(0.054, 0.14, isSnow ? 0xf7fbff : 0x9c6d43, px, hLog + 0.09, 0.05, 7));
     }
   } else if (t === 10) {
-    g.add(
-      box(0.98, 0.72, 0.58, 0xb8bec4, 0, 0.36, 0, true, texRock),
-      box(0.98, 0.08, 0.66, 0x8f969c, 0, 0.74, 0, true, texRock),
-      box(0.28, 0.38, 0.60, 0x472d18, 0, 0.20, 0)
-    );
-    [-0.38, -0.13, 0.13, 0.38].forEach(cx => {
-      g.add(
-        box(0.15, 0.16, 0.10, 0xd0d6dc, cx, 0.85, 0.26, true, texRock),
-        box(0.15, 0.16, 0.10, 0xd0d6dc, cx, 0.85, -0.26, true, texRock)
-      );
-    });
+    g.add(box(0.98, 0.72, 0.58, 0xb8bec4, 0, 0.36, 0, true, texRock), box(0.98, 0.08, 0.66, 0x8f969c, 0, 0.74, 0, true, texRock), box(0.28, 0.38, 0.60, 0x472d18, 0, 0.20, 0));
+    [-0.38, -0.13, 0.13, 0.38].forEach(cx => g.add(box(0.15, 0.16, 0.10, 0xd0d6dc, cx, 0.85, 0.26, true, texRock), box(0.15, 0.16, 0.10, 0xd0d6dc, cx, 0.85, -0.26, true, texRock)));
   } else if (t === 11) {
-    g.add(
-      cyl(0.34, 0.38, 1.05, 0xaab1b8, -0.12, 0.52, 0.12, 14, texRock),
-      cone(0.42, 0.44, isSnow ? 0xf7fbff : 0x243b57, -0.12, 1.26, 0.12, 14),
-      box(0.56, 0.72, 0.48, 0xb8bec4, 0.22, 0.36, 0.12, true, texRock),
-      box(0.48, 0.72, 0.56, 0xb8bec4, -0.12, 0.36, -0.22, true, texRock)
-    );
-    const castleFlag = box(0.30, 0.16, 0.02, 0xe2bc59, 0.04, 1.56, 0.12);
-    flags.push(castleFlag);
+    g.add(cyl(0.34, 0.38, 1.05, 0xaab1b8, -0.12, 0.52, 0.12, 14, texRock), cone(0.42, 0.44, isSnow ? 0xf7fbff : 0x243b57, -0.12, 1.26, 0.12, 14), box(0.56, 0.72, 0.48, 0xb8bec4, 0.22, 0.36, 0.12, true, texRock), box(0.48, 0.72, 0.56, 0xb8bec4, -0.12, 0.36, -0.22, true, texRock));
+    const castleFlag = box(0.30, 0.16, 0.02, 0xe2bc59, 0.04, 1.56, 0.12); flags.push(castleFlag);
     g.add(cyl(0.018, 0.018, 0.42, 0x3b2614, -0.12, 1.48, 0.12, 6), castleFlag);
   } else if (t === 12) {
-    g.add(
-      box(0.88, 0.44, 0.88, 0x9aa0a6, 0, 0.222, 0, true, texRock),
-      box(0.72, 0.5, 0.72, 0x7e858c, 0, 0.252, 0, true, texRock),
-      box(0.22, 0.28, 0.05, 0x4a3019, 0, 0.162, 0.445)
-    );
-    [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(p => {
-      g.add(
-        cyl(0.13, 0.15, 0.64, 0x8b9196, p[0] * 0.41, 0.322, p[1] * 0.41, 8, texRock),
-        cone(0.18, 0.23, isSnow ? 0xf7fbff : 0x35495c, p[0] * 0.41, 0.742, p[1] * 0.41, 8)
-      );
-    });
+    g.add(box(0.88, 0.44, 0.88, 0x9aa0a6, 0, 0.222, 0, true, texRock), box(0.72, 0.5, 0.72, 0x7e858c, 0, 0.252, 0, true, texRock), box(0.22, 0.28, 0.05, 0x4a3019, 0, 0.162, 0.445));
+    [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(p => g.add(cyl(0.13, 0.15, 0.64, 0x8b9196, p[0] * 0.41, 0.322, p[1] * 0.41, 8, texRock), cone(0.18, 0.23, isSnow ? 0xf7fbff : 0x35495c, p[0] * 0.41, 0.742, p[1] * 0.41, 8)));
   } else if (t === 13) {
-    g.add(
-      box(0.96, 0.12, 0.86, 0x7d8287, 0, 0.06, 0, true, texRock),
-      box(0.90, 0.56, 0.76, 0xf7f1e1, 0, 0.40, 0, true, texRock),
-      gableRoof(0.98, 0.42, 0.84, isSnow ? 0xf7fbff : 0x7a281d, 0, 0.68, 0, isSnow ? null : texShingle),
-      box(0.30, 0.62, 0.14, 0xebe3cf, 0, 0.43, 0.38, true, texRock),
-      gableRoof(0.34, 0.18, 0.16, isSnow ? 0xf7fbff : 0x7a281d, 0, 0.74, 0.38),
-      box(0.16, 0.28, 0.04, 0x4a2c15, 0, 0.26, 0.455)
-    );
+    g.add(box(0.96, 0.12, 0.86, 0x7d8287, 0, 0.06, 0, true, texRock), box(0.90, 0.56, 0.76, 0xf7f1e1, 0, 0.40, 0, true, texRock), gableRoof(0.98, 0.42, 0.84, isSnow ? 0xf7fbff : 0x7a281d, 0, 0.68, 0, isSnow ? null : texShingle), box(0.30, 0.62, 0.14, 0xebe3cf, 0, 0.43, 0.38, true, texRock), gableRoof(0.34, 0.18, 0.16, isSnow ? 0xf7fbff : 0x7a281d, 0, 0.74, 0.38), box(0.16, 0.28, 0.04, 0x4a2c15, 0, 0.26, 0.455));
     addSmoke(g, -0.36, 1.02, 0);
   } else if (t === 14) {
-    g.add(
-      box(0.68, 0.52, 0.88, 0xf7f4eb, 0, 0.26, 0, true, texRock),
-      gableRoof(0.76, 0.34, 0.94, isSnow ? 0xf7fbff : 0x4d5a66, 0, 0.52, 0),
-      box(0.28, 0.88, 0.28, 0xf2eee4, 0, 0.44, 0.34, true, texRock),
-      cone(0.22, 0.52, isSnow ? 0xf7fbff : 0x7a858f, 0, 1.14, 0.34, 4),
-      box(0.03, 0.22, 0.03, 0xe2bc59, 0, 1.46, 0.34),
-      box(0.14, 0.03, 0.03, 0xe2bc59, 0, 1.49, 0.34),
-      box(0.15, 0.26, 0.04, 0x4a2c15, 0, 0.14, 0.485)
-    );
+    g.add(box(0.68, 0.52, 0.88, 0xf7f4eb, 0, 0.26, 0, true, texRock), gableRoof(0.76, 0.34, 0.94, isSnow ? 0xf7fbff : 0x4d5a66, 0, 0.52, 0), box(0.28, 0.88, 0.28, 0xf2eee4, 0, 0.44, 0.34, true, texRock), cone(0.22, 0.52, isSnow ? 0xf7fbff : 0x7a858f, 0, 1.14, 0.34, 4), box(0.03, 0.22, 0.03, 0xe2bc59, 0, 1.46, 0.34), box(0.14, 0.03, 0.03, 0xe2bc59, 0, 1.49, 0.34), box(0.15, 0.26, 0.04, 0x4a2c15, 0, 0.14, 0.485));
   } else if (t === 15) {
-    const fireGlow = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.2, 6), new THREE.MeshBasicMaterial({ color: 0xff8822 }));
-    fireGlow.position.set(0.2, 0.13, 0.22);
-    g.add(
-      cone(0.32, 0.72, 0xebe1c7, -0.22, 0.362, -0.14, 10),
-      cone(0.25, 0.56, 0xdfd0ae, 0.22, 0.282, -0.18, 10),
-      fireGlow
-    );
+    const fireGlow = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.2, 6), new THREE.MeshBasicMaterial({ color: 0xff8822 })); fireGlow.position.set(0.2, 0.13, 0.22);
+    g.add(cone(0.32, 0.72, 0xebe1c7, -0.22, 0.362, -0.14, 10), cone(0.25, 0.56, 0xdfd0ae, 0.22, 0.282, -0.18, 10), fireGlow);
     addSmoke(g, 0.2, 0.25, 0.22);
   } else if (t === 16) {
     g.add(box(1.0, 0.03, 1.0, isSnow ? 0xd8e2ea : 0x7d5634, 0, 0.015, 0, false, texWood));
   } else if (t === 17) {
-    const rivMat = new THREE.MeshStandardMaterial({
-      color: isIce ? 0xaed4ed : 0x1b75bc,
-      roughness: isIce ? 0.6 : 0.15,
-      metalness: isIce ? 0.1 : 0.6
-    });
-    const m = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.03, 1.0), rivMat);
-    m.position.set(0, 0.015, 0);
-    m.receiveShadow = true;
-    g.add(m);
+    const rivMat = new THREE.MeshStandardMaterial({ color: isIce ? 0xaed4ed : 0x1b75bc, roughness: isIce ? 0.6 : 0.15, metalness: isIce ? 0.1 : 0.6 });
+    const m = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.03, 1.0), rivMat); m.position.set(0, 0.015, 0); m.receiveShadow = true; g.add(m);
   } else if (t === 18) {
-    g.add(
-      cyl(0.06, 0.09, 0.48, 0x5c3c24, 0, 0.24, 0, 7),
-      cone(0.42, 0.76, isSnow ? 0xeef6fa : 0x24592e, 0, 0.62, 0, 8),
-      cone(0.30, 0.62, isSnow ? 0xffffff : 0x2f6e3b, 0, 0.98, 0, 8)
-    );
+    g.add(cyl(0.06, 0.09, 0.48, 0x5c3c24, 0, 0.24, 0, 7), cone(0.42, 0.76, isSnow ? 0xeef6fa : 0x24592e, 0, 0.62, 0, 8), cone(0.30, 0.62, isSnow ? 0xffffff : 0x2f6e3b, 0, 0.98, 0, 8));
   }
   return g;
 }
@@ -1181,26 +1136,16 @@ function put(i, t, popAnim = false) {
   const m = mk(t);
   m.position.set(tile.x, tile.y, tile.z);
   m.rotation.y = (S.rot[i] || 0) * (Math.PI / 2);
-  if (popAnim) {
-    m.scale.set(0.1, 0.1, 0.1);
-    animPops.push(m);
-  }
-  sc.add(m);
-  bm[i] = m;
+  if (popAnim) { m.scale.set(0.1, 0.1, 0.1); animPops.push(m); }
+  sc.add(m); bm[i] = m;
   updateTileHPBar(i);
 }
 function rebuild() {
   Object.values(bm).forEach(m => sc.remove(m));
   for (const k in bm) delete bm[k];
-  Object.values(hpSprites).forEach(sp => {
-    sc.remove(sp);
-    if (sp.material.map) sp.material.map.dispose();
-    sp.material.dispose();
-  });
+  Object.values(hpSprites).forEach(sp => { sc.remove(sp); if (sp.material.map) sp.material.map.dispose(); sp.material.dispose(); });
   for (const k in hpSprites) delete hpSprites[k];
-  animPops.length = 0;
-  smokes.length = 0;
-  flags.splice(1);
+  animPops.length = 0; smokes.length = 0; flags.splice(1);
   S.g.forEach((t, i) => t >= 0 && put(i, t, false));
   syncPlayerFleetVisuals();
 }
@@ -1216,8 +1161,7 @@ function applySeason() {
   roadMat.color.setHex(s.road);
   waterMat.color.setHex(s.water);
   waterMat.roughness = s.ice ? 0.65 : 0.14;
-  dl.color.setHex(s.sun);
-  dl.intensity = s.sunInt;
+  dl.color.setHex(s.sun); dl.intensity = s.sunInt;
   winGlowMat.emissiveIntensity = (S.sn % 4 === 2 || S.sn % 4 === 3) ? 0.85 : 0.4;
   deciduousLeaves.forEach(l => { l.m1.color.setHex(s.leaf1); l.m2.color.setHex(s.leaf2); });
   mountainMaterials.forEach(m => m.color.setHex(s.mtn));
@@ -1229,45 +1173,24 @@ function applySeason() {
 }
 
 // Curseurs 3D
-const hoverTile = new THREE.Mesh(
-  new THREE.PlaneGeometry(0.94, 0.94),
-  new THREE.MeshBasicMaterial({ color: 0xe0b956, transparent: true, opacity: 0.45, side: THREE.DoubleSide })
-);
-hoverTile.rotation.x = -Math.PI / 2;
-hoverTile.position.y = 0.016;
-hoverTile.visible = false;
-sc.add(hoverTile);
+const hoverTile = new THREE.Mesh(new THREE.PlaneGeometry(0.94, 0.94), new THREE.MeshBasicMaterial({ color: 0xe0b956, transparent: true, opacity: 0.45, side: THREE.DoubleSide }));
+hoverTile.rotation.x = -Math.PI / 2; hoverTile.position.y = 0.016; hoverTile.visible = false; sc.add(hoverTile);
 
-const selectedTile = new THREE.Mesh(
-  new THREE.RingGeometry(0.32, 0.46, 4),
-  new THREE.MeshBasicMaterial({ color: 0xffd54f, side: THREE.DoubleSide })
-);
-selectedTile.rotation.x = -Math.PI / 2;
-selectedTile.rotation.z = Math.PI / 4;
-selectedTile.position.y = 0.022;
-selectedTile.visible = false;
-sc.add(selectedTile);
+const selectedTile = new THREE.Mesh(new THREE.RingGeometry(0.32, 0.46, 4), new THREE.MeshBasicMaterial({ color: 0xffd54f, side: THREE.DoubleSide }));
+selectedTile.rotation.x = -Math.PI / 2; selectedTile.rotation.z = Math.PI / 4; selectedTile.position.y = 0.022; selectedTile.visible = false; sc.add(selectedTile);
 
 // Caméra
-let th = 1.15, ph = 0.84, di = 36.0, targetDi = 36.0;
-let targetX = -5.0, targetZ = 0;
+let th = 1.15, ph = 0.84, di = 36.0, targetDi = 36.0, targetX = -5.0, targetZ = 0;
 function zoomBy(delta) { targetDi = Math.max(6.0, Math.min(78, targetDi + delta)); }
 function cam_() {
   di += (targetDi - di) * 0.22;
-  cam.position.set(
-    targetX + di * Math.sin(ph) * Math.sin(th),
-    di * Math.cos(ph),
-    targetZ + di * Math.sin(ph) * Math.cos(th)
-  );
+  cam.position.set(targetX + di * Math.sin(ph) * Math.sin(th), di * Math.cos(ph), targetZ + di * Math.sin(ph) * Math.cos(th));
   cam.lookAt(targetX, 0.15, targetZ);
 }
 function size() {
   const w = cv.clientWidth, h = cv.clientHeight;
-  R.setSize(w, h, false);
-  R.domElement.style.width = "100%";
-  R.domElement.style.height = "100%";
-  cam.aspect = w / h;
-  cam.updateProjectionMatrix();
+  R.setSize(w, h, false); R.domElement.style.width = "100%"; R.domElement.style.height = "100%";
+  cam.aspect = w / h; cam.updateProjectionMatrix();
 }
 addEventListener("resize", size);
 
@@ -1275,10 +1198,7 @@ let zoomHoldTimer = null;
 function bindZoomBtn(el, step) {
   const start = e => { e.preventDefault(); zoomBy(step); clearInterval(zoomHoldTimer); zoomHoldTimer = setInterval(() => zoomBy(step * 0.75), 90); };
   const stop = () => clearInterval(zoomHoldTimer);
-  el.addEventListener("pointerdown", start);
-  el.addEventListener("pointerup", stop);
-  el.addEventListener("pointerleave", stop);
-  el.addEventListener("pointercancel", stop);
+  el.addEventListener("pointerdown", start); el.addEventListener("pointerup", stop); el.addEventListener("pointerleave", stop); el.addEventListener("pointercancel", stop);
 }
 bindZoomBtn($("zin"), -4.0);
 bindZoomBtn($("zout"), 4.0);
@@ -1299,10 +1219,8 @@ function getCell(e) {
     if (cx < 0 || cx >= NX || cz < 0 || cz >= NZ) return -1;
     return cz * NX + cx;
   } else {
-    const idx = h.object.userData.islandIdx;
-    const isl = ISLAND_SPECS[idx];
-    const gx = Math.floor(h.point.x - (isl.x - isl.gnx / 2));
-    const gz = Math.floor(h.point.z - (isl.z - isl.gnz / 2));
+    const idx = h.object.userData.islandIdx, isl = ISLAND_SPECS[idx];
+    const gx = Math.floor(h.point.x - (isl.x - isl.gnx / 2)), gz = Math.floor(h.point.z - (isl.z - isl.gnz / 2));
     if (gx < 0 || gx >= isl.gnx || gz < 0 || gz >= isl.gnz) return -1;
     return isl.startIdx + gz * isl.gnx + gx;
   }
@@ -1319,17 +1237,15 @@ addEventListener("pointermove", e => {
       targetX = Math.max(-42, Math.min(NX / 2, targetX - (dx * Math.cos(th) + dy * Math.sin(th)) * spd));
       targetZ = Math.max(-NZ / 2, Math.min(NZ / 2, targetZ - (-dx * Math.sin(th) + dy * Math.cos(th)) * spd));
     } else {
-      th -= dx * 0.008;
-      ph = Math.max(0.28, Math.min(1.28, ph - dy * 0.006));
+      th -= dx * 0.008; ph = Math.max(0.28, Math.min(1.28, ph - dy * 0.006));
     }
     dn = [e.clientX, e.clientY];
   }
-  if (e.target === R.domElement && (S.ph === "b" || battle.active) && !S.end) {
+  if (e.target === R.domElement && (S.ph === "b" || battle.active)) {
     const idx = getCell(e);
     if (idx >= 0) {
       const tPos = TILES[idx];
-      hoverTile.visible = true;
-      hoverTile.position.set(tPos.x, tPos.y + 0.016, tPos.z);
+      hoverTile.visible = true; hoverTile.position.set(tPos.x, tPos.y + 0.016, tPos.z);
       if (sel === "move") {
         const ok = movingFrom < 0 ? S.g[idx] >= 0 : S.g[idx] < 0;
         hoverTile.material.color.setHex(ok ? 0xffd54f : 0xd45b43);
@@ -1337,7 +1253,7 @@ addEventListener("pointermove", e => {
         hoverTile.material.color.setHex(S.g[idx] >= 0 ? 0xffd54f : 0x556677);
       } else {
         const canBuild = S.g[idx] < 0 && S.l >= TY[sel][2];
-        hoverTile.material.color.setHex(canBuild ? 0x68b88a : 0xd45b43);
+        hoverTile.material.color.setHex(canBuild ? 0x4cc38a : 0xe05a47);
       }
     } else hoverTile.visible = false;
   } else hoverTile.visible = false;
@@ -1345,25 +1261,18 @@ addEventListener("pointermove", e => {
 addEventListener("pointerup", e => { if (dn && mv < 6 && btnMode === 0 && e.target === R.domElement) click(e); dn = null; });
 addEventListener("pointercancel", () => { dn = null; });
 addEventListener("blur", () => { dn = null; });
-
-R.domElement.addEventListener("wheel", e => {
-  e.preventDefault();
-  const dir = Math.sign(e.deltaY);
-  if (dir !== 0) zoomBy(dir * 2.4);
-}, { passive: false });
+R.domElement.addEventListener("wheel", e => { e.preventDefault(); const dir = Math.sign(e.deltaY); if (dir !== 0) zoomBy(dir * 2.4); }, { passive: false });
 
 function updateSelectionRing() {
   if (sel === "move" && movingFrom >= 0 && S.g[movingFrom] >= 0) {
     const tPos = TILES[movingFrom];
-    selectedTile.visible = true;
-    selectedTile.position.set(tPos.x, tPos.y + 0.022, tPos.z);
-  } else {
-    selectedTile.visible = false;
-  }
+    selectedTile.visible = true; selectedTile.position.set(tPos.x, tPos.y + 0.022, tPos.z);
+  } else selectedTile.visible = false;
 }
 
 function click(e) {
-  if ((S.ph !== "b" && !battle.active) || S.end) return;
+  if (!user && !(auth && auth.currentUser)) return toast("🔒 Connecte-toi d'abord avec Google!");
+  if (S.ph !== "b" && !battle.active) return;
   const i = getCell(e);
   if (i < 0) return;
 
@@ -1372,7 +1281,6 @@ function click(e) {
     const t = S.g[i];
     return toast(`${TY[t][1]} ${TY[t][0]} — PV : ${S.hp[i]} / ${TY[t][4]}`);
   }
-
   if (sel === "move") {
     if (movingFrom < 0) {
       if (S.g[i] < 0) return toast("Clique sur un bâtiment à déplacer.");
@@ -1387,54 +1295,42 @@ function click(e) {
       return toast("✅ Bâtiment déplacé!");
     }
   }
-
   if (sel === "rot") {
     if (S.g[i] < 0) return toast("Clique sur un bâtiment pour le pivoter.");
     S.rot[i] = ((S.rot[i] || 0) + 1) % 4;
     if (bm[i]) bm[i].rotation.y = S.rot[i] * (Math.PI / 2);
-    save();
-    return toast("🔄 Bâtiment pivoté!");
+    save(); return toast("🔄 Bâtiment pivoté!");
   }
-
   if (sel === "del") {
     if (S.g[i] < 0) return toast("Aucun bâtiment sur cette case.");
     const refund = Math.floor(TY[S.g[i]][2] / 2);
     S.g[i] = -1; S.hp[i] = 0; S.rot[i] = 0; S.l += refund;
     rebuild(); save(); ui();
-    return toast(`🗑️ Démoli (+${refund} livres)`);
+    return toast(`🗑️ Démoli (+${refund} $)`);
   }
 
   if (S.g[i] >= 0) return toast(`Case occupée (${TY[S.g[i]][0]} : ${S.hp[i]}/${TY[S.g[i]][4]} PV)`);
   const freeActionTypes = [8, 9, 16, 17, 18];
-  if (!freeActionTypes.includes(sel) && S.ap < 1) return toast("Plus d’actions de construction majeure : termine l’ère!");
-  if (S.l < TY[sel][2]) return toast("Pas assez de livres ($)");
+  if (!freeActionTypes.includes(sel) && S.ap < 1) return toast("Plus d’actions majeures : clique sur « Terminer l’ère »!");
+  if (S.l < TY[sel][2]) return toast("Pas assez d'argent ($)");
 
-  S.g[i] = sel;
-  S.hp[i] = TY[sel][4];
-  S.rot[i] = buildRot;
-  S.l -= TY[sel][2];
+  S.g[i] = sel; S.hp[i] = TY[sel][4]; S.rot[i] = buildRot; S.l -= TY[sel][2];
   if (!freeActionTypes.includes(sel)) S.ap--;
   put(i, sel, true);
-  if (sel === 7) {
-    const nearPort = TILES[i].island >= 0 || TILES[i].x <= -NX / 2 + 3.5;
-    toast(nearPort ? "⚓ Chantier naval près du port : +3 capacité de bateaux!" : "⚓ Chantier naval construit : +2 capacité de bateaux!");
-  }
   save(); ui();
 }
 
 const keysPressed = {};
 addEventListener("keydown", e => {
-  if (document.activeElement && document.activeElement.tagName === "INPUT") return;
+  if (document.activeElement && (document.activeElement.tagName === "INPUT" || document.activeElement.tagName === "SELECT")) return;
   keysPressed[e.key.toLowerCase()] = true;
-  if (e.key.toLowerCase() === "r") {
-    buildRot = (buildRot + 1) % 4;
-    toast(`Orientation construction : ${buildRot * 90}°`);
-  } else if (e.key === "+" || e.key === "=") zoomBy(-2.8);
+  if (e.key.toLowerCase() === "r") { buildRot = (buildRot + 1) % 4; toast(`Rotation : ${buildRot * 90}°`); }
+  else if (e.key === "+" || e.key === "=") zoomBy(-2.8);
   else if (e.key === "-" || e.key === "_") zoomBy(2.8);
 });
 addEventListener("keyup", e => { keysPressed[e.key.toLowerCase()] = false; });
 
-/* ===== SYSTÈME DE BATAILLE NAVALE EN TEMPS RÉEL ===== */
+/* ===== BATAILLE NAVALE ===== */
 function clearBattleShips() {
   while (englishFleetGroup.children.length) englishFleetGroup.remove(englishFleetGroup.children[0]);
   battle.ships = [];
@@ -1443,45 +1339,24 @@ function clearBattleShips() {
 }
 
 function startEnglishBattle(force = false) {
-  if (S.end && !force) return;
-  if (S.end && force) {
-    S = fresh();
-    S.ph = "b";
-    applySeason();
-  }
-  if (S.ph !== "b" && force) {
-    S.ph = "b";
-    ui();
-  }
+  if (S.ph !== "b" && force) { S.ph = "b"; ui(); }
   if (battle.active && !force) return;
-
   const curS = SEASONS[S.sn % 4];
-  if (curS.ice && !force) {
-    S.playTime = 0;
-    toast("❄️ L'eau est gelée en hiver : la flotte anglaise ne peut pas approcher!");
-    return;
-  }
+  if (curS.ice && !force) { S.playTime = 0; return toast("❄️ L'eau est gelée en hiver : pas d'attaque anglaise!"); }
   clearBattleShips();
-  battle.active = true;
-  battle.cannonTimer = 0;
-  battle.enemyFireTimer = 2.0;
+  battle.active = true; battle.cannonTimer = 0; battle.enemyFireTimer = 2.0;
 
   const shipCount = 3 + Math.floor(Math.random() * 3);
   const shipHP = S.englishWins === 0 ? 10 : (30 + (S.englishWins - 1) * 10);
-
   for (let i = 0; i < shipCount; i++) {
     const es = createTallShip(1.25, 0x3b1f18, 0xd42b2b);
-    es.add(box(0.62, 0.05, 1.82, 0xd4a838, 0, 0.21, 0));
-    es.rotation.y = Math.PI / 2;
-    const bx = -NX/2 - 9.5 - (i % 2) * 1.8;
-    const bz = -8 + i * 4.2;
-    es.position.set(bx, -1.56, bz);
-    englishFleetGroup.add(es);
+    es.add(box(0.62, 0.05, 1.82, 0xd4a838, 0, 0.21, 0)); es.rotation.y = Math.PI / 2;
+    const bx = -NX/2 - 9.5 - (i % 2) * 1.8, bz = -8 + i * 4.2;
+    es.position.set(bx, -1.56, bz); englishFleetGroup.add(es);
     battle.ships.push({ mesh: es, hp: shipHP, maxHp: shipHP, baseX: bx, z: bz, phase: i * 1.3 });
   }
-
   targetX = -10.0; targetZ = 0; targetDi = 34.0;
-  toast(`⚔️ ALERTE! ${shipCount} navires anglais (${shipHP} PV chacun) attaquent Québec!`);
+  toast(`⚔️ ALERTE! ${shipCount} navires anglais (${shipHP} PV) attaquent Québec!`);
   updateBattleHUD();
 }
 
@@ -1490,144 +1365,92 @@ function updateBattleHUD() {
   if (!battle.active) { hud.classList.remove("on"); return; }
   hud.classList.add("on");
   const totalEnemyHP = battle.ships.reduce((acc, s) => acc + Math.max(0, s.hp), 0);
-  const c = cnt();
-  const cannonCount = c[8];
-  const dmgPerShot = getCannonDamage();
-  const nextShot = Math.max(0, 5 - battle.cannonTimer).toFixed(1);
-  hud.innerHTML = `
-    <b style="color:#ff8a75">⚔️ ATTAQUE ANGLAISE (${battle.ships.length} navires · ${totalEnemyHP.toFixed(1)} PV)</b>
-    <span>💣 Canons: <b>${cannonCount}</b> (${dmgPerShot.toFixed(1)} dég. · tir dans ${nextShot}s)</span>
-    <span>🪖 Milice Niv.${S.militiaLvl} · ⛵ Navires: ${S.warships}</span>
-  `;
+  const c = cnt(), dmgPerShot = getCannonDamage(), nextShot = Math.max(0, 5 - battle.cannonTimer).toFixed(1);
+  hud.innerHTML = `<b style="color:#ff8a75">⚔️ ATTAQUE (${battle.ships.length} navires · ${totalEnemyHP.toFixed(1)} PV)</b><span>💣 Canons: <b>${c[8]}</b> (${dmgPerShot.toFixed(1)} dég. · ${nextShot}s)</span><span>🪖 Milice Niv.${S.militiaLvl} · ⛵ Navires: ${S.warships}</span>`;
 }
 
 function endEnglishBattle(victory) {
-  battle.active = false;
-  clearBattleShips();
-  S.playTime = 0;
-  updateBattleHUD();
-
+  battle.active = false; clearBattleShips(); S.playTime = 0; updateBattleHUD();
   if (victory) {
     S.englishWins = (S.englishWins || 0) + 1;
-    const reward = 20 + S.englishWins * 10;
-    S.l += reward;
-    const nextHP = 30 + (S.englishWins - 1) * 10;
-    toast(`🏆 VICTOIRE! Flotte anglaise coulée! +${reward} livres (Prochaine vague : ${nextHP} PV/navire)`);
+    const reward = 20 + S.englishWins * 10; S.l += reward;
+    toast(`🏆 VICTOIRE! +${reward} $ et +60 pts au classement!`);
   } else {
-    S.l = 0;
-    toast("💥 Défaite! Les Anglais ont pillé tes coffres : ton argent retombe à 0 $, mais ta progression est conservée!");
+    S.l = Math.max(0, Math.floor(S.l * 0.5));
+    toast("💥 L'attaque est terminée : les Anglais ont pillé la moitié de ton or, mais ta colonie reste intacte!");
   }
-  save();
-  ui();
+  save(); ui();
 }
 
-/* ===== BOUCLE PRINCIPALE ===== */
+/* ===== BOUCLE 3D ===== */
 let clock = 0, lastFrame = performance.now(), saveTimer = 0;
 (function loop(now) {
   requestAnimationFrame(loop);
   const dt = Math.min(0.05, Math.max(0.001, (now - lastFrame) / 1000));
-  lastFrame = now;
-  clock += dt;
+  lastFrame = now; clock += dt;
 
-  if (!S.end && S.ph === "b" && !battle.active) {
+  if (user && S.ph === "b" && !battle.active) {
     S.playTime = (S.playTime || 0) + dt;
     saveTimer += dt;
     if (saveTimer > 15) { saveTimer = 0; save(); }
-    if (S.playTime >= 600) {
-      startEnglishBattle(false);
-    }
+    if (S.playTime >= 600) startEnglishBattle(false);
   }
 
   if (battle.active) {
-    battle.cannonTimer += dt;
-    battle.enemyFireTimer += dt;
-    updateBattleHUD();
-
+    battle.cannonTimer += dt; battle.enemyFireTimer += dt; updateBattleHUD();
     if (battle.cannonTimer >= 5.0) {
       battle.cannonTimer = 0;
-      const c = cnt();
-      const cannonCount = c[8];
-      const dmgPerCannon = getCannonDamage();
-      const bonusDmg = (S.militiaLvl - 1) * 1.5 + (S.warships || 0) * 1.5;
-      let totalVolley = cannonCount * dmgPerCannon + bonusDmg;
-
+      const c = cnt(), dmgPerCannon = getCannonDamage();
+      let totalVolley = c[8] * dmgPerCannon + (S.militiaLvl - 1) * 1.5 + (S.warships || 0) * 1.5;
       S.g.forEach((t, idx) => {
         if (t === 8 && battle.ships.length > 0) {
-          const targetShip = battle.ships[idx % battle.ships.length];
-          const tile = TILES[idx];
-          spawnProjectile(tile.x, tile.y + 0.4, tile.z, targetShip.mesh.position.x, -1.2, targetShip.mesh.position.z, 0xffd54f);
+          const ts = battle.ships[idx % battle.ships.length], tile = TILES[idx];
+          spawnProjectile(tile.x, tile.y + 0.4, tile.z, ts.mesh.position.x, -1.2, ts.mesh.position.z, 0xffd54f);
         }
       });
       for (let w = 0; w < (S.warships || 0); w++) {
         if (battle.ships.length > 0) {
-          const targetShip = battle.ships[w % battle.ships.length];
-          spawnProjectile(-NX/2 - 6.8, -1.1, -8 + w * 3.0, targetShip.mesh.position.x, -1.2, targetShip.mesh.position.z, 0x68b88a);
+          const ts = battle.ships[w % battle.ships.length];
+          spawnProjectile(-NX/2 - 6.8, -1.1, -8 + w * 3.0, ts.mesh.position.x, -1.2, ts.mesh.position.z, 0x4cc38a);
         }
       }
-
-      if (totalVolley <= 0) {
-        toast("⚠️ Construis des canons (💣) ou une milice pour riposter!");
-      } else {
+      if (totalVolley > 0) {
         while (totalVolley > 0 && battle.ships.length > 0) {
-          const s = battle.ships[0];
-          const hit = Math.min(s.hp, totalVolley);
-          s.hp -= hit;
-          totalVolley -= hit;
-          if (s.hp <= 0) {
-            englishFleetGroup.remove(s.mesh);
-            battle.ships.shift();
-          }
+          const s = battle.ships[0], hit = Math.min(s.hp, totalVolley);
+          s.hp -= hit; totalVolley -= hit;
+          if (s.hp <= 0) { englishFleetGroup.remove(s.mesh); battle.ships.shift(); }
         }
-        if (battle.ships.length === 0) {
-          endEnglishBattle(true);
-        }
+        if (battle.ships.length === 0) endEnglishBattle(true);
       }
     }
-
     if (battle.active && battle.enemyFireTimer >= 4.5) {
       battle.enemyFireTimer = 0;
       const occupied = [];
-      S.g.forEach((t, i) => { if (t >= 0 && t !== 16 && t !== 17) occupied.push(i); });
-
-      if (occupied.length === 0) {
-        endEnglishBattle(false);
-      } else {
+      S.g.forEach((t, i) => { if (t >= 0 && t !== 16 && t !== 17 && t !== 18) occupied.push(i); });
+      if (occupied.length === 0) endEnglishBattle(false);
+      else {
         battle.ships.forEach(s => {
           if (occupied.length === 0) return;
-          const targetIdx = occupied[Math.floor(Math.random() * occupied.length)];
-          const tile = TILES[targetIdx];
-          spawnProjectile(s.mesh.position.x, -1.1, s.mesh.position.z, tile.x, tile.y + 0.3, tile.z, 0xd45b43);
-
+          const targetIdx = occupied[Math.floor(Math.random() * occupied.length)], tile = TILES[targetIdx];
+          spawnProjectile(s.mesh.position.x, -1.1, s.mesh.position.z, tile.x, tile.y + 0.3, tile.z, 0xe05a47);
           S.hp[targetIdx] = (S.hp[targetIdx] || 5) - 2.5;
           if (S.hp[targetIdx] <= 0) {
-            const destroyedName = TY[S.g[targetIdx]][0];
-            S.g[targetIdx] = -1;
-            S.hp[targetIdx] = 0;
-            S.rot[targetIdx] = 0;
+            const dName = TY[S.g[targetIdx]][0];
+            S.g[targetIdx] = -1; S.hp[targetIdx] = 0; S.rot[targetIdx] = 0;
             if (bm[targetIdx]) { sc.remove(bm[targetIdx]); delete bm[targetIdx]; }
-            updateTileHPBar(targetIdx);
-            toast(`💥 ${destroyedName} détruit par les canons anglais!`);
-          } else {
-            updateTileHPBar(targetIdx);
-          }
+            updateTileHPBar(targetIdx); toast(`💥 ${dName} endommagé et détruit!`);
+          } else updateTileHPBar(targetIdx);
         });
-        save();
-        ui();
+        save(); ui();
       }
     }
   }
 
   for (let i = battle.projectiles.length - 1; i >= 0; i--) {
-    const p = battle.projectiles[i];
-    p.t += dt;
+    const p = battle.projectiles[i]; p.t += dt;
     const k = Math.min(1, p.t / p.dur);
-    p.mesh.position.x = p.sx + (p.tx - p.sx) * k;
-    p.mesh.position.z = p.sz + (p.tz - p.sz) * k;
-    p.mesh.position.y = p.sy + (p.ty - p.sy) * k + Math.sin(k * Math.PI) * 2.2;
-    if (k >= 1) {
-      sc.remove(p.mesh);
-      battle.projectiles.splice(i, 1);
-    }
+    p.mesh.position.set(p.sx + (p.tx - p.sx) * k, p.sy + (p.ty - p.sy) * k + Math.sin(k * Math.PI) * 2.2, p.sz + (p.tz - p.sz) * k);
+    if (k >= 1) { sc.remove(p.mesh); battle.projectiles.splice(i, 1); }
   }
 
   const panSpd = 14.0 * dt;
@@ -1635,237 +1458,188 @@ let clock = 0, lastFrame = performance.now(), saveTimer = 0;
   if (keysPressed["s"] || keysPressed["arrowdown"])  { targetX += Math.sin(th) * panSpd; targetZ += Math.cos(th) * panSpd; }
   if (keysPressed["a"] || keysPressed["arrowleft"])  { targetX -= Math.cos(th) * panSpd; targetZ += Math.sin(th) * panSpd; }
   if (keysPressed["d"] || keysPressed["arrowright"]) { targetX += Math.cos(th) * panSpd; targetZ -= Math.sin(th) * panSpd; }
-  targetX = Math.max(-42, Math.min(NX / 2, targetX));
-  targetZ = Math.max(-NZ / 2, Math.min(NZ / 2, targetZ));
+  targetX = Math.max(-42, Math.min(NX / 2, targetX)); targetZ = Math.max(-NZ / 2, Math.min(NZ / 2, targetZ));
 
   const curS = SEASONS[S.sn % 4];
   if (!curS.ice) {
     const wArr = waterGeo.attributes.position.array;
-    for (let i = 0; i < wArr.length; i += 3) {
-      wArr[i + 2] = waterBasePos[i + 2] + Math.sin(clock * 2.1 + waterBasePos[i] * 0.4 + waterBasePos[i + 1] * 0.32) * 0.085;
-    }
-    waterGeo.attributes.position.needsUpdate = true;
-    waterGeo.computeVertexNormals();
+    for (let i = 0; i < wArr.length; i += 3) wArr[i + 2] = waterBasePos[i + 2] + Math.sin(clock * 2.1 + waterBasePos[i] * 0.4 + waterBasePos[i + 1] * 0.32) * 0.085;
+    waterGeo.attributes.position.needsUpdate = true; waterGeo.computeVertexNormals();
     fleet.forEach(b => {
-      const sVal = Math.sin(clock * b.spd + b.phase);
-      const dir = Math.cos(clock * b.spd + b.phase);
-      b.mesh.position.z = b.z0 + sVal * b.amp;
-      b.mesh.rotation.y = dir >= 0 ? 0 : Math.PI;
+      const sVal = Math.sin(clock * b.spd + b.phase), dir = Math.cos(clock * b.spd + b.phase);
+      b.mesh.position.z = b.z0 + sVal * b.amp; b.mesh.rotation.y = dir >= 0 ? 0 : Math.PI;
     });
   }
-
-  battle.ships.forEach(s => {
-    s.mesh.position.x = s.baseX + Math.sin(clock * 1.6 + s.phase) * 0.5;
-    s.mesh.rotation.x = Math.sin(clock * 2.5 + s.phase) * 0.05;
-  });
-
+  battle.ships.forEach(s => { s.mesh.position.x = s.baseX + Math.sin(clock * 1.6 + s.phase) * 0.5; s.mesh.rotation.x = Math.sin(clock * 2.5 + s.phase) * 0.05; });
   clouds.forEach((c, idx) => { c.position.x += (0.35 + idx * 0.05) * dt; if (c.position.x > 34) c.position.x = -46; });
-  birds.forEach(b => {
-    b.g.position.x += 2.1 * dt;
-    if (b.g.position.x > 26) b.g.position.x = -38;
-    const flap = Math.sin(clock * 7.2 + b.phase) * 0.35;
-    b.w1.rotation.z = flap; b.w2.rotation.z = -flap;
-  });
+  birds.forEach(b => { b.g.position.x += 2.1 * dt; if (b.g.position.x > 26) b.g.position.x = -38; const flap = Math.sin(clock * 7.2 + b.phase) * 0.35; b.w1.rotation.z = flap; b.w2.rotation.z = -flap; });
   flags.forEach((f, idx) => { f.rotation.y = Math.sin(clock * 5 + idx) * 0.24; });
   villagers.forEach(v => {
     if (v.wait > 0) { v.wait -= dt; return; }
-    const dx = v.tx - v.g.position.x, dz = v.tz - v.g.position.z;
-    const dist = Math.hypot(dx, dz);
-    if (dist < 0.15) {
-      v.tx = (Math.random() - 0.5) * (NX - 1.5);
-      v.tz = (Math.random() - 0.5) * (NZ - 1.5);
-      v.wait = 1 + Math.random() * 2;
-    } else {
-      v.g.position.x += (dx / dist) * 0.9 * dt;
-      v.g.position.z += (dz / dist) * 0.9 * dt;
-      v.g.position.y = Math.abs(Math.sin(clock * 10)) * 0.025;
-    }
+    const dx = v.tx - v.g.position.x, dz = v.tz - v.g.position.z, dist = Math.hypot(dx, dz);
+    if (dist < 0.15) { v.tx = (Math.random() - 0.5) * (NX - 1.5); v.tz = (Math.random() - 0.5) * (NZ - 1.5); v.wait = 1 + Math.random() * 2; }
+    else { v.g.position.x += (dx / dist) * 0.9 * dt; v.g.position.z += (dz / dist) * 0.9 * dt; v.g.position.y = Math.abs(Math.sin(clock * 10)) * 0.025; }
   });
   if (curS.snow) {
     const arr = snowGeo.attributes.position.array;
-    for (let i = 0; i < snowCount; i++) {
-      arr[i * 3 + 1] -= 2.2 * dt;
-      arr[i * 3] += Math.sin(clock + i) * 0.32 * dt;
-      if (arr[i * 3 + 1] < 0) arr[i * 3 + 1] = 12;
-    }
+    for (let i = 0; i < snowCount; i++) { arr[i * 3 + 1] -= 2.2 * dt; arr[i * 3] += Math.sin(clock + i) * 0.32 * dt; if (arr[i * 3 + 1] < 0) arr[i * 3 + 1] = 12; }
     snowGeo.attributes.position.needsUpdate = true;
   }
-  smokes.forEach(s => {
-    const p = (clock * 0.7 + s.phase) % 1;
-    s.m.position.y = s.y0 + p * 0.45;
-    s.m.scale.setScalar(0.6 + p * 1.1);
-    s.m.material.opacity = (1 - p) * 0.6;
-  });
-  for (let i = animPops.length - 1; i >= 0; i--) {
-    const m = animPops[i];
-    m.scale.lerp(new THREE.Vector3(1, 1, 1), Math.min(1, 14 * dt));
-    if (m.scale.x > 0.99) { m.scale.set(1, 1, 1); animPops.splice(i, 1); }
-  }
-  cam_();
-  R.render(sc, cam);
+  smokes.forEach(s => { const p = (clock * 0.7 + s.phase) % 1; s.m.position.y = s.y0 + p * 0.45; s.m.scale.setScalar(0.6 + p * 1.1); s.m.material.opacity = (1 - p) * 0.6; });
+  for (let i = animPops.length - 1; i >= 0; i--) { const m = animPops[i]; m.scale.lerp(new THREE.Vector3(1, 1, 1), Math.min(1, 14 * dt)); if (m.scale.x > 0.99) { m.scale.set(1, 1, 1); animPops.splice(i, 1); } }
+  cam_(); R.render(sc, cam);
 })(performance.now());
 
-/* ===== INTERFACE ===== */
-const fx = f => ["pop.", "vivres", "livres ($)", "alliances"].map((n, i) => f[i] ? `<span class="${f[i] > 0 ? "up" : "dn"}">${f[i] > 0 ? "+" : ""}${f[i]} ${n}</span>` : "").filter(Boolean).join(" · ");
+/* ===== INTERFACE UTILISATEUR ===== */
+const fx = f => ["pop.", "vivres", "argent ($)", "alliances"].map((n, i) => f[i] ? `<span class="${f[i] > 0 ? "up" : "dn"}">${f[i] > 0 ? "+" : ""}${f[i]} ${n}</span>` : "").filter(Boolean).join(" · ");
 
 function syncAuthHeader() {
   const activeU = user || (auth && auth.currentUser);
   const info = getUserInfo(activeU);
-  const boxEl = $("user");
-  const av = $("avatar");
+  const gate = $("auth-gate"), av = $("avatar");
   if (info) {
-    boxEl.classList.add("connected");
-    $("mode").textContent = `🟢 ${info.name}`;
-    $("login").textContent = "Déconnexion";
-    if (info.photo) {
-      av.src = info.photo;
-      av.style.display = "block";
-    } else {
-      av.style.display = "none";
-    }
+    gate.classList.add("hidden");
+    $("mode").textContent = info.name;
+    if (info.photo) { av.src = info.photo; av.style.display = "block"; }
+    else av.style.display = "none";
   } else {
-    boxEl.classList.remove("connected");
-    $("mode").textContent = "Mode local";
-    $("login").textContent = "Connexion Google";
+    gate.classList.remove("hidden");
+    $("mode").textContent = "Non connecté";
     av.style.display = "none";
   }
+  $("open-admin-btn").hidden = !(isUserAdmin(activeU) || localAdmin);
 }
 
 function ui() {
   const shipCap = getShipCapacity();
   const cannonDmg = getCannonDamage();
+  const score = computeColonyScore(S);
+
   $("stats").innerHTML = [
-    ["👥 Population", S.pop],
-    ["🌾 Vivres", S.v],
-    ["💰 Argent ($)", S.l],
-    ["🪶 Alliances", S.a],
-    ["⛵ Bateaux", `${S.warships}/${shipCap}`],
-    ["💣 Dég. Canon", cannonDmg.toFixed(1)],
-    ["⚡ Actions", S.ap]
-  ].map(a => `<div class="st"><small>${a[0]}</small><b>${a[1]}</b></div>`).join("");
+    ["🏆", score, "Score", true],
+    ["👥", S.pop, "Pop.", false],
+    ["🌾", S.v, "Vivres", false],
+    ["💰", S.l + "$", "Or", false],
+    ["🪶", S.a, "Alliés", false],
+    ["⛵", `${S.warships}/${shipCap}`, "Flotte", false],
+    ["⚡", S.ap, "Actions", false]
+  ].map(a => `<div class="st ${a[3] ? "score" : ""}"><span class="ic">${a[0]}</span><div><b>${a[1]}</b><small> ${a[2]}</small></div></div>`).join("");
 
   const cur = T[Math.min(S.t, T.length - 1)];
-  $("yr").textContent = S.end ? "1744" : cur[0];
-  $("era-tag").textContent = S.end ? "Bilan final" : `Ère ${S.t + 1} / ${T.length} · ${cur[1]}`;
-  $("season-tag").textContent = SEASONS[S.sn % 4].name + (SEASONS[S.sn % 4].ice ? " (Eau gelée : pas d'attaque)" : "");
+  $("yr").textContent = S.endless ? `${1744 + (S.t - T.length) * 4}` : cur[0];
+  $("era-tag").textContent = S.endless ? `Âge d'Or (Cycle ${S.t - T.length + 1})` : `Ère ${S.t + 1}/${T.length}`;
+  $("season-tag").textContent = SEASONS[S.sn % 4].name + (SEASONS[S.sn % 4].ice ? " · Eau gelée" : "");
   $("hint-tag").textContent = sel === "move"
-    ? (movingFrom >= 0 ? "✋ Clique sur une case vide" : "✋ Clique sur un bâtiment")
-    : sel === "rot" ? "🔄 Clique sur un bâtiment"
+    ? (movingFrom >= 0 ? "✋ Clique sur une case vide" : "✋ Choisis un bâtiment")
+    : sel === "rot" ? "🔄 Clique pour pivoter"
     : sel === "del" ? "🗑️ Clique pour démolir"
     : sel === "info" ? "🔍 Clique pour voir les PV"
     : `🏗️ ${TY[sel][0]} (${TY[sel][4]} PV · ${buildRot * 90}°)`;
   $("eg").textContent = S.eg;
 
-  const upCannonCost = 15 * S.cannonLvl;
-  const upMilitiaCost = 15 * S.militiaLvl;
-  const buildShipCost = 18;
+  const upCannonCost = 15 * S.cannonLvl, upMilitiaCost = 15 * S.militiaLvl, buildShipCost = 18;
   $("upgrades").innerHTML = `
-    <span class="lbl">⚔️ Améliorations :</span>
-    <button class="upbtn" id="up-can">💣 Upgrader Canons Niv.${S.cannonLvl + 1} (${upCannonCost}$ · +1.0 dég.)</button>
-    <button class="upbtn" id="up-mil">🪖 Plus grosse Milice Niv.${S.militiaLvl + 1} (${upMilitiaCost}$ · +1.5 dég./salve)</button>
-    <button class="upbtn" id="up-shp">⛵ Construire Navire (${buildShipCost}$ · ${S.warships}/${shipCap})</button>
+    <button class="upbtn" id="up-can">💣 Canons Niv.${S.cannonLvl + 1} (${upCannonCost}$)</button>
+    <button class="upbtn" id="up-mil">🪖 Milice Niv.${S.militiaLvl + 1} (${upMilitiaCost}$)</button>
+    <button class="upbtn" id="up-shp">⛵ Navire (${buildShipCost}$ · ${S.warships}/${shipCap})</button>
   `;
-  $("up-can").onclick = () => {
-    if (S.l < upCannonCost) return toast("Pas assez d'argent ($)");
-    S.l -= upCannonCost; S.cannonLvl++;
-    toast(`💣 Canons améliorés au niveau ${S.cannonLvl}!`);
-    save(); ui();
-  };
-  $("up-mil").onclick = () => {
-    if (S.l < upMilitiaCost) return toast("Pas assez d'argent ($)");
-    S.l -= upMilitiaCost; S.militiaLvl++;
-    toast(`🪖 Milice agrandie au niveau ${S.militiaLvl}!`);
-    save(); ui();
-  };
+  $("up-can").onclick = () => { if (S.l < upCannonCost) return toast("Pas assez d'or ($)"); S.l -= upCannonCost; S.cannonLvl++; toast(`💣 Canons Niv.${S.cannonLvl}!`); save(); ui(); };
+  $("up-mil").onclick = () => { if (S.l < upMilitiaCost) return toast("Pas assez d'or ($)"); S.l -= upMilitiaCost; S.militiaLvl++; toast(`🪖 Milice Niv.${S.militiaLvl}!`); save(); ui(); };
   $("up-shp").onclick = () => {
-    if (S.warships >= shipCap) return toast("Capacité maximale atteinte! Construis un Chantier naval près du port.");
-    if (S.l < buildShipCost) return toast("Pas assez d'argent ($)");
-    S.l -= buildShipCost; S.warships++;
-    syncPlayerFleetVisuals();
-    toast(`⛵ Nouveau navire de guerre lancé (${S.warships}/${shipCap})!`);
-    save(); ui();
+    if (S.warships >= shipCap) return toast("Capacité max! Construis un Chantier naval (⚓).");
+    if (S.l < buildShipCost) return toast("Pas assez d'or ($)");
+    S.l -= buildShipCost; S.warships++; syncPlayerFleetVisuals(); toast(`⛵ Navire lancé (${S.warships}/${shipCap})!`); save(); ui();
   };
 
-  const buildBtns = TY.map((b, i) => `<button class="tb ${sel === i ? "on" : ""}" data-sel="${i}">${b[1]} ${b[0]}<small>${b[2]}$ · ${b[3]}</small></button>`).join("");
-  const toolBtns = `
-    <button class="tb tool ${sel === "info" ? "on" : ""}" data-sel="info">🔍 PV<small>Détails santé</small></button>
-    <button class="tb tool ${sel === "move" ? "on" : ""}" data-sel="move">✋ Déplacer<small>Gratuit</small></button>
-    <button class="tb tool ${sel === "rot" ? "on" : ""}" data-sel="rot">🔄 Pivoter<small>90°</small></button>
-    <button class="tb tool ${sel === "del" ? "on" : ""}" data-sel="del">🗑️ Démolir<small>+50% $</small></button>
-  `;
-  $("bar").innerHTML = buildBtns + toolBtns + `<button class="btn" id="fin">Terminer l’ère ➔</button>`;
+  document.querySelectorAll(".tab-btn").forEach(tb => {
+    tb.classList.toggle("on", tb.dataset.cat === activeCat);
+    tb.onclick = () => { activeCat = tb.dataset.cat; ui(); };
+  });
+
+  const filteredItems = TY.map((b, i) => ({ b, i })).filter(x => x.b[6] === activeCat);
+  let barHTML = filteredItems.map(({ b, i }) => `
+    <button class="tb ${sel === i ? "on" : ""}" data-sel="${i}">
+      <div class="tb-title"><span>${b[1]} ${b[0]}</span><span class="tb-cost">${b[2]}$</span></div>
+      <small>${b[3]}</small>
+    </button>
+  `).join("");
+
+  if (activeCat === "env") {
+    barHTML += `
+      <button class="tb tool ${sel === "info" ? "on" : ""}" data-sel="info"><div class="tb-title"><span>🔍 Santé PV</span></div><small>Voir les PV</small></button>
+      <button class="tb tool ${sel === "move" ? "on" : ""}" data-sel="move"><div class="tb-title"><span>✋ Déplacer</span></div><small>Gratuit</small></button>
+      <button class="tb tool ${sel === "rot" ? "on" : ""}" data-sel="rot"><div class="tb-title"><span>🔄 Pivoter</span></div><small>90° (Touche R)</small></button>
+      <button class="tb tool ${sel === "del" ? "on" : ""}" data-sel="del"><div class="tb-title"><span>🗑️ Démolir</span></div><small>+50% remboursement</small></button>
+    `;
+  }
+  $("bar").innerHTML = barHTML;
 
   document.querySelectorAll(".tb").forEach(b => b.onclick = () => {
     const v = b.dataset.sel;
     sel = isNaN(v) ? v : +v;
-    movingFrom = -1;
-    updateSelectionRing();
-    ui();
+    movingFrom = -1; updateSelectionRing(); ui();
   });
-  $("fin").onclick = endBuild;
 
   syncAuthHeader();
 
   const m = $("modal"), c = $("card");
-  m.classList.toggle("on", S.ph !== "b" || !!S.end);
+  m.classList.toggle("on", S.ph !== "b");
 
-  if (S.end) {
-    const w = S.end == "win";
-    c.style.borderLeftColor = w ? "#68b88a" : "#d45b43";
-    c.innerHTML = `<h2>${w ? "⚜️ Fin 1 : L’Âge d’or de la Nouvelle-France!" : "🥀 Fin 2 : La colonie s’effondre"}</h2>
-      <p>${w ? `En 1744, Québec rayonne avec <b>${S.pop} habitants</b>, des seigneuries fertiles, des forges actives et de solides alliances (${S.a}).` : S.why}</p>
-      <button class="btn" id="re">Rejouer une partie</button>`;
-    $("re").onclick = () => { S = fresh(); applySeason(); save(); ui(); };
-  } else if (S.ph == "i") {
-    c.style.borderLeftColor = "var(--or)";
-    c.innerHTML = `<h2>⚜️ Bâtisseur de Québec (1608–1744)</h2><p>${STORY}</p><button class="btn" id="go">Commencer en 1608</button>`;
+  if (S.ph === "i") {
+    c.innerHTML = `<div class="y">1608</div><h2>⚜️ Fonde ta colonie de Québec</h2><p>${STORY}</p><button class="btn" id="go">Commencer la construction</button>`;
     $("go").onclick = () => { S.ph = "b"; save(); ui(); };
-  } else if (S.ph == "e") {
-    c.style.borderLeftColor = "var(--or)";
-    const e = T[S.t];
+  } else if (S.ph === "e") {
+    const e = T[Math.min(S.t, T.length - 1)];
     c.innerHTML = `<div class="y">${e[0]}</div><h2>${e[1]}</h2><p>${e[2]}</p>` +
       e[4].map((o, i) => `<button class="ch" data-i="${i}"><b>${o[0]}</b><div class="fx">${fx(o[1])}</div></button>`).join("");
     c.querySelectorAll(".ch").forEach(b => b.onclick = () => choose(+b.dataset.i));
-  } else if (S.ph == "r") {
-    c.style.borderLeftColor = "var(--or)";
-    const e = T[S.t];
-    c.innerHTML = `<h2>${e[1]}</h2><p>${S.res}</p><div class="fact">📜 <b>Repère historique :</b> ${e[3]}</div><button class="btn" id="nx">Passer à l’ère suivante</button>`;
+  } else if (S.ph === "r") {
+    const e = T[Math.min(S.t, T.length - 1)];
+    c.innerHTML = `<h2>${e[1]}</h2><p>${S.res}</p><div class="fact">📜 <b>Repère historique :</b> ${e[3]}</div><button class="btn" id="nx">Continuer à développer la colonie ➔</button>`;
     $("nx").onclick = next;
   }
 }
 
-function chk() {
-  S.why = S.pop <= 0 ? "La population a disparu." :
-          S.v <= 0 ? "La famine a vidé les entrepôts de Québec." :
-          S.a <= 0 ? "Tes alliés autochtones t’ont abandonné." : "";
-  if (S.why) S.end = "lose";
-  return !!S.why;
-}
+$("fin").onclick = endBuild;
+$("toggle-lb").onclick = () => $("lb-drawer").classList.toggle("on");
+$("close-lb").onclick = () => $("lb-drawer").classList.remove("on");
+$("open-admin-btn").onclick = () => { renderAdminModal(); $("admin-modal").classList.add("on"); };
 
+/* ===== PROGRESSION CONTINUE (NE PERD JAMAIS LA COLONIE) ===== */
 function endBuild() {
-  if (S.ph !== "b" || S.end) return;
+  if (S.ph !== "b") return;
   if (battle.active) return toast("⚔️ Repousse d'abord l'attaque anglaise!");
-  movingFrom = -1;
-  updateSelectionRing();
+  movingFrom = -1; updateSelectionRing();
   const c = cnt();
   const income = c[0] * 3 + c[1] * 6 + c[2] * 12 + c[4] * 4 + c[5] * 6 + c[6] * 7 + c[13] * 10;
   S.l += income;
-  S.v = Math.max(0, S.v + c[3] * 6 + c[4] * 5 - Math.round(S.pop / 25));
-  S.a = cl(S.a + c[14] * 4 + c[15] * 5 - 2);
+  S.v = Math.max(5, S.v + c[3] * 6 + c[4] * 5 - Math.round(S.pop / 30));
+  S.a = cl(Math.max(10, S.a + c[14] * 4 + c[15] * 5 - 1));
   S.pop += c[0] * 3 + c[1] * 6 + c[2] * 12 + c[12] * 3 + c[13] * 8 + c[14] * 6;
-  if (!chk()) S.ph = "e";
+
+  if (S.t < T.length) {
+    S.ph = "e";
+  } else {
+    // Mode Âge d'Or continu : avance directement de saison sans réinitialiser ni bloquer
+    S.endless = true;
+    S.t++;
+    S.sn = (S.sn + 1) % SEASONS.length;
+    S.ap = 5;
+    S.l += 20;
+    applySeason();
+    toast(`⚜️ Nouveau cycle (${SEASONS[S.sn].name}) : +${income + 20}$ de revenus! Ta colonie continue de grandir.`);
+  }
   save(); ui();
 }
 
 function choose(i) {
   const o = T[S.t][4][i], f = o[1].slice();
-  S.pop = Math.max(0, S.pop + f[0]);
-  S.v = Math.max(0, S.v + f[1]);
+  S.pop = Math.max(10, S.pop + f[0]);
+  S.v = Math.max(5, S.v + f[1]);
   S.l = Math.max(0, S.l + f[2]);
-  S.a = cl(S.a + f[3]);
+  S.a = cl(Math.max(10, S.a + f[3]));
   S.res = o[2] + "<div class='fx'>" + fx(f) + "</div>";
   S.ph = "r";
-  if (chk()) S.res = "";
   save(); ui();
 }
 
@@ -1873,18 +1647,15 @@ function next() {
   S.t++;
   S.sn = (S.sn + 1) % SEASONS.length;
   applySeason();
-  if (S.t >= T.length) {
-    if (S.pop >= 250 && S.a >= 30 && S.v >= 10) S.end = "win";
-    else {
-      S.end = "lose";
-      S.why = S.pop < 250 ? "La population est trop faible (moins de 250 habitants)." : "Tes alliances ou tes vivres sont trop bas.";
-    }
+  if (S.t >= T.length && !S.endless) {
+    S.endless = true;
+    toast("🏆 Tu as complété les 12 ères historiques! Place au Mode Âge d'Or infini pour dominer le classement!");
   } else {
-    S.ph = "b";
-    S.ap = 4;
-    S.l += 15;
     toast("Nouvelle saison : " + SEASONS[S.sn].name);
   }
+  S.ph = "b";
+  S.ap = 5;
+  S.l += 18;
   save(); ui();
 }
 
@@ -1895,16 +1666,16 @@ function gain(m, f) {
   toast(m); save(); ui();
 }
 function egg() {
-  if (S.end || S.ph !== "b") return;
+  if (!user || S.ph !== "b") return;
   const L = [
-    ["🦫", "Un castor! +8$", [0,0,8,0]],
-    ["🌽", "Les Trois Sœurs! +6 vivres", [0,6,0,0]],
-    ["🪶", "Cadeau d’un allié! +5 alliances", [0,0,0,5]],
-    ["🍁", "Sirop d’érable! +4 partout", [4,4,4,4]]
+    ["🦫", "Un castor! +10$", [0,0,10,0]],
+    ["🌽", "Les Trois Sœurs! +8 vivres", [0,8,0,0]],
+    ["🪶", "Cadeau d’un allié! +6 alliances", [0,0,0,6]],
+    ["🍁", "Sirop d’érable! +5 partout", [5,5,5,5]]
   ];
   const e = L[Math.floor(Math.random() * 4)], b = document.createElement("button");
   b.className = "egg"; b.textContent = e[0];
-  b.style.left = 5 + Math.random() * 85 + "vw"; b.style.top = 15 + Math.random() * 70 + "vh";
+  b.style.left = 8 + Math.random() * 82 + "vw"; b.style.top = 18 + Math.random() * 62 + "vh";
   b.onclick = () => { b.remove(); gain(e[1], e[2]); };
   document.body.appendChild(b);
   setTimeout(() => b.remove(), 7000);
@@ -1914,38 +1685,51 @@ setInterval(egg, 20000);
 let lc = 0;
 $("logo").onclick = () => {
   lc++;
-  if (lc === 5) gain("⚜️ Champlain te salue : +10$!", [0,0,10,0]);
-  if (lc >= 7) { lc = 0; localAdmin = !localAdmin; admin(); toast(localAdmin ? "🛠️ Panneau Admin activé" : "Panneau Admin masqué"); }
+  if (lc === 5) gain("⚜️ Champlain te salue : +12$!", [0,0,12,0]);
+  if (lc >= 7) { lc = 0; localAdmin = !localAdmin; syncAuthHeader(); toast(localAdmin ? "🛠️ Bouton Admin activé" : "Bouton Admin masqué"); }
 };
 
-/* ===== CONNEXION GOOGLE PERSISTANTE & ÉVÉNEMENT GLOBAL FIRESTORE ===== */
+/* ===== CONNEXION GOOGLE OBLIGATOIRE ===== */
 function formatAuthError(err) {
   if (!err || !err.code) return "Erreur de connexion Google.";
-  if (err.code === "auth/unauthorized-domain") {
-    return `Domaine non autorisé (${location.hostname}) : ajoute-le dans Firebase > Authentication > Paramètres > Domaines autorisés.`;
-  }
-  if (err.code === "auth/operation-not-allowed") {
-    return "Active Google dans Firebase > Authentication > Méthode de connexion.";
-  }
-  if (err.code === "auth/popup-blocked") {
-    return "Popup bloquée : autorise les popups pour ce site dans Chrome.";
-  }
-  if (err.code === "auth/popup-closed-by-user") {
-    return "Fenêtre de connexion fermée avant la fin.";
-  }
-  return `Erreur Google (${err.code}) : ${err.message}`;
+  if (err.code === "auth/unauthorized-domain") return `Domaine non autorisé (${location.hostname}) : ajoute-le dans Firebase Authentication > Domaines autorisés.`;
+  if (err.code === "auth/popup-blocked") return "Popup bloquée : autorise les popups dans ton navigateur.";
+  if (err.code === "auth/popup-closed-by-user") return "Fenêtre fermée avant la fin de la connexion.";
+  return `Erreur (${err.code}) : ${err.message}`;
 }
+
+async function doGoogleLogin() {
+  if (!auth) return toast("Firebase Auth non initialisé.");
+  $("gate-status").textContent = "Connexion en cours...";
+  try {
+    await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+    const provider = new firebase.auth.GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: "select_account" });
+    const res = await auth.signInWithPopup(provider);
+    if (res && res.user) await handleSignedInUser(res.user, true);
+  } catch (err) {
+    console.error("Connexion Google:", err);
+    const msg = formatAuthError(err);
+    $("gate-status").textContent = msg;
+    toast(msg);
+  }
+}
+
+$("gate-login-btn").onclick = doGoogleLogin;
+$("logout-btn").onclick = async () => {
+  if (!auth) return;
+  await auth.signOut();
+  user = null;
+  syncAuthHeader();
+  toast("Déconnecté.");
+};
 
 async function handleSignedInUser(u, showToast = true) {
   user = u || null;
   syncAuthHeader();
-  admin();
-  if (!u) {
-    ui();
-    return;
-  }
+  if (!u) { ui(); return; }
   const info = getUserInfo(u);
-  if (showToast) toast(`Connecté : ${info.name}`);
+  if (showToast) toast(`Bienvenue ${info.name}!`);
   try {
     const d = await db.collection("saves3d").doc(u.uid).get();
     if (d.exists) {
@@ -1955,168 +1739,228 @@ async function handleSignedInUser(u, showToast = true) {
       save();
     }
   } catch (e) {
-    console.warn("Lecture sauvegarde cloud:", e.code, e.message);
+    console.warn("Lecture sauvegarde cloud:", e.code);
   }
   syncAuthHeader();
-  admin();
   ui();
 }
 
-$("login").onclick = async () => {
-  if (!auth) return toast("Firebase Auth non initialisé.");
-  if (user || auth.currentUser) {
-    await auth.signOut();
-    user = null;
-    syncAuthHeader();
-    admin();
-    ui();
-    return toast("Déconnecté.");
-  }
-  try {
-    await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
-    const provider = new firebase.auth.GoogleAuthProvider();
-    provider.setCustomParameters({ prompt: "select_account" });
-    const res = await auth.signInWithPopup(provider);
-    if (res && res.user) {
-      await handleSignedInUser(res.user, true);
-    }
-  } catch (err) {
-    console.error("Connexion Google:", err);
-    toast(formatAuthError(err));
-  }
-};
-
 if (auth) {
-  auth.getRedirectResult().then(res => {
-    if (res && res.user) handleSignedInUser(res.user, true);
-  }).catch(console.warn);
-
-  auth.onAuthStateChanged(u => {
-    handleSignedInUser(u, !!u);
-  });
+  auth.onAuthStateChanged(u => handleSignedInUser(u, !!u));
 }
 
-// Écouteur temps réel pour l'événement déclenché par l'Admin à tous les joueurs connectés
-let firstGlobalSnap = true;
+/* ===== CLASSEMENT EN TEMPS RÉEL (FIRESTORE) ===== */
+function renderLeaderboard(players) {
+  allPlayersCache = players;
+  const listEl = $("lb-list");
+  if (!players.length) {
+    listEl.innerHTML = `<div style="color:var(--mut);font-size:.82rem">Aucune colonie enregistrée pour le moment.</div>`;
+    return;
+  }
+  const activeU = user || (auth && auth.currentUser);
+  const myUid = activeU ? activeU.uid : "";
+
+  listEl.innerHTML = players.slice(0, 20).map((p, idx) => {
+    const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `#${idx + 1}`;
+    const isMe = p.uid === myUid;
+    const pts = p.score || computeColonyScore(p);
+    return `
+      <div class="lb-item ${isMe ? "me" : ""}">
+        <div class="lb-rank">${medal}</div>
+        <div class="lb-name">
+          ${p.name || "Colon"} ${isMe ? "(Toi)" : ""}
+          <span class="lb-sub">👥 ${p.pop || 0} hab. · 🏛️ ${p.buildingsCount || 0} bât. · 💰 ${p.l || 0}$</span>
+        </div>
+        <div class="lb-pts">${pts.toLocaleString("fr-CA")} pts</div>
+      </div>
+    `;
+  }).join("");
+
+  // Mettre à jour la liste déroulante dans la console admin si ouverte
+  const targetSel = $("adm-target");
+  if (targetSel) {
+    const prev = targetSel.value;
+    targetSel.innerHTML = `<option value="ALL">🌍 Tous les joueurs connectés</option>` +
+      players.map(p => `<option value="${p.uid}">${p.name || p.email} (${p.email || p.uid.slice(0,6)})</option>`).join("");
+    if (prev) targetSel.value = prev;
+  }
+}
+
 if (db) {
+  // Écoute en direct du classement
+  db.collection("saves3d").onSnapshot(snap => {
+    const arr = [];
+    snap.forEach(doc => {
+      const d = doc.data();
+      d.uid = doc.id;
+      d.score = computeColonyScore(d);
+      arr.push(d);
+    });
+    arr.sort((a, b) => b.score - a.score);
+    renderLeaderboard(arr);
+  }, err => console.warn("Classement:", err.code));
+
+  // Écouteur d'attaque globale
+  let firstGlobalSnap = true;
   db.collection("globalEvents").doc("englishAttack").onSnapshot(doc => {
     if (!doc.exists) { firstGlobalSnap = false; return; }
     const data = doc.data();
     if (!data || !data.eventId) { firstGlobalSnap = false; return; }
-
-    const isFreshEvent = !data.timestamp || (Date.now() - data.timestamp < 90000);
-    if (firstGlobalSnap && !isFreshEvent) {
-      firstGlobalSnap = false;
-      S.lastGlobalEventId = data.eventId;
-      save();
-      return;
-    }
+    const isFresh = !data.timestamp || (Date.now() - data.timestamp < 90000);
+    if (firstGlobalSnap && !isFresh) { firstGlobalSnap = false; S.lastGlobalEventId = data.eventId; save(); return; }
     firstGlobalSnap = false;
-
     if (data.eventId !== S.lastGlobalEventId) {
-      S.lastGlobalEventId = data.eventId;
-      save();
-      toast("📢 L'administrateur a déclenché une attaque anglaise pour tous les joueurs connectés!");
+      S.lastGlobalEventId = data.eventId; save();
+      toast("📢 L'administrateur a déclenché une attaque anglaise globale!");
       startEnglishBattle(true);
     }
-  }, err => console.warn("Listener globalEvents:", err.code, err.message));
+  });
+
+  // Écouteur des cadeaux envoyés par l'Admin
+  let firstGiftSnap = true;
+  db.collection("globalEvents").doc("adminGift").onSnapshot(doc => {
+    if (!doc.exists) { firstGiftSnap = false; return; }
+    const g = doc.data();
+    if (!g || !g.giftId) { firstGiftSnap = false; return; }
+    const isFresh = !g.timestamp || (Date.now() - g.timestamp < 90000);
+    if (firstGiftSnap && !isFresh) { firstGiftSnap = false; S.lastGiftId = g.giftId; save(); return; }
+    firstGiftSnap = false;
+
+    const activeU = user || (auth && auth.currentUser);
+    if (!activeU || g.giftId === S.lastGiftId) return;
+    if (g.targetUid === "ALL" || g.targetUid === activeU.uid) {
+      S.lastGiftId = g.giftId;
+      const amt = Number(g.amount) || 0;
+      const labels = { l: "livres ($)", v: "vivres", pop: "habitants", a: "alliances", ap: "actions", warships: "navires de guerre" };
+      if (g.resource === "a") S.a = cl(S.a + amt);
+      else if (g.resource === "warships") { S.warships += amt; syncPlayerFleetVisuals(); }
+      else if (S[g.resource] !== undefined) S[g.resource] += amt;
+      save(); ui();
+      toast(`🎁 Cadeau de l'Admin : +${amt} ${labels[g.resource] || g.resource}!`);
+    }
+  });
 }
 
-/* ===== PANNEAU ADMIN ===== */
-function admin() {
-  const a = $("admin");
+/* ===== PANNEAU ADMIN AVEC DON DE RESSOURCES ===== */
+function renderAdminModal() {
   const activeU = user || (auth && auth.currentUser);
-  const isAllowed = isUserAdmin(activeU) || localAdmin;
-  if (!isAllowed) {
-    a.hidden = true;
-    return;
-  }
   const info = getUserInfo(activeU);
-  const adminLabel = info && info.email ? info.email : ADMINS[0];
-  a.hidden = false;
-  if (a.dataset.r === adminLabel) return;
-  a.dataset.r = adminLabel;
-  a.innerHTML = `
-    <h3>🛠️ Console Admin — Bienvenue Joshua (${adminLabel})</h3>
-    <div class="adm-row">
-      <button class="adm-btn" onclick="run('/give l 100')">💰 +100 $</button>
-      <button class="adm-btn" onclick="run('/give v 50')">🌾 +50 Vivres</button>
-      <button class="adm-btn" onclick="run('/give pop 50')">👥 +50 Pop.</button>
-      <button class="adm-btn" onclick="run('/give a 25')">🪶 +25 Alliances</button>
-      <button class="adm-btn" onclick="run('/give ap 10')">⚡ +10 Actions</button>
-      <button class="adm-btn" onclick="run('/all 250')">✨ Tout à 250</button>
+  const adminEmail = info ? info.email : ADMINS[0];
+
+  const playerOptions = `<option value="ALL">🌍 Tous les joueurs connectés</option>` +
+    allPlayersCache.map(p => `<option value="${p.uid}">${p.name || p.email} (${p.score || 0} pts)</option>`).join("");
+
+  $("admin-content").innerHTML = `
+    <h3>
+      <span>🛠️ Console Admin (${adminEmail})</span>
+      <button class="lb-close" onclick="document.getElementById('admin-modal').classList.remove('on')">✕</button>
+    </h3>
+
+    <div class="adm-section">
+      <h4>🎁 Donner des ressources à un joueur ou à tous</h4>
+      <div class="adm-row" style="margin-bottom:8px">
+        <select id="adm-target" class="adm-select">${playerOptions}</select>
+        <select id="adm-res" class="adm-input">
+          <option value="l">💰 Argent ($)</option>
+          <option value="v">🌾 Vivres</option>
+          <option value="pop">👥 Population</option>
+          <option value="a">🪶 Alliances</option>
+          <option value="ap">⚡ Actions</option>
+          <option value="warships">⛵ Navires</option>
+        </select>
+        <input id="adm-amt" class="adm-input" type="number" value="100" style="width:90px">
+        <button class="adm-btn gold" id="adm-send-gift">Envoyer le don 🎁</button>
+      </div>
     </div>
-    <div class="adm-row">
-      <button class="adm-btn" onclick="run('/season 0')">🌸 Printemps</button>
-      <button class="adm-btn" onclick="run('/season 1')">☀️ Été</button>
-      <button class="adm-btn" onclick="run('/season 2')">🍁 Automne</button>
-      <button class="adm-btn" onclick="run('/season 3')">❄️ Hiver (gèle l'eau)</button>
-      <button class="adm-btn" onclick="run('/attack')">⚔️ Attaque (Moi)</button>
-      <button class="adm-btn" style="background:#7a1f1f;border-color:#ff8a75;font-weight:700" onclick="run('/eventall')">🌍 Déclencher l'event à TOUS les connectés</button>
-      <button class="adm-btn" onclick="run('/reset')">🔄 Reset</button>
+
+    <div class="adm-section">
+      <h4>⚡ Actions rapides pour ma colonie</h4>
+      <div class="adm-row">
+        <button class="adm-btn" onclick="run('/give l 100')">💰 +100 $</button>
+        <button class="adm-btn" onclick="run('/give v 50')">🌾 +50 Vivres</button>
+        <button class="adm-btn" onclick="run('/give pop 50')">👥 +50 Pop.</button>
+        <button class="adm-btn" onclick="run('/give a 25')">🪶 +25 Alliances</button>
+        <button class="adm-btn" onclick="run('/give ap 10')">⚡ +10 Actions</button>
+        <button class="adm-btn" onclick="run('/all 300')">✨ Tout à 300</button>
+      </div>
     </div>
-    <div class="adm-help">
-      <b>Commandes :</b> <code>/eventall</code> déclenche l'attaque anglaise à tous les joueurs connectés · <code>/attack</code> lance l'attaque chez toi · <code>/give l 100</code> · <code>/season 3</code> (hiver).
+
+    <div class="adm-section">
+      <h4>🌍 Météo & Événements mondiaux</h4>
+      <div class="adm-row">
+        <button class="adm-btn" onclick="run('/season 0')">🌸 Printemps</button>
+        <button class="adm-btn" onclick="run('/season 1')">☀️ Été</button>
+        <button class="adm-btn" onclick="run('/season 2')">🍁 Automne</button>
+        <button class="adm-btn" onclick="run('/season 3')">❄️ Hiver</button>
+        <button class="adm-btn" onclick="run('/attack')">⚔️ Attaque (Moi)</button>
+        <button class="adm-btn" style="background:#7a1f1f;border-color:#ff8a75" onclick="run('/eventall')">🚨 Attaque globale (TOUS)</button>
+      </div>
     </div>
-    <input id="cmd" placeholder="Écris une commande ici (ex: /eventall ou /give l 200)...">
-    <pre id="out">Prêt.</pre>`;
-  $("cmd").onkeydown = e => { if (e.key == "Enter") { run($("cmd").value.trim()); $("cmd").value = ""; } };
+
+    <pre id="admin-out">Prêt.</pre>
+  `;
+
+  $("adm-send-gift").onclick = async () => {
+    const targetUid = $("adm-target").value;
+    const resource = $("adm-res").value;
+    const amount = Number($("adm-amt").value) || 0;
+    const out = $("admin-out");
+    if (!db || !activeU) { out.textContent = "❌ Connecte-toi d'abord avec Google."; return; }
+    try {
+      const giftId = "gift_" + Date.now() + "_" + Math.floor(Math.random() * 9999);
+      await db.collection("globalEvents").doc("adminGift").set({
+        giftId,
+        targetUid,
+        resource,
+        amount,
+        from: adminEmail,
+        timestamp: Date.now()
+      });
+      out.textContent = `✅ Don de +${amount} (${resource}) envoyé à ${targetUid === "ALL" ? "TOUS les joueurs" : "ce joueur"}!`;
+    } catch (e) {
+      out.textContent = "❌ Erreur Firestore : " + e.message;
+    }
+  };
 }
 
 async function run(s) {
-  const o = $("out"), [c, ...a] = s.split(/\s+/);
+  const o = $("admin-out"), [c, ...a] = s.split(/\s+/);
   const names = { pop: "Population", v: "Vivres", l: "Argent ($)", a: "Alliances", ap: "Actions" };
   const activeU = user || (auth && auth.currentUser);
   try {
-    if (c == "/give" && names[a[0]]) {
+    if (c === "/give" && names[a[0]]) {
       const val = +a[1] || 0;
       S[a[0]] = a[0] === "a" ? cl(S[a[0]] + val) : Math.max(0, S[a[0]] + val);
-      o.textContent = `✅ +${val} ${names[a[0]]} ajouté!`;
-    } else if (c == "/all") {
+      if (o) o.textContent = `✅ +${val} ${names[a[0]]} ajouté!`;
+    } else if (c === "/all") {
       const val = Math.max(0, +a[0] || 100);
       S.pop = val; S.v = val; S.l = val; S.a = cl(val); S.ap = 20;
-      o.textContent = `✅ Tout mis à ${val}!`;
-    } else if (c == "/attack") {
+      if (o) o.textContent = `✅ Ressources mises à ${val}!`;
+    } else if (c === "/attack") {
+      $("admin-modal").classList.remove("on");
       startEnglishBattle(true);
-      o.textContent = "✅ Attaque anglaise déclenchée localement!";
       return;
-    } else if (c == "/eventall") {
+    } else if (c === "/eventall") {
       const eventId = "evt_" + Date.now() + "_" + Math.floor(Math.random() * 9999);
       S.lastGlobalEventId = eventId;
+      $("admin-modal").classList.remove("on");
       startEnglishBattle(true);
-      if (db) {
-        if (!activeU) {
-          o.textContent = "⚠️ Attaque lancée chez toi, mais connecte-toi avec Google (Connexion Google en haut à droite) pour diffuser aux autres joueurs!";
-          save(); ui();
-          return;
-        }
+      if (db && activeU) {
         const info = getUserInfo(activeU);
         await db.collection("globalEvents").doc("englishAttack").set({
-          eventId,
-          triggeredBy: info.email || ADMINS[0],
-          timestamp: Date.now()
+          eventId, triggeredBy: info.email || ADMINS[0], timestamp: Date.now()
         });
-        o.textContent = "🌍 Événement envoyé à TOUS les joueurs connectés (Firestore) + déclenché chez toi!";
-      } else {
-        o.textContent = "⚠️ Firestore non initialisé : événement déclenché localement.";
       }
       save(); ui();
       return;
-    } else if (c == "/season") {
+    } else if (c === "/season") {
       S.sn = Math.max(0, Math.min(3, +a[0] || 0));
       applySeason();
-      o.textContent = `✅ Saison changée : ${SEASONS[S.sn].name}`;
-    } else if (c == "/reset") {
-      S = fresh(); S.ph = "b"; applySeason();
-      o.textContent = "✅ Partie réinitialisée.";
-    } else { o.textContent = "❌ Commande inconnue."; return; }
+      if (o) o.textContent = `✅ Saison : ${SEASONS[S.sn].name}`;
+    }
     save(); ui();
   } catch (e) {
-    if (e.code === "permission-denied") {
-      o.textContent = "❌ Permission refusée par Firestore : vérifie l'onglet Rules dans Firestore Database.";
-    } else {
-      o.textContent = "Erreur : " + e.message;
-    }
+    if (o) o.textContent = "❌ Erreur : " + e.message;
   }
 }
 
