@@ -23,6 +23,7 @@
   --bl:#4ea8de;
 }
 *{box-sizing:border-box}
+[hidden]{display:none !important}
 body{
   margin:0;
   background:var(--bg);
@@ -398,7 +399,7 @@ const firebaseConfig = {
   appId: "1:336463564811:web:bc7db20b88c426476bb70e",
   measurementId: "G-FF9MEWP8GX"
 };
-const ADMINS = ["asselinj24@emm.qc.ca", "josh.asselin15@gmail.com"];
+const ADMINS = ["asselinj24@emm.qc.ca", "royj24@emm.qc.ca"];
 const KEY = "nf3d_save_v14";
 
 /* ===== SAISONS ===== */
@@ -497,7 +498,7 @@ const fresh = () => ({
   lastGiftId: ""
 });
 let S = fresh(), sel = 1, activeCat = "eco", buildRot = 0, movingFrom = -1;
-let db = null, auth = null, user = null, localAdmin = false;
+let db = null, auth = null, user = null;
 let allPlayersCache = [];
 const $ = i => document.getElementById(i), cl = n => Math.max(0, Math.min(100, n));
 
@@ -1496,7 +1497,7 @@ const fx = f => ["pop.", "vivres", "argent ($)", "alliances"].map((n, i) => f[i]
 function syncAuthHeader() {
   const activeU = user || (auth && auth.currentUser);
   const info = getUserInfo(activeU);
-  const gate = $("auth-gate"), av = $("avatar");
+  const gate = $("auth-gate"), av = $("avatar"), admBtn = $("open-admin-btn");
   if (info) {
     gate.classList.add("hidden");
     $("mode").textContent = info.name;
@@ -1507,12 +1508,14 @@ function syncAuthHeader() {
     $("mode").textContent = "Non connecté";
     av.style.display = "none";
   }
-  $("open-admin-btn").hidden = !(isUserAdmin(activeU) || localAdmin);
+  const canAdmin = isUserAdmin(activeU);
+  admBtn.hidden = !canAdmin;
+  admBtn.style.display = canAdmin ? "flex" : "none";
+  if (!canAdmin) $("admin-modal").classList.remove("on");
 }
 
 function ui() {
   const shipCap = getShipCapacity();
-  const cannonDmg = getCannonDamage();
   const score = computeColonyScore(S);
 
   $("stats").innerHTML = [
@@ -1603,7 +1606,12 @@ function ui() {
 $("fin").onclick = endBuild;
 $("toggle-lb").onclick = () => $("lb-drawer").classList.toggle("on");
 $("close-lb").onclick = () => $("lb-drawer").classList.remove("on");
-$("open-admin-btn").onclick = () => { renderAdminModal(); $("admin-modal").classList.add("on"); };
+$("open-admin-btn").onclick = () => {
+  const activeU = user || (auth && auth.currentUser);
+  if (!isUserAdmin(activeU)) return toast("⛔ Accès réservé aux administrateurs.");
+  renderAdminModal();
+  $("admin-modal").classList.add("on");
+};
 
 /* ===== PROGRESSION CONTINUE (NE PERD JAMAIS LA COLONIE) ===== */
 function endBuild() {
@@ -1620,7 +1628,6 @@ function endBuild() {
   if (S.t < T.length) {
     S.ph = "e";
   } else {
-    // Mode Âge d'Or continu : avance directement de saison sans réinitialiser ni bloquer
     S.endless = true;
     S.t++;
     S.sn = (S.sn + 1) % SEASONS.length;
@@ -1685,8 +1692,10 @@ setInterval(egg, 20000);
 let lc = 0;
 $("logo").onclick = () => {
   lc++;
-  if (lc === 5) gain("⚜️ Champlain te salue : +12$!", [0,0,12,0]);
-  if (lc >= 7) { lc = 0; localAdmin = !localAdmin; syncAuthHeader(); toast(localAdmin ? "🛠️ Bouton Admin activé" : "Bouton Admin masqué"); }
+  if (lc === 5) {
+    lc = 0;
+    gain("⚜️ Champlain te salue : +12$!", [0,0,12,0]);
+  }
 };
 
 /* ===== CONNEXION GOOGLE OBLIGATOIRE ===== */
@@ -1776,7 +1785,6 @@ function renderLeaderboard(players) {
     `;
   }).join("");
 
-  // Mettre à jour la liste déroulante dans la console admin si ouverte
   const targetSel = $("adm-target");
   if (targetSel) {
     const prev = targetSel.value;
@@ -1787,7 +1795,6 @@ function renderLeaderboard(players) {
 }
 
 if (db) {
-  // Écoute en direct du classement
   db.collection("saves3d").onSnapshot(snap => {
     const arr = [];
     snap.forEach(doc => {
@@ -1800,7 +1807,6 @@ if (db) {
     renderLeaderboard(arr);
   }, err => console.warn("Classement:", err.code));
 
-  // Écouteur d'attaque globale
   let firstGlobalSnap = true;
   db.collection("globalEvents").doc("englishAttack").onSnapshot(doc => {
     if (!doc.exists) { firstGlobalSnap = false; return; }
@@ -1816,7 +1822,6 @@ if (db) {
     }
   });
 
-  // Écouteur des cadeaux envoyés par l'Admin
   let firstGiftSnap = true;
   db.collection("globalEvents").doc("adminGift").onSnapshot(doc => {
     if (!doc.exists) { firstGiftSnap = false; return; }
@@ -1844,6 +1849,7 @@ if (db) {
 /* ===== PANNEAU ADMIN AVEC DON DE RESSOURCES ===== */
 function renderAdminModal() {
   const activeU = user || (auth && auth.currentUser);
+  if (!isUserAdmin(activeU)) return;
   const info = getUserInfo(activeU);
   const adminEmail = info ? info.email : ADMINS[0];
 
@@ -1901,6 +1907,7 @@ function renderAdminModal() {
   `;
 
   $("adm-send-gift").onclick = async () => {
+    if (!isUserAdmin(activeU)) return;
     const targetUid = $("adm-target").value;
     const resource = $("adm-res").value;
     const amount = Number($("adm-amt").value) || 0;
@@ -1924,9 +1931,10 @@ function renderAdminModal() {
 }
 
 async function run(s) {
+  const activeU = user || (auth && auth.currentUser);
+  if (!isUserAdmin(activeU)) return toast("⛔ Accès refusé.");
   const o = $("admin-out"), [c, ...a] = s.split(/\s+/);
   const names = { pop: "Population", v: "Vivres", l: "Argent ($)", a: "Alliances", ap: "Actions" };
-  const activeU = user || (auth && auth.currentUser);
   try {
     if (c === "/give" && names[a[0]]) {
       const val = +a[1] || 0;
