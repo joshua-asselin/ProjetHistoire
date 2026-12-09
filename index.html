@@ -356,6 +356,7 @@ button:active{transform:scale(.96)}
 #vignette{position:fixed;inset:0;pointer-events:none;z-index:2;box-shadow:inset 0 0 180px rgba(5,12,19,.45)}
 #fpv-prompt{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);z-index:16;display:none;background:rgba(232,193,94,.96);color:#1a1304;font-weight:800;padding:8px 16px;border-radius:12px;box-shadow:0 8px 24px #0007}
 #fpv-prompt.on{display:block}
+#c canvas{filter:saturate(1.14) contrast(1.05)}
 </style>
 </head>
 <body>
@@ -1123,7 +1124,7 @@ let cameraLookOverride = null; // { timer, x, y, z }
 
 function triggerSupplyShipwreck(itemName) {
   const sz = (Math.random() - 0.5) * 18;
-  const sx = -NX / 2 - 25;
+  const sx = -NX / 2 - 12.5;
   const ship = createTallShip(1.25, 0x5c3519, 0x2463a8);
   ship.rotation.y = -Math.PI / 2;
   ship.position.set(sx, -1.48, sz);
@@ -1845,9 +1846,93 @@ const TUFTS = 2800, tufts = new THREE.InstancedMesh(new THREE.ConeGeometry(0.035
 }
 function refreshVisuals() {
   const s = SEASONS[S.sn % 4];
-  tuftMat.color.setHex(s.leaf2); tufts.visible = !s.snow;
+  tuftMat.color.setHex(s.leaf2); tufts.visible = !s.snow; if (typeof flowers !== "undefined") { flowers.visible = !s.snow; bushMat.color.setHex(s.leaf1); }
   try { if (envRT) envRT.dispose(); envRT = pmrem.fromScene(envScene); sc.environment = envRT.texture; } catch (e) { console.warn("Env:", e); }
 }
+
+/* =====================================================================
+   13b. GRAPHISMES AVANCÉS : jour/nuit, étoiles, lune, eau animée, fleurs
+   (touche N : activer / arrêter le cycle jour-nuit)
+   ===================================================================== */
+// --- Eau : relief de vagues animé (normal map procédurale) ---
+{
+  const c = document.createElement("canvas"); c.width = c.height = 256;
+  const x = c.getContext("2d"), im = x.createImageData(256, 256), K = Math.PI * 2 / 256;
+  const h = (i, j) => Math.sin(4 * K * i + Math.sin(2 * K * j) * 2) + 0.8 * Math.sin(6 * K * j + K * i) + 0.6 * Math.sin(3 * K * (i + j)) + 0.4 * Math.sin(11 * K * i - 7 * K * j);
+  for (let j = 0; j < 256; j++) for (let i = 0; i < 256; i++) {
+    const nx = (h(i - 1, j) - h(i + 1, j)) * 0.9, ny = (h(i, j - 1) - h(i, j + 1)) * 0.9, l = Math.hypot(nx, ny, 1), o = (j * 256 + i) * 4;
+    im.data[o] = (nx / l * 0.5 + 0.5) * 255; im.data[o + 1] = (ny / l * 0.5 + 0.5) * 255; im.data[o + 2] = (1 / l * 0.5 + 0.5) * 255; im.data[o + 3] = 255;
+  }
+  x.putImageData(im, 0, 0);
+  const wt = new THREE.CanvasTexture(c); wt.wrapS = wt.wrapT = THREE.RepeatWrapping; wt.repeat.set(26, 11); wt.anisotropy = maxAniso;
+  waterMat.normalMap = wt; waterMat.normalScale.set(0.5, 0.5); waterMat.needsUpdate = true;
+}
+
+// --- Fleurs et buissons ---
+function scatter(geo, material, count, fn) {
+  const m = new THREE.InstancedMesh(geo, material, count), d = new THREE.Object3D();
+  for (let i = 0; i < count; i++) { fn(d, i, m); d.updateMatrix(); m.setMatrixAt(i, d.matrix); }
+  sc.add(m); return m;
+}
+const FCOL = [0xffffff, 0xf4d03f, 0xe05a8a, 0x9b6bd6, 0xff8a3d], tmpC = new THREE.Color();
+const flowers = scatter(new THREE.SphereGeometry(0.04, 5, 4), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.7 }), 900, (d, i, m) => {
+  d.position.set(i % 2 ? 8.2 + Math.random() * 12 : (Math.random() - 0.5) * (NX - 0.4), 0.1, (Math.random() - 0.5) * (NZ - 1));
+  d.rotation.set(0, 0, 0); d.scale.setScalar(0.8 + Math.random() * 0.8); m.setColorAt(i, tmpC.setHex(FCOL[i % FCOL.length]));
+});
+const bushMat = new THREE.MeshStandardMaterial({ color: 0x3b873e, roughness: 0.95 });
+const bushes = scatter(new THREE.DodecahedronGeometry(0.2, 1), bushMat, 110, (d) => {
+  d.position.set(8.4 + Math.random() * 12, 0.12, (Math.random() - 0.5) * (NZ - 2));
+  d.rotation.set(0, Math.random() * 6, 0); d.scale.set(1 + Math.random() * 0.8, 0.7 + Math.random() * 0.4, 1 + Math.random() * 0.8);
+});
+bushes.castShadow = true;
+
+// --- Ciel nocturne : étoiles, lune, halo du soleil, lanternes du quai ---
+const starPos = new Float32Array(900 * 3);
+for (let i = 0; i < 900; i++) {
+  const a = Math.random() * 6.283, y = 0.05 + Math.random() * 0.95, r = Math.sqrt(1 - y * y);
+  starPos.set([Math.cos(a) * r * 235, y * 235, Math.sin(a) * r * 235], i * 3);
+}
+const starGeo = new THREE.BufferGeometry(); starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
+const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 1.7, sizeAttenuation: false, transparent: true, opacity: 0, fog: false, depthWrite: false }));
+sc.add(stars);
+const moon = new THREE.Mesh(new THREE.SphereGeometry(3, 20, 20), new THREE.MeshBasicMaterial({ color: 0xe4ecff, fog: false }));
+sc.add(moon);
+const glowC = document.createElement("canvas"); glowC.width = glowC.height = 128;
+{ const g = glowC.getContext("2d"), gr2 = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr2.addColorStop(0, "rgba(255,240,200,.9)"); gr2.addColorStop(0.3, "rgba(255,210,140,.28)"); gr2.addColorStop(1, "rgba(255,200,120,0)"); g.fillStyle = gr2; g.fillRect(0, 0, 128, 128); }
+const sunGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(glowC), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false }));
+sunGlow.scale.set(60, 60, 1); sc.add(sunGlow);
+const lampLights = [[-14.05, -1], [-15.05, 3], [-14.05, 7]].map(p => { const l = new THREE.PointLight(0xffb347, 0, 7, 2); l.position.set(p[0], -0.6, p[1]); sc.add(l); return l; });
+
+const NIGHT = { on: true, t: 90 }, NT = new THREE.Color(0x050a1c), NB = new THREE.Color(0x1b2a4a), NF = new THREE.Color(0x0e1830), DUSK = new THREE.Color(0xff9a55), MOONC = new THREE.Color(0x8fb0ff);
+addEventListener("keydown", e => {
+  if (e.key.toLowerCase() !== "n") return;
+  NIGHT.on = !NIGHT.on; if (!NIGHT.on) NIGHT.t = 90;
+  toast(NIGHT.on ? "🌙 Cycle jour/nuit activé" : "☀️ Cycle jour/nuit arrêté (plein jour)");
+});
+let dnLast = performance.now();
+(function dayNight(now) {
+  requestAnimationFrame(dayNight);
+  const dt = Math.min(0.1, (now - dnLast) / 1000); dnLast = now;
+  if (NIGHT.on) NIGHT.t += dt;
+  const s = SEASONS[S.sn % 4], ph = (NIGHT.t / 360) % 1, ang = ph * Math.PI * 2, elev = Math.sin(ang), co = Math.cos(ang);
+  const n = THREE.MathUtils.smoothstep(-elev, -0.05, 0.3), w = Math.max(0, 1 - Math.abs(elev) / 0.25) * (1 - n * 0.5);
+  skyUniforms.topColor.value.setHex(s.skyTop).lerp(NT, n);
+  skyUniforms.bottomColor.value.setHex(s.skyBot).lerp(NB, n).lerp(DUSK, w * 0.55);
+  sc.fog.color.setHex(s.fog).lerp(NF, n).lerp(DUSK, w * 0.35);
+  sunSphere.position.set(70 * co, 82 * elev, 52); sunHalo.position.copy(sunSphere.position); sunGlow.position.copy(sunSphere.position);
+  sunSphere.visible = sunHalo.visible = sunGlow.visible = elev > -0.08; sunGlow.material.opacity = 1 - n;
+  moon.position.set(-70 * co, -82 * elev, -40); moon.visible = elev < 0.05;
+  const up = n < 0.5, lx = up ? sunSphere.position.x : moon.position.x, ly = up ? sunSphere.position.y : moon.position.y, lz = up ? 52 : -40;
+  dl.position.set(lx * 0.5, Math.max(8, ly * 0.55), lz * 0.5);
+  dl.color.setHex(s.sun).lerp(DUSK, w * 0.6).lerp(MOONC, n);
+  dl.intensity = s.sunInt * (1 - n) + 0.3 * n;
+  hemiLight.intensity = 0.62 * (1 - 0.6 * n); fillLight.intensity = 0.38 * (1 - n * 0.7);
+  R.toneMappingExposure = 1.06 - 0.5 * n;
+  stars.material.opacity = n; stars.visible = n > 0.02;
+  winGlowMat.emissiveIntensity = ((S.sn % 4) >= 2 ? 0.85 : 0.4) + n * 1.3;
+  lampLights.forEach(l => { l.intensity = n * 2.2; });
+  const t = now / 1000; waterMat.normalMap.offset.set(t * 0.012, t * 0.007);
+})(performance.now());
 
 /* ===== 14. BOUCLE 3D ===== */
 let clock = 0, lastFrame = performance.now(), saveTimer = 0, popGrowTimer = 0, hudTimer = 0;
