@@ -9,7 +9,7 @@
 <style>
 :root{
   --bg:#07111a;
-  --glass:rgba(12,26,38,0.82);
+  --glass:rgba(12,26,38,0.84);
   --glass-solid:#0f2130;
   --card:rgba(20,41,58,0.88);
   --border:rgba(126,177,204,0.24);
@@ -134,6 +134,35 @@ button:active{transform:scale(.96)}
   border:1px solid var(--border);border-radius:10px;
   padding:5px 11px;font-size:.78rem;font-weight:600;color:var(--tx);
 }
+.tag-pill.war-timer{
+  border-color:rgba(224,90,71,0.55);
+  background:rgba(48,16,18,0.86);
+  color:#ffb4a8;
+}
+
+/* ===== PANNEAU DE QUÊTES (GAUCHE) ===== */
+#quest-panel{
+  position:fixed;top:110px;left:12px;width:270px;max-width:calc(100vw - 24px);
+  background:var(--glass);backdrop-filter:blur(12px);
+  border:1px solid var(--border-gold);border-radius:14px;padding:10px 12px;z-index:9;
+  box-shadow:0 12px 30px rgba(0,0,0,0.45);
+}
+.q-head{
+  display:flex;justify-content:space-between;align-items:center;
+  font-size:.82rem;font-weight:700;color:var(--or2);
+  cursor:pointer;
+}
+.q-list{margin-top:8px;display:flex;flex-direction:column;gap:6px;max-height:220px;overflow-y:auto}
+.q-list.collapsed{display:none}
+.q-item{
+  background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);
+  border-radius:8px;padding:6px 8px;font-size:.75rem;line-height:1.35;
+}
+.q-item.done{
+  background:rgba(76,195,138,0.14);border-color:rgba(76,195,138,0.45);color:#bfead3;
+}
+.q-title{font-weight:700;display:flex;justify-content:space-between;gap:4px}
+.q-rew{color:var(--or);font-size:.7rem;margin-top:2px}
 
 #battle-hud{
   position:fixed;top:110px;left:50%;transform:translateX(-50%);
@@ -144,10 +173,10 @@ button:active{transform:scale(.96)}
 }
 #battle-hud.on{display:flex}
 
-/* ===== CONTRÔLES CAMÉRA DROITE ===== */
+/* ===== CONTRÔLES CAMÉRA & VUE COLON DROITE ===== */
 #zoom-ctrl{
   position:fixed;right:14px;top:50%;transform:translateY(-50%);
-  display:flex;flex-direction:column;gap:7px;z-index:9;
+  display:flex;flex-direction:column;gap:7px;z-index:9;align-items:flex-end;
 }
 .zbtn{
   width:40px;height:40px;border-radius:11px;border:1px solid var(--border);
@@ -156,6 +185,29 @@ button:active{transform:scale(.96)}
   box-shadow:0 6px 16px rgba(0,0,0,0.35);
 }
 .zbtn:hover{border-color:var(--or);color:var(--or)}
+.fpv-btn{
+  padding:8px 12px;border-radius:11px;border:1px solid var(--border-gold);
+  background:var(--glass);backdrop-filter:blur(10px);color:var(--or2);
+  font-size:.78rem;font-weight:700;display:flex;align-items:center;gap:6px;
+  box-shadow:0 6px 16px rgba(0,0,0,0.35);
+}
+.fpv-btn.on{background:linear-gradient(135deg,#4cc38a,#2f9e69);color:#061a10;border:0}
+
+/* ===== HUD PREMIÈRE PERSONNE ===== */
+#fpv-hud{
+  position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:16;
+  background:var(--glass);backdrop-filter:blur(12px);
+  border:1px solid var(--vt);border-radius:14px;padding:10px 18px;
+  display:none;align-items:center;gap:14px;font-size:.84rem;
+  box-shadow:0 12px 30px rgba(0,0,0,0.6);
+}
+#fpv-hud.on{display:flex}
+#fpv-crosshair{
+  position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:10px;height:10px;border-radius:50%;
+  border:2px solid rgba(255,255,255,0.75);pointer-events:none;z-index:8;display:none;
+}
+#fpv-crosshair.on{display:block}
 
 /* ===== TIROIR CLASSEMENT EN DIRECT ===== */
 #lb-drawer{
@@ -189,6 +241,7 @@ button:active{transform:scale(.96)}
   border:1px solid var(--border);border-radius:18px;padding:10px 12px;
   box-shadow:0 16px 40px rgba(0,0,0,0.55);
 }
+#dock.hidden-fpv{display:none}
 .dock-top{
   display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
   margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,0.08);
@@ -284,11 +337,12 @@ button:active{transform:scale(.96)}
 #toast{
   position:fixed;top:72px;left:50%;transform:translateX(-50%);
   background:linear-gradient(135deg,#f2d57e,#dba93c);color:#1a1304;
-  padding:9px 18px;border-radius:12px;font-weight:700;font-size:.86rem;
+  padding:10px 20px;border-radius:12px;font-weight:700;font-size:.88rem;
   opacity:0;pointer-events:none;transition:opacity .25s;z-index:40;
   box-shadow:0 8px 24px rgba(0,0,0,0.45);max-width:90vw;text-align:center;
 }
 #toast.on{opacity:1}
+#toast.danger{background:linear-gradient(135deg,#e05a47,#b02e1d);color:#fff}
 .egg{position:fixed;font-size:2.1rem;background:none;border:0;z-index:14;filter:drop-shadow(0 4px 8px #0009);animation:bob 1.1s infinite alternate}
 @keyframes bob{from{transform:translateY(0)}to{transform:translateY(-8px)}}
 </style>
@@ -311,6 +365,7 @@ button:active{transform:scale(.96)}
 
 <!-- MONDE 3D PLEIN ÉCRAN -->
 <div id="c"></div>
+<div id="fpv-crosshair"></div>
 
 <!-- HUD SUPÉRIEUR -->
 <header id="topbar">
@@ -333,20 +388,37 @@ button:active{transform:scale(.96)}
   </div>
 </header>
 
-<!-- INDICATEURS SECONDAIRES -->
+<!-- INDICATEURS SECONDAIRES + TIMER DE GUERRE -->
 <div id="sub-hud">
   <div class="tag-pill" id="season-tag">🌸 Printemps</div>
+  <div class="tag-pill war-timer" id="war-timer-tag">⚔️ Guerre dans 10:00</div>
   <div class="tag-pill" id="hint-tag">🏗️ Maison</div>
   <div class="tag-pill">🎁 Trouvailles : <b id="eg">0</b></div>
 </div>
 
+<!-- PANNEAU DES 5 QUÊTES PAR ÈRE -->
+<aside id="quest-panel">
+  <div class="q-head" id="toggle-quests">
+    <span>📜 Quêtes de l'ère (<span id="q-prog">0/5</span>)</span>
+    <span id="q-arrow">▾</span>
+  </div>
+  <div class="q-list" id="q-list"></div>
+</aside>
+
 <div id="battle-hud"></div>
 
-<!-- CONTRÔLES ZOOM -->
+<!-- CONTRÔLES ZOOM & VUE COLON -->
 <div id="zoom-ctrl">
+  <button class="fpv-btn" id="toggle-fpv" title="Se promener comme un colon (Touche V)">🚶 Vue Colon</button>
   <button class="zbtn" id="zin" title="Agrandir (+)">+</button>
   <button class="zbtn" id="zout" title="Dégrandir (-)">−</button>
   <button class="zbtn" id="zrst" title="Recentrer" style="font-size:1rem">⟲</button>
+</div>
+
+<!-- BARRE D'AIDE PREMIÈRE PERSONNE -->
+<div id="fpv-hud">
+  <span>🚶 <b>Mode Colon (1re personne)</b> — WASD / Flèches : Marcher · Espace : Sauter · Glisser souris : Regarder</span>
+  <button class="btn" id="exit-fpv-btn" style="padding:6px 12px;font-size:.8rem">Vue Aérienne (V)</button>
 </div>
 
 <!-- CLASSEMENT EN DIRECT -->
@@ -400,7 +472,8 @@ const firebaseConfig = {
   measurementId: "G-FF9MEWP8GX"
 };
 const ADMINS = ["asselinj24@emm.qc.ca", "royj24@emm.qc.ca"];
-const KEY = "nf3d_save_v14";
+const KEY = "nf3d_save_v15";
+const WAR_INTERVAL = 420; // 7 minutes (420 secondes) entre chaque guerre
 
 /* ===== SAISONS ===== */
 const SEASONS = [
@@ -412,9 +485,9 @@ const SEASONS = [
 
 /* ===== DONNÉES : 19 types constructibles [nom, emoji, coût, effet, maxHP, hauteurBarrePV, catégorie] ===== */
 const TY = [
-  ["Petite maison",  "🛖", 5,  "+3 hab. · +3$/ère", 6, 0.85, "eco"],
-  ["Maison",         "🏠", 8,  "+6 hab. · +6$/ère", 10, 1.12, "eco"],
-  ["Grande maison",  "🏡", 14, "+12 hab. · +12$/ère", 16, 1.38, "eco"],
+  ["Petite maison",  "🛖", 5,  "+3 cap. hab. · +3$/ère", 6, 0.85, "eco"],
+  ["Maison",         "🏠", 8,  "+6 cap. hab. · +6$/ère", 10, 1.12, "eco"],
+  ["Grande maison",  "🏡", 14, "+12 cap. hab. · +12$/ère", 16, 1.38, "eco"],
   ["Ferme 1600",     "🌾", 10, "+6 vivres", 10, 0.88, "eco"],
   ["Moulin",         "🌬️", 13, "+5 vivres · +4$", 12, 1.48, "eco"],
   ["Forge",          "⚒️", 15, "+6$ · +0.5 dég. canon", 14, 1.15, "eco"],
@@ -424,9 +497,9 @@ const TY = [
   ["Palissade",      "🪵", 6,  "Muraille (5 PV)", 5, 0.95, "def"],
   ["Château milieu", "🧱", 16, "Rempart central (25 PV)", 25, 1.18, "def"],
   ["Château coin",   "🏰", 20, "Tour d'angle (30 PV)", 30, 1.82, "def"],
-  ["Fort",           "🛡️", 18, "+3 hab. · 30 PV", 30, 1.12, "def"],
-  ["Manoir seigneur","🏛️", 22, "+8 hab. · +10$/ère", 22, 1.35, "eco"],
-  ["Église",         "⛪", 20, "+6 hab. · +4 alliances", 22, 1.80, "eco"],
+  ["Fort",           "🛡️", 18, "+3 cap. hab. · 30 PV", 30, 1.12, "def"],
+  ["Manoir seigneur","🏛️", 22, "+8 cap. hab. · +10$/ère", 22, 1.35, "eco"],
+  ["Église",         "⛪", 20, "+6 cap. hab. · +4 alliances", 22, 1.80, "eco"],
   ["Campement",      "🪶", 10, "+5 alliances", 8, 1.02, "eco"],
   ["Sol brun",       "🟫", 2,  "Chemin / terre", 999, 0, "env"],
   ["Sol bleu",       "🟦", 3,  "Rivière (gèle l'hiver)", 999, 0, "env"],
@@ -466,7 +539,7 @@ ISLAND_SPECS.forEach((isl, idx) => {
 const TOTAL_TILES = TILES.length;
 
 /* ===== HISTOIRE : 12 ères ===== */
-const STORY = "Printemps 1608. Samuel de Champlain t’a confié le cap Diamant et ses 5 îles sur le Saint-Laurent. Développe la meilleure colonie possible pour dominer le classement! Même après les 12 ères historiques, ta colonie continue de grandir sans jamais tout perdre.";
+const STORY = "Printemps 1608. Samuel de Champlain t’a confié le cap Diamant et ses 5 îles sur le Saint-Laurent. Développe la meilleure colonie possible, accomplis les 5 quêtes par ère et prépare tes défenses avant l'arrivée des navires anglais !";
 const T = [
   ["1608","La fondation de Québec","Champlain fait construire l’Habitation au pied du cap Diamant. Vingt-huit hommes passeront l’hiver. Que privilégies-tu?","Québec est fondée le 3 juillet 1608. Seulement 8 des 28 hommes survivront au premier hiver à cause du scorbut.",[["Renforcer l’Habitation et les entrepôts",[8,6,-4,0],"Les murs de bois tiennent bon et les vivres sont protégés."],["Troquer avec les Innus et les Algonquins",[2,4,8,20],"Une alliance commerciale et militaire essentielle naît sur les rives du fleuve."]]],
   ["1609–1620","Les débuts difficiles et contacts autochtones","Le scorbut frappe et le froid mord. Tes alliés autochtones demandent ton appui contre les Haudenosaunee (Iroquois).","En 1609, Champlain appuie ses alliés près du lac Champlain. Les Autochtones montrent aussi aux Français comment survivre à l’hiver.",[["Soutenir tes alliés à la guerre",[-6,0,0,22],"Tes alliés te sont fidèles, mais un long conflit s’engage."],["Apprendre leurs remèdes contre le scorbut",[14,6,0,10],"L’infusion d’annedda (cèdre blanc) sauve de nombreux colons."]]],
@@ -482,6 +555,53 @@ const T = [
   ["1713–1744","L’Âge d’or de la Nouvelle-France","Trente ans de paix relative permettent un essor remarquable. Quel grand projet lances-tu?","La forteresse de Louisbourg (1719), les Forges du Saint-Maurice (1730) et le chemin du Roy (1737) marquent cet âge d’or.",[["Développer les Forges du Saint-Maurice",[40,2,10,0],"La première industrie sidérurgique du pays produit poêles, haches et canons."],["Achever le chemin du Roy",[60,10,12,0],"Québec, Trois-Rivières et Montréal sont reliées par la route; le commerce explose."]]]
 ];
 
+/* ===== SYSTÈME DE 5 QUÊTES PAR ÈRE ===== */
+function getEraQuests(eraIdx) {
+  const e = eraIdx + 1;
+  return [
+    {
+      id: "q_houses",
+      title: `Construire ${e + 1} habitation(s) (🛖/🏠/🏡)`,
+      rewText: "+12 $",
+      rew: { l: 12 },
+      check: (c) => (c[0] + c[1] + c[2]) >= (e + 1),
+      prog: (c) => `${Math.min(e + 1, c[0] + c[1] + c[2])}/${e + 1}`
+    },
+    {
+      id: "q_food",
+      title: `Avoir ${Math.min(12, Math.ceil(e / 2) + 1)} ferme(s) ou moulin(s)`,
+      rewText: "+10 vivres · +6 $",
+      rew: { v: 10, l: 6 },
+      check: (c) => (c[3] + c[4]) >= Math.min(12, Math.ceil(e / 2) + 1),
+      prog: (c) => `${Math.min(Math.min(12, Math.ceil(e / 2) + 1), c[3] + c[4])}/${Math.min(12, Math.ceil(e / 2) + 1)}`
+    },
+    {
+      id: "q_def",
+      title: `Ériger ${Math.min(10, e)} palissade(s) ou fort(s)`,
+      rewText: "+15 $",
+      rew: { l: 15 },
+      check: (c) => (c[9] + c[10] + c[11] + c[12]) >= Math.min(10, e),
+      prog: (c) => `${Math.min(Math.min(10, e), c[9] + c[10] + c[11] + c[12])}/${Math.min(10, e)}`
+    },
+    {
+      id: "q_eco",
+      title: `Bâtir ${Math.min(8, Math.ceil(e / 2))} comptoir(s) ou forge(s)`,
+      rewText: "+14 $ · +5 alliances",
+      rew: { l: 14, a: 5 },
+      check: (c) => (c[5] + c[6]) >= Math.min(8, Math.ceil(e / 2)),
+      prog: (c) => `${Math.min(Math.min(8, Math.ceil(e / 2)), c[5] + c[6])}/${Math.min(8, Math.ceil(e / 2))}`
+    },
+    {
+      id: "q_pop",
+      title: `Atteindre ${28 + e * 10} habitants`,
+      rewText: "+18 $ · +8 vivres",
+      rew: { l: 18, v: 8 },
+      check: () => S.pop >= (28 + e * 10),
+      prog: () => `${Math.min(28 + e * 10, S.pop)}/${28 + e * 10}`
+    }
+  ];
+}
+
 /* ===== ÉTAT & SAUVEGARDE ===== */
 const fresh = () => ({
   t: 0, sn: 0, ph: "i", ap: 5, pop: 28, v: 60, l: 75, a: 40,
@@ -494,6 +614,7 @@ const fresh = () => ({
   cannonLvl: 1,
   militiaLvl: 1,
   warships: 1,
+  completedQuests: [],
   lastGlobalEventId: "",
   lastGiftId: ""
 });
@@ -532,11 +653,17 @@ function computeColonyScore(data = S) {
   );
 }
 
+function getPopCapacity() {
+  const c = cnt();
+  return 32 + c[0] * 4 + c[1] * 8 + c[2] * 16 + c[12] * 4 + c[13] * 12 + c[14] * 8;
+}
+
 function migrateSave(data) {
   const base = fresh();
   Object.assign(base, data);
   delete base.end;
   delete base.why;
+  if (!Array.isArray(base.completedQuests)) base.completedQuests = [];
   const oldG = Array.isArray(data.g) ? data.g : [];
   const oldR = Array.isArray(data.rot) ? data.rot : [];
   const oldHP = Array.isArray(data.hp) ? data.hp : [];
@@ -592,12 +719,13 @@ const save = () => {
   }
 };
 
-const toast = m => {
+const toast = (m, isDanger = false) => {
   const t = $("toast");
   t.textContent = m;
+  t.classList.toggle("danger", isDanger);
   t.classList.add("on");
   clearTimeout(toast.h);
-  toast.h = setTimeout(() => t.classList.remove("on"), 3600);
+  toast.h = setTimeout(() => t.classList.remove("on"), 4200);
 };
 const cnt = () => {
   const c = Array(TY.length).fill(0);
@@ -713,7 +841,7 @@ const skyMat = new THREE.ShaderMaterial({
 });
 sc.add(new THREE.Mesh(skyGeo, skyMat));
 
-const cam = new THREE.PerspectiveCamera(42, 1, 0.2, 500);
+const cam = new THREE.PerspectiveCamera(42, 1, 0.15, 500);
 const hemiLight = new THREE.HemisphereLight(0xf2faff, 0x3b5c34, 0.92);
 sc.add(hemiLight);
 
@@ -966,6 +1094,46 @@ function syncPlayerFleetVisuals() {
   }
 }
 
+/* ===== NAUFRAGE DE NAVIRE DE RAVITAILLEMENT ===== */
+const sinkingShips = [];
+let cameraLookOverride = null; // { timer, x, y, z }
+
+function triggerSupplyShipwreck(itemName) {
+  const sz = (Math.random() - 0.5) * 18;
+  const sx = -NX / 2 - 12.5;
+  const ship = createTallShip(1.25, 0x5c3519, 0x2463a8);
+  ship.rotation.y = -Math.PI / 2;
+  ship.position.set(sx, -1.48, sz);
+
+  // Flammes et fumée sur le navire qui coule
+  const fire1 = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.85, 7), new THREE.MeshBasicMaterial({ color: 0xff5500 }));
+  fire1.position.set(0, 0.55, 0.2);
+  const fire2 = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.65, 7), new THREE.MeshBasicMaterial({ color: 0xffaa00 }));
+  fire2.position.set(0, 0.45, -0.35);
+  ship.add(fire1, fire2);
+
+  sc.add(ship);
+  sinkingShips.push({ mesh: ship, t: 0, dur: 4.2, y0: -1.48 });
+
+  // Si on est en vue aérienne, la caméra se tourne automatiquement vers le fleuve
+  if (!fpv.active) {
+    targetX = sx + 2.5;
+    targetZ = sz;
+    targetDi = 24.0;
+    th = 1.48;
+    ph = 0.92;
+  } else {
+    // En première personne, tourne la tête du colon vers le navire qui coule
+    const dx = sx - fpv.pos.x;
+    const dz = sz - fpv.pos.z;
+    fpv.yaw = Math.atan2(-dx, -dz);
+    fpv.pitch = -0.18;
+  }
+  cameraLookOverride = { timer: 3.4, x: sx, y: -1.2, z: sz };
+
+  toast(`💥 Les matériaux ne sont pas arrivés (${itemName}) : le navire a été coulé !`, true);
+}
+
 const englishFleetGroup = new THREE.Group();
 sc.add(englishFleetGroup);
 let battle = { active: false, ships: [], cannonTimer: 0, enemyFireTimer: 0, projectiles: [] };
@@ -986,7 +1154,7 @@ for (let i = 0; i < 12; i++) {
 }
 
 const villagers = [];
-for (let i = 0; i < 20; i++) {
+for (let i = 0; i < 24; i++) {
   const vg = new THREE.Group();
   const coatColor = i % 3 === 0 ? 0x2b547e : (i % 3 === 1 ? 0x8c4a27 : 0xd4c29a);
   vg.add(cyl(0.045, 0.055, 0.18, coatColor, 0, 0.11, 0, 7), new THREE.Mesh(new THREE.SphereGeometry(0.042, 7, 7), mat(0xf2cfb3)));
@@ -1180,13 +1348,68 @@ hoverTile.rotation.x = -Math.PI / 2; hoverTile.position.y = 0.016; hoverTile.vis
 const selectedTile = new THREE.Mesh(new THREE.RingGeometry(0.32, 0.46, 4), new THREE.MeshBasicMaterial({ color: 0xffd54f, side: THREE.DoubleSide }));
 selectedTile.rotation.x = -Math.PI / 2; selectedTile.rotation.z = Math.PI / 4; selectedTile.position.y = 0.022; selectedTile.visible = false; sc.add(selectedTile);
 
-// Caméra
+/* ===== CAMÉRA AÉRIENNE & MODE PREMIÈRE PERSONNE (COLON) ===== */
 let th = 1.15, ph = 0.84, di = 36.0, targetDi = 36.0, targetX = -5.0, targetZ = 0;
-function zoomBy(delta) { targetDi = Math.max(6.0, Math.min(78, targetDi + delta)); }
+const fpv = {
+  active: false,
+  pos: new THREE.Vector3(-4.5, 0.42, 3.0),
+  yaw: 1.57,
+  pitch: -0.05,
+  vy: 0,
+  onGround: true
+};
+
+function toggleFPV(forceState = null) {
+  fpv.active = forceState !== null ? forceState : !fpv.active;
+  $("toggle-fpv").classList.toggle("on", fpv.active);
+  $("toggle-fpv").textContent = fpv.active ? "🦅 Vue Aérienne" : "🚶 Vue Colon";
+  $("fpv-hud").classList.toggle("on", fpv.active);
+  $("fpv-crosshair").classList.toggle("on", fpv.active);
+  $("dock").classList.toggle("hidden-fpv", fpv.active);
+  hoverTile.visible = false;
+
+  if (fpv.active) {
+    // Placer le colon à l'endroit regardé sur le plateau
+    fpv.pos.set(
+      Math.max(-NX / 2 + 0.6, Math.min(NX / 2 - 0.6, targetX)),
+      0.42,
+      Math.max(-NZ / 2 + 0.6, Math.min(NZ / 2 - 0.6, targetZ))
+    );
+    fpv.vy = 0;
+    fpv.onGround = true;
+    toast("🚶 Mode Colon activé ! Marche dans ton village avec WASD ou les flèches.");
+  } else {
+    targetX = fpv.pos.x;
+    targetZ = fpv.pos.z;
+    if (document.pointerLockElement) document.exitPointerLock();
+  }
+}
+
+$("toggle-fpv").onclick = () => toggleFPV();
+$("exit-fpv-btn").onclick = () => toggleFPV(false);
+
+function zoomBy(delta) {
+  if (fpv.active) return;
+  targetDi = Math.max(6.0, Math.min(78, targetDi + delta));
+}
 function cam_() {
+  if (fpv.active) {
+    cam.position.copy(fpv.pos);
+    const lookDir = new THREE.Vector3(
+      -Math.sin(fpv.yaw) * Math.cos(fpv.pitch),
+      Math.sin(fpv.pitch),
+      -Math.cos(fpv.yaw) * Math.cos(fpv.pitch)
+    );
+    cam.lookAt(fpv.pos.clone().add(lookDir));
+    return;
+  }
   di += (targetDi - di) * 0.22;
   cam.position.set(targetX + di * Math.sin(ph) * Math.sin(th), di * Math.cos(ph), targetZ + di * Math.sin(ph) * Math.cos(th));
-  cam.lookAt(targetX, 0.15, targetZ);
+  if (cameraLookOverride && cameraLookOverride.timer > 0) {
+    cam.lookAt(cameraLookOverride.x, cameraLookOverride.y, cameraLookOverride.z);
+  } else {
+    cam.lookAt(targetX, 0.15, targetZ);
+  }
 }
 function size() {
   const w = cv.clientWidth, h = cv.clientHeight;
@@ -1203,7 +1426,10 @@ function bindZoomBtn(el, step) {
 }
 bindZoomBtn($("zin"), -4.0);
 bindZoomBtn($("zout"), 4.0);
-$("zrst").onclick = () => { targetX = -5.0; targetZ = 0; targetDi = 36.0; th = 1.15; ph = 0.84; };
+$("zrst").onclick = () => {
+  if (fpv.active) toggleFPV(false);
+  targetX = -5.0; targetZ = 0; targetDi = 36.0; th = 1.15; ph = 0.84;
+};
 
 let dn = null, btnMode = 0, mv = 0;
 const rc = new THREE.Raycaster();
@@ -1230,6 +1456,15 @@ function getCell(e) {
 R.domElement.addEventListener("contextmenu", e => e.preventDefault());
 R.domElement.addEventListener("pointerdown", e => { dn = [e.clientX, e.clientY]; btnMode = e.button; mv = 0; });
 addEventListener("pointermove", e => {
+  if (fpv.active) {
+    if (dn) {
+      const dx = e.clientX - dn[0], dy = e.clientY - dn[1];
+      fpv.yaw -= dx * 0.0055;
+      fpv.pitch = Math.max(-1.2, Math.min(1.2, fpv.pitch - dy * 0.0045));
+      dn = [e.clientX, e.clientY];
+    }
+    return;
+  }
   if (dn) {
     const dx = e.clientX - dn[0], dy = e.clientY - dn[1];
     mv += Math.abs(dx) + Math.abs(dy);
@@ -1259,7 +1494,10 @@ addEventListener("pointermove", e => {
     } else hoverTile.visible = false;
   } else hoverTile.visible = false;
 });
-addEventListener("pointerup", e => { if (dn && mv < 6 && btnMode === 0 && e.target === R.domElement) click(e); dn = null; });
+addEventListener("pointerup", e => {
+  if (!fpv.active && dn && mv < 6 && btnMode === 0 && e.target === R.domElement) click(e);
+  dn = null;
+});
 addEventListener("pointercancel", () => { dn = null; });
 addEventListener("blur", () => { dn = null; });
 R.domElement.addEventListener("wheel", e => { e.preventDefault(); const dir = Math.sign(e.deltaY); if (dir !== 0) zoomBy(dir * 2.4); }, { passive: false });
@@ -1315,28 +1553,69 @@ function click(e) {
   if (!freeActionTypes.includes(sel) && S.ap < 1) return toast("Plus d’actions majeures : clique sur « Terminer l’ère »!");
   if (S.l < TY[sel][2]) return toast("Pas assez d'argent ($)");
 
-  S.g[i] = sel; S.hp[i] = TY[sel][4]; S.rot[i] = buildRot; S.l -= TY[sel][2];
+  S.l -= TY[sel][2];
   if (!freeActionTypes.includes(sel)) S.ap--;
+
+  // Chance que le navire de ravitaillement soit coulé (Forge=5, Chantier naval=7, Canon=8, Palissade=9)
+  const supplySensitive = [5, 7, 8, 9];
+  if (supplySensitive.includes(sel) && Math.random() < 0.24) {
+    triggerSupplyShipwreck(TY[sel][0]);
+    save(); ui();
+    return;
+  }
+
+  S.g[i] = sel; S.hp[i] = TY[sel][4]; S.rot[i] = buildRot;
   put(i, sel, true);
+  checkQuestsProgress();
   save(); ui();
 }
 
 const keysPressed = {};
 addEventListener("keydown", e => {
   if (document.activeElement && (document.activeElement.tagName === "INPUT" || document.activeElement.tagName === "SELECT")) return;
-  keysPressed[e.key.toLowerCase()] = true;
-  if (e.key.toLowerCase() === "r") { buildRot = (buildRot + 1) % 4; toast(`Rotation : ${buildRot * 90}°`); }
+  const k = e.key.toLowerCase();
+  keysPressed[k] = true;
+  if (k === "v") { toggleFPV(); }
+  else if (k === " " && fpv.active && fpv.onGround) { e.preventDefault(); fpv.vy = 4.2; fpv.onGround = false; }
+  else if (k === "r" && !fpv.active) { buildRot = (buildRot + 1) % 4; toast(`Rotation : ${buildRot * 90}°`); }
   else if (e.key === "+" || e.key === "=") zoomBy(-2.8);
   else if (e.key === "-" || e.key === "_") zoomBy(2.8);
 });
 addEventListener("keyup", e => { keysPressed[e.key.toLowerCase()] = false; });
 
-/* ===== BATAILLE NAVALE ===== */
+/* ===== VÉRIFICATION DES QUÊTES ===== */
+function checkQuestsProgress() {
+  const c = cnt();
+  const quests = getEraQuests(S.t);
+  let newlyDone = false;
+  quests.forEach(q => {
+    const key = `${S.t}_${q.id}`;
+    if (!S.completedQuests.includes(key) && q.check(c)) {
+      S.completedQuests.push(key);
+      if (q.rew.l) S.l += q.rew.l;
+      if (q.rew.v) S.v += q.rew.v;
+      if (q.rew.a) S.a = cl(S.a + q.rew.a);
+      newlyDone = true;
+      toast(`📜 Quête accomplie : ${q.title} (${q.rewText}) !`);
+    }
+  });
+  if (newlyDone) { save(); ui(); }
+}
+
+/* ===== BATAILLE NAVALE (DIFFICULTÉ ADAPTÉE À LA PUISSANCE DU JOUEUR) ===== */
 function clearBattleShips() {
   while (englishFleetGroup.children.length) englishFleetGroup.remove(englishFleetGroup.children[0]);
   battle.ships = [];
   battle.projectiles.forEach(p => sc.remove(p.mesh));
   battle.projectiles = [];
+}
+
+function getPlayerMilitaryPower() {
+  const c = cnt();
+  const score = computeColonyScore(S);
+  const cannonsPower = c[8] * getCannonDamage();
+  const wallsCount = c[9] + c[10] + c[11] + c[12];
+  return Math.floor(score / 80 + cannonsPower * 1.4 + wallsCount * 1.2 + (S.warships || 1) * 2 + (S.englishWins || 0) * 5);
 }
 
 function startEnglishBattle(force = false) {
@@ -1347,17 +1626,23 @@ function startEnglishBattle(force = false) {
   clearBattleShips();
   battle.active = true; battle.cannonTimer = 0; battle.enemyFireTimer = 2.0;
 
-  const shipCount = 3 + Math.floor(Math.random() * 3);
-  const shipHP = S.englishWins === 0 ? 10 : (30 + (S.englishWins - 1) * 10);
+  // Plus tu es fort, plus les Anglais ont de navires et de PV
+  const power = getPlayerMilitaryPower();
+  const shipCount = Math.min(9, 2 + Math.floor(power / 6));
+  const shipHP = Math.round(12 + power * 3.5);
+  const enemyDmg = Number((2.0 + power * 0.25).toFixed(1));
+
   for (let i = 0; i < shipCount; i++) {
     const es = createTallShip(1.25, 0x3b1f18, 0xd42b2b);
     es.add(box(0.62, 0.05, 1.82, 0xd4a838, 0, 0.21, 0)); es.rotation.y = Math.PI / 2;
-    const bx = -NX/2 - 9.5 - (i % 2) * 1.8, bz = -8 + i * 4.2;
+    const bx = -NX/2 - 9.5 - (i % 2) * 1.9, bz = -10 + i * 3.5;
     es.position.set(bx, -1.56, bz); englishFleetGroup.add(es);
-    battle.ships.push({ mesh: es, hp: shipHP, maxHp: shipHP, baseX: bx, z: bz, phase: i * 1.3 });
+    battle.ships.push({ mesh: es, hp: shipHP, maxHp: shipHP, dmg: enemyDmg, baseX: bx, z: bz, phase: i * 1.3 });
   }
-  targetX = -10.0; targetZ = 0; targetDi = 34.0;
-  toast(`⚔️ ALERTE! ${shipCount} navires anglais (${shipHP} PV) attaquent Québec!`);
+  if (!fpv.active) {
+    targetX = -10.0; targetZ = 0; targetDi = 34.0;
+  }
+  toast(`⚔️ ALERTE! ${shipCount} navires anglais (${shipHP} PV chacun · Puissance ennemie niv.${power}) attaquent Québec!`, true);
   updateBattleHUD();
 }
 
@@ -1378,23 +1663,70 @@ function endEnglishBattle(victory) {
     toast(`🏆 VICTOIRE! +${reward} $ et +60 pts au classement!`);
   } else {
     S.l = Math.max(0, Math.floor(S.l * 0.5));
-    toast("💥 L'attaque est terminée : les Anglais ont pillé la moitié de ton or, mais ta colonie reste intacte!");
+    toast("💥 L'attaque est terminée : les Anglais ont pillé la moitié de ton or, mais ta colonie reste intacte!", true);
   }
   save(); ui();
 }
 
 /* ===== BOUCLE 3D ===== */
-let clock = 0, lastFrame = performance.now(), saveTimer = 0;
+let clock = 0, lastFrame = performance.now(), saveTimer = 0, popGrowTimer = 0, hudTimer = 0;
 (function loop(now) {
   requestAnimationFrame(loop);
   const dt = Math.min(0.05, Math.max(0.001, (now - lastFrame) / 1000));
   lastFrame = now; clock += dt;
 
+  if (cameraLookOverride && cameraLookOverride.timer > 0) {
+    cameraLookOverride.timer -= dt;
+    if (cameraLookOverride.timer <= 0) cameraLookOverride = null;
+  }
+
+  // Animation des navires de ravitaillement qui coulent
+  for (let i = sinkingShips.length - 1; i >= 0; i--) {
+    const ss = sinkingShips[i];
+    ss.t += dt;
+    const k = Math.min(1, ss.t / ss.dur);
+    ss.mesh.position.y = ss.y0 - k * 1.45;
+    ss.mesh.rotation.z = k * 0.65;
+    ss.mesh.rotation.x = Math.sin(k * Math.PI) * 0.35;
+    if (k >= 1) {
+      sc.remove(ss.mesh);
+      sinkingShips.splice(i, 1);
+    }
+  }
+
   if (user && S.ph === "b" && !battle.active) {
     S.playTime = (S.playTime || 0) + dt;
     saveTimer += dt;
+    popGrowTimer += dt;
+    hudTimer += dt;
+
+    // Mise à jour du timer de guerre chaque seconde
+    if (hudTimer >= 1.0) {
+      hudTimer = 0;
+      const rem = Math.max(0, Math.ceil(WAR_INTERVAL - S.playTime));
+      const mm = String(Math.floor(rem / 60)).padStart(2, "0");
+      const ss = String(rem % 60).padStart(2, "0");
+      const wt = $("war-timer-tag");
+      if (wt) {
+        wt.textContent = SEASONS[S.sn % 4].ice
+          ? `❄️ Paix hivernale (${mm}:${ss})`
+          : `⚔️ Guerre dans ${mm}:${ss} (Niv. ennemi ${getPlayerMilitaryPower()})`;
+      }
+    }
+
+    // Croissance progressive lente des habitants (1 habitant toutes les 16 secondes si capacité & vivres dispo)
+    if (popGrowTimer >= 16.0) {
+      popGrowTimer = 0;
+      const maxCap = getPopCapacity();
+      if (S.pop < maxCap && S.v > 10) {
+        S.pop += 1;
+        checkQuestsProgress();
+        ui();
+      }
+    }
+
     if (saveTimer > 15) { saveTimer = 0; save(); }
-    if (S.playTime >= 600) startEnglishBattle(false);
+    if (S.playTime >= WAR_INTERVAL) startEnglishBattle(false);
   }
 
   if (battle.active) {
@@ -1434,12 +1766,12 @@ let clock = 0, lastFrame = performance.now(), saveTimer = 0;
           if (occupied.length === 0) return;
           const targetIdx = occupied[Math.floor(Math.random() * occupied.length)], tile = TILES[targetIdx];
           spawnProjectile(s.mesh.position.x, -1.1, s.mesh.position.z, tile.x, tile.y + 0.3, tile.z, 0xe05a47);
-          S.hp[targetIdx] = (S.hp[targetIdx] || 5) - 2.5;
+          S.hp[targetIdx] = (S.hp[targetIdx] || 5) - (s.dmg || 2.5);
           if (S.hp[targetIdx] <= 0) {
             const dName = TY[S.g[targetIdx]][0];
             S.g[targetIdx] = -1; S.hp[targetIdx] = 0; S.rot[targetIdx] = 0;
             if (bm[targetIdx]) { sc.remove(bm[targetIdx]); delete bm[targetIdx]; }
-            updateTileHPBar(targetIdx); toast(`💥 ${dName} endommagé et détruit!`);
+            updateTileHPBar(targetIdx); toast(`💥 ${dName} endommagé et détruit!`, true);
           } else updateTileHPBar(targetIdx);
         });
         save(); ui();
@@ -1454,12 +1786,45 @@ let clock = 0, lastFrame = performance.now(), saveTimer = 0;
     if (k >= 1) { sc.remove(p.mesh); battle.projectiles.splice(i, 1); }
   }
 
-  const panSpd = 14.0 * dt;
-  if (keysPressed["w"] || keysPressed["arrowup"])    { targetX -= Math.sin(th) * panSpd; targetZ -= Math.cos(th) * panSpd; }
-  if (keysPressed["s"] || keysPressed["arrowdown"])  { targetX += Math.sin(th) * panSpd; targetZ += Math.cos(th) * panSpd; }
-  if (keysPressed["a"] || keysPressed["arrowleft"])  { targetX -= Math.cos(th) * panSpd; targetZ += Math.sin(th) * panSpd; }
-  if (keysPressed["d"] || keysPressed["arrowright"]) { targetX += Math.cos(th) * panSpd; targetZ -= Math.sin(th) * panSpd; }
-  targetX = Math.max(-42, Math.min(NX / 2, targetX)); targetZ = Math.max(-NZ / 2, Math.min(NZ / 2, targetZ));
+  // Déplacement Première Personne vs Caméra Aérienne
+  if (fpv.active) {
+    const walkSpd = 3.4 * dt;
+    let fwd = 0, strafe = 0;
+    if (keysPressed["w"] || keysPressed["arrowup"]) fwd += 1;
+    if (keysPressed["s"] || keysPressed["arrowdown"]) fwd -= 1;
+    if (keysPressed["a"] || keysPressed["arrowleft"]) strafe -= 1;
+    if (keysPressed["d"] || keysPressed["arrowright"]) strafe += 1;
+
+    if (fwd !== 0 || strafe !== 0) {
+      const len = Math.hypot(fwd, strafe);
+      fwd /= len; strafe /= len;
+      fpv.pos.x += (-Math.sin(fpv.yaw) * fwd + Math.cos(fpv.yaw) * strafe) * walkSpd;
+      fpv.pos.z += (-Math.cos(fpv.yaw) * fwd - Math.sin(fpv.yaw) * strafe) * walkSpd;
+    }
+
+    // Gravité & saut
+    fpv.vy -= 12.0 * dt;
+    fpv.pos.y += fpv.vy * dt;
+    const eyeHeight = 0.42;
+    if (fpv.pos.y <= eyeHeight) {
+      fpv.pos.y = eyeHeight;
+      fpv.vy = 0;
+      fpv.onGround = true;
+    }
+    // Garder le colon sur le cap Diamant (avec léger bobbing de marche)
+    fpv.pos.x = Math.max(-NX / 2 + 0.35, Math.min(NX / 2 - 0.35, fpv.pos.x));
+    fpv.pos.z = Math.max(-NZ / 2 + 0.35, Math.min(NZ / 2 - 0.35, fpv.pos.z));
+    if ((fwd !== 0 || strafe !== 0) && fpv.onGround) {
+      fpv.pos.y = eyeHeight + Math.abs(Math.sin(clock * 11)) * 0.03;
+    }
+  } else {
+    const panSpd = 14.0 * dt;
+    if (keysPressed["w"] || keysPressed["arrowup"])    { targetX -= Math.sin(th) * panSpd; targetZ -= Math.cos(th) * panSpd; }
+    if (keysPressed["s"] || keysPressed["arrowdown"])  { targetX += Math.sin(th) * panSpd; targetZ += Math.cos(th) * panSpd; }
+    if (keysPressed["a"] || keysPressed["arrowleft"])  { targetX -= Math.cos(th) * panSpd; targetZ += Math.sin(th) * panSpd; }
+    if (keysPressed["d"] || keysPressed["arrowright"]) { targetX += Math.cos(th) * panSpd; targetZ -= Math.sin(th) * panSpd; }
+    targetX = Math.max(-42, Math.min(NX / 2, targetX)); targetZ = Math.max(-NZ / 2, Math.min(NZ / 2, targetZ));
+  }
 
   const curS = SEASONS[S.sn % 4];
   if (!curS.ice) {
@@ -1475,7 +1840,11 @@ let clock = 0, lastFrame = performance.now(), saveTimer = 0;
   clouds.forEach((c, idx) => { c.position.x += (0.35 + idx * 0.05) * dt; if (c.position.x > 34) c.position.x = -46; });
   birds.forEach(b => { b.g.position.x += 2.1 * dt; if (b.g.position.x > 26) b.g.position.x = -38; const flap = Math.sin(clock * 7.2 + b.phase) * 0.35; b.w1.rotation.z = flap; b.w2.rotation.z = -flap; });
   flags.forEach((f, idx) => { f.rotation.y = Math.sin(clock * 5 + idx) * 0.24; });
-  villagers.forEach(v => {
+  villagers.forEach((v, idx) => {
+    // Afficher un nombre d'habitants proportionnel à S.pop
+    const visibleCount = Math.min(villagers.length, Math.max(4, Math.floor(S.pop / 5)));
+    v.g.visible = idx < visibleCount;
+    if (!v.g.visible) return;
     if (v.wait > 0) { v.wait -= dt; return; }
     const dx = v.tx - v.g.position.x, dz = v.tz - v.g.position.z, dist = Math.hypot(dx, dz);
     if (dist < 0.15) { v.tx = (Math.random() - 0.5) * (NX - 1.5); v.tz = (Math.random() - 0.5) * (NZ - 1.5); v.wait = 1 + Math.random() * 2; }
@@ -1514,13 +1883,34 @@ function syncAuthHeader() {
   if (!canAdmin) $("admin-modal").classList.remove("on");
 }
 
+function renderQuestsUI() {
+  const c = cnt();
+  const quests = getEraQuests(S.t);
+  let doneCount = 0;
+  $("q-list").innerHTML = quests.map(q => {
+    const isDone = S.completedQuests.includes(`${S.t}_${q.id}`);
+    if (isDone) doneCount++;
+    return `
+      <div class="q-item ${isDone ? "done" : ""}">
+        <div class="q-title">
+          <span>${isDone ? "✅" : "⬜"} ${q.title}</span>
+          <span>${isDone ? "Fait" : q.prog(c)}</span>
+        </div>
+        <div class="q-rew">Récompense : ${q.rewText}</div>
+      </div>
+    `;
+  }).join("");
+  $("q-prog").textContent = `${doneCount}/${quests.length}`;
+}
+
 function ui() {
   const shipCap = getShipCapacity();
+  const popCap = getPopCapacity();
   const score = computeColonyScore(S);
 
   $("stats").innerHTML = [
     ["🏆", score, "Score", true],
-    ["👥", S.pop, "Pop.", false],
+    ["👥", `${S.pop}/${popCap}`, "Pop.", false],
     ["🌾", S.v, "Vivres", false],
     ["💰", S.l + "$", "Or", false],
     ["🪶", S.a, "Alliés", false],
@@ -1539,6 +1929,8 @@ function ui() {
     : sel === "info" ? "🔍 Clique pour voir les PV"
     : `🏗️ ${TY[sel][0]} (${TY[sel][4]} PV · ${buildRot * 90}°)`;
   $("eg").textContent = S.eg;
+
+  renderQuestsUI();
 
   const upCannonCost = 15 * S.cannonLvl, upMilitiaCost = 15 * S.militiaLvl, buildShipCost = 18;
   $("upgrades").innerHTML = `
@@ -1603,6 +1995,12 @@ function ui() {
   }
 }
 
+$("toggle-quests").onclick = () => {
+  const ql = $("q-list");
+  ql.classList.toggle("collapsed");
+  $("q-arrow").textContent = ql.classList.contains("collapsed") ? "▸" : "▾";
+};
+
 $("fin").onclick = endBuild;
 $("toggle-lb").onclick = () => $("lb-drawer").classList.toggle("on");
 $("close-lb").onclick = () => $("lb-drawer").classList.remove("on");
@@ -1613,17 +2011,26 @@ $("open-admin-btn").onclick = () => {
   $("admin-modal").classList.add("on");
 };
 
-/* ===== PROGRESSION CONTINUE (NE PERD JAMAIS LA COLONIE) ===== */
+/* ===== PROGRESSION CONTINUE & CROISSANCE GRADUELLE DES HABITANTS ===== */
 function endBuild() {
   if (S.ph !== "b") return;
   if (battle.active) return toast("⚔️ Repousse d'abord l'attaque anglaise!");
+  if (fpv.active) toggleFPV(false);
   movingFrom = -1; updateSelectionRing();
   const c = cnt();
   const income = c[0] * 3 + c[1] * 6 + c[2] * 12 + c[4] * 4 + c[5] * 6 + c[6] * 7 + c[13] * 10;
   S.l += income;
-  S.v = Math.max(5, S.v + c[3] * 6 + c[4] * 5 - Math.round(S.pop / 30));
+  S.v = Math.max(5, S.v + c[3] * 6 + c[4] * 5 - Math.round(S.pop / 25));
   S.a = cl(Math.max(10, S.a + c[14] * 4 + c[15] * 5 - 1));
-  S.pop += c[0] * 3 + c[1] * 6 + c[2] * 12 + c[12] * 3 + c[13] * 8 + c[14] * 6;
+
+  // Les habitants arrivent graduellement vers la capacité maximale des maisons (au lieu d'un bond géant instantané)
+  const popCap = getPopCapacity();
+  const housingPull = Math.max(0, Math.floor((popCap - S.pop) * 0.45));
+  const foodBonus = S.v >= 35 ? Math.min(6, Math.floor(S.v / 25)) : 0;
+  const newSettlers = Math.min(popCap - S.pop, housingPull + foodBonus);
+  if (newSettlers > 0) S.pop += newSettlers;
+
+  checkQuestsProgress();
 
   if (S.t < T.length) {
     S.ph = "e";
@@ -1634,19 +2041,23 @@ function endBuild() {
     S.ap = 5;
     S.l += 20;
     applySeason();
-    toast(`⚜️ Nouveau cycle (${SEASONS[S.sn].name}) : +${income + 20}$ de revenus! Ta colonie continue de grandir.`);
+    toast(`⚜️ Nouveau cycle (${SEASONS[S.sn].name}) : +${income + 20}$ et +${newSettlers} nouveaux habitants !`);
   }
   save(); ui();
 }
 
 function choose(i) {
   const o = T[S.t][4][i], f = o[1].slice();
-  S.pop = Math.max(10, S.pop + f[0]);
+  const popCap = getPopCapacity();
+  const popGain = f[0] > 0 ? Math.min(f[0], Math.max(3, Math.ceil((popCap - S.pop) * 0.5 + 4))) : f[0];
+  S.pop = Math.max(10, S.pop + popGain);
   S.v = Math.max(5, S.v + f[1]);
   S.l = Math.max(0, S.l + f[2]);
   S.a = cl(Math.max(10, S.a + f[3]));
-  S.res = o[2] + "<div class='fx'>" + fx(f) + "</div>";
+  const adjF = [popGain, f[1], f[2], f[3]];
+  S.res = o[2] + "<div class='fx'>" + fx(adjF) + "</div>";
   S.ph = "r";
+  checkQuestsProgress();
   save(); ui();
 }
 
@@ -1656,7 +2067,7 @@ function next() {
   applySeason();
   if (S.t >= T.length && !S.endless) {
     S.endless = true;
-    toast("🏆 Tu as complété les 12 ères historiques! Place au Mode Âge d'Or infini pour dominer le classement!");
+    toast("🏆 Tu as complété les 12 ères historiques! Place au Mode Âge d'Or infini!");
   } else {
     toast("Nouvelle saison : " + SEASONS[S.sn].name);
   }
@@ -1670,7 +2081,7 @@ function next() {
 function gain(m, f) {
   S.eg++;
   S.pop += f[0] || 0; S.v += f[1] || 0; S.l += f[2] || 0; S.a = cl(S.a + (f[3] || 0));
-  toast(m); save(); ui();
+  toast(m); checkQuestsProgress(); save(); ui();
 }
 function egg() {
   if (!user || S.ph !== "b") return;
@@ -1678,7 +2089,7 @@ function egg() {
     ["🦫", "Un castor! +10$", [0,0,10,0]],
     ["🌽", "Les Trois Sœurs! +8 vivres", [0,8,0,0]],
     ["🪶", "Cadeau d’un allié! +6 alliances", [0,0,0,6]],
-    ["🍁", "Sirop d’érable! +5 partout", [5,5,5,5]]
+    ["🍁", "Sirop d’érable! +4 partout", [4,4,4,4]]
   ];
   const e = L[Math.floor(Math.random() * 4)], b = document.createElement("button");
   b.className = "egg"; b.textContent = e[0];
@@ -1966,6 +2377,7 @@ async function run(s) {
       applySeason();
       if (o) o.textContent = `✅ Saison : ${SEASONS[S.sn].name}`;
     }
+    checkQuestsProgress();
     save(); ui();
   } catch (e) {
     if (o) o.textContent = "❌ Erreur : " + e.message;
