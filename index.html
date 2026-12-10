@@ -357,6 +357,13 @@ button:active{transform:scale(.96)}
 #fpv-prompt{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);z-index:16;display:none;background:rgba(232,193,94,.96);color:#1a1304;font-weight:800;padding:8px 16px;border-radius:12px;box-shadow:0 8px 24px #0007}
 #fpv-prompt.on{display:block}
 #c canvas{filter:saturate(1.14) contrast(1.05)}
+.top-actions{flex-wrap:wrap;justify-content:flex-end}
+#sea-hud{position:fixed;bottom:14px;left:12px;right:12px;z-index:20;display:none;flex-direction:column;align-items:center;gap:8px;touch-action:none}
+body.sea #sea-hud{display:flex}
+body.sea #dock,body.sea #quest-panel,body.sea #zoom-ctrl,body.sea .top-actions{display:none}
+#sea-info{background:var(--glass);border:1px solid var(--border-gold);border-radius:10px;padding:7px 14px;font-weight:700;font-size:.84rem;text-align:center}
+#sea-hud div.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#sea-hud button{min-width:58px;padding:12px;touch-action:none}
 </style>
 </head>
 <body>
@@ -379,6 +386,14 @@ button:active{transform:scale(.96)}
 <div id="c"></div>
 <div id="fpv-crosshair"></div>
 <div id="fpv-prompt"></div>
+<div id="sea-hud">
+  <div id="sea-info"></div>
+  <div class="row">
+    <button class="pill-btn" data-k="a">◀</button><button class="pill-btn" data-k="w">▲</button>
+    <button class="pill-btn" data-k="s">▼</button><button class="pill-btn" data-k="d">▶</button>
+    <button class="pill-btn gold" id="sea-fire">💣 Feu</button><button class="pill-btn" id="sea-back">⚓ Rentrer</button>
+  </div>
+</div>
 <div id="vignette"></div>
 
 <!-- HUD SUPÉRIEUR -->
@@ -392,6 +407,8 @@ button:active{transform:scale(.96)}
   <div id="stats"></div>
 
   <div class="top-actions">
+    <button class="pill-btn gold" id="sail-btn">⛵ Prendre le bateau</button>
+    <button class="pill-btn" id="reset-btn">♻️ Reset progression</button>
     <button class="pill-btn gold" id="toggle-lb">🏆 Classement</button>
     <button class="pill-btn" id="open-admin-btn" hidden>🛠️ Admin</button>
     <div id="user-pill">
@@ -638,6 +655,7 @@ const fresh = () => ({
   cannonLvl: 1,
   militiaLvl: 1,
   warships: 1,
+  prisoners: 0,
   completedQuests: [],
   lastGlobalEventId: "",
   lastGiftId: ""
@@ -673,6 +691,7 @@ function computeColonyScore(data = S) {
     (data.a || 0) * 2 +
     buildings * 20 +
     (data.englishWins || 0) * 60 +
+    (data.prisoners || 0) * 5 +
     ((data.cannonLvl || 1) + (data.militiaLvl || 1) + (data.warships || 1)) * 15
   );
 }
@@ -1084,16 +1103,31 @@ for (let i = 0; i < 16; i++) {
 /* ===== NAVIRES & PROJECTILES ===== */
 function createTallShip(scale = 1, hullColor = 0x633b1e, flagColor = 0x2463a8) {
   const g = new THREE.Group();
-  g.add(
-    box(0.58, 0.25, 1.8, hullColor, 0, 0.12, 0, true, texWood),
-    box(0.50, 0.19, 0.52, 0x7d4b27, 0, 0.31, -0.54),
-    box(0.14, 0.12, 0.55, hullColor, 0, 0.24, 0.95),
-    cyl(0.028, 0.028, 1.48, 0x3d2412, 0, 0.80, 0.1, 6),
-    cyl(0.022, 0.022, 1.15, 0x3d2412, 0, 0.66, -0.38, 6),
-    box(0.03, 0.85, 0.74, 0xfaf6eb, 0, 0.88, 0.16),
-    box(0.03, 0.60, 0.52, 0xfaf6eb, 0, 0.74, -0.32),
-    box(0.02, 0.18, 0.32, flagColor, 0, 1.48, -0.02)
-  );
+  const hull = (w, h, y, c, tex) => {
+    const p = new THREE.Shape();
+    p.moveTo(-w * 0.8, -0.9); p.lineTo(w * 0.8, -0.9);
+    p.quadraticCurveTo(w * 1.25, 0.15, 0, 1.12);
+    p.quadraticCurveTo(-w * 1.25, 0.15, -w * 0.8, -0.9);
+    const m = new THREE.Mesh(new THREE.ExtrudeGeometry(p, { depth: h, bevelEnabled: true, bevelSize: 0.035, bevelThickness: 0.035, bevelSegments: 2 }), mat(c, 0.75, 0.05, tex));
+    m.rotation.x = Math.PI / 2; m.position.y = y + h; m.castShadow = m.receiveShadow = true;
+    return m;
+  };
+  g.add(hull(0.2, 0.12, -0.02, 0x2b1a0e), hull(0.29, 0.18, 0.1, hullColor, texWood), hull(0.31, 0.025, 0.28, 0xc9a24a), hull(0.25, 0.02, 0.31, 0xa87a48, texWood));
+  g.add(box(0.46, 0.2, 0.46, hullColor, 0, 0.43, -0.66, true, texWood), box(0.5, 0.04, 0.5, 0xa87a48, 0, 0.55, -0.66));
+  for (let i = 0; i < 5; i++) for (const sx of [-0.31, 0.31]) g.add(box(0.04, 0.055, 0.09, 0x111111, sx, 0.21, -0.5 + i * 0.24));
+  const sailMat = new THREE.MeshStandardMaterial({ color: 0xeee4cc, roughness: 0.95, side: THREE.DoubleSide });
+  [[0.52, 1.25, 0.5], [-0.02, 1.7, 0.66], [-0.55, 1.35, 0.52]].forEach(([z, h, w]) => {
+    g.add(cyl(0.018, 0.03, h, 0x3d2412, 0, 0.3 + h / 2, z, 8));
+    [[0.36, 0.36, 1], [0.74, 0.26, 0.72]].forEach(([fy, fh, fw]) => {
+      const sw = w * fw, sh = h * fh, geo = new THREE.PlaneGeometry(sw, sh, 8, 6), p = geo.attributes.position;
+      for (let k = 0; k < p.count; k++) p.setZ(k, 0.13 * Math.cos(p.getX(k) / sw * Math.PI) * Math.cos(p.getY(k) / sh * Math.PI));
+      geo.computeVertexNormals();
+      const sail = new THREE.Mesh(geo, sailMat); sail.position.set(0, 0.3 + h * fy, z + 0.025); sail.castShadow = true;
+      g.add(sail, box(sw + 0.08, 0.025, 0.025, 0x3d2412, 0, 0.3 + h * fy + sh / 2, z + 0.02));
+    });
+  });
+  const sprit = cyl(0.015, 0.025, 0.65, 0x3d2412, 0, 0.45, 1.22, 6); sprit.rotation.x = 1.2;
+  g.add(sprit, box(0.015, 0.16, 0.34, flagColor, 0, 2.06, -0.2));
   g.scale.setScalar(scale);
   return g;
 }
@@ -1125,7 +1159,7 @@ let cameraLookOverride = null; // { timer, x, y, z }
 function triggerSupplyShipwreck(itemName) {
   const sz = (Math.random() - 0.5) * 18;
   const sx = -NX / 2 - 35;
-  const ship = createTallShip(1.25, 0x5c3519, 0x2463a8);
+  const ship = createTallShip(3.6, 0x5c3519, 0x2463a8);
   ship.rotation.y = -Math.PI / 2;
   ship.position.set(sx, -1.48, sz);
 
@@ -1137,13 +1171,13 @@ function triggerSupplyShipwreck(itemName) {
   ship.add(fire1, fire2);
 
   sc.add(ship);
-  sinkingShips.push({ mesh: ship, t: 0, dur: 4.2, y0: -1.48 });
+  sinkingShips.push({ mesh: ship, t: 0, dur: 6.5, y0: -1.48 });
 
   // Si on est en vue aérienne, la caméra se tourne automatiquement vers le fleuve
   if (!fpv.active) {
     targetX = sx + 2.5;
     targetZ = sz;
-    targetDi = 24.0;
+    targetDi = 32.0;
     th = 1.48;
     ph = 0.92;
   } else {
@@ -1153,7 +1187,7 @@ function triggerSupplyShipwreck(itemName) {
     fpv.yaw = Math.atan2(-dx, -dz);
     fpv.pitch = -0.18;
   }
-  cameraLookOverride = { timer: 3.4, x: sx, y: -1.2, z: sz };
+  cameraLookOverride = { timer: 5.5, x: sx, y: -1.2, z: sz };
 
   toast(`💥 Les matériaux ne sont pas arrivés (${itemName}) : le navire a été coulé !`, true);
 }
@@ -1400,6 +1434,7 @@ const fpv = {
 };
 
 function toggleFPV(forceState = null) {
+  if (sea.on) return;
   fpv.active = forceState !== null ? forceState : !fpv.active;
   $("toggle-fpv").classList.toggle("on", fpv.active);
   $("toggle-fpv").textContent = fpv.active ? "🦅 Vue Aérienne" : "🚶 Vue Colon";
@@ -1547,6 +1582,7 @@ function updateSelectionRing() {
 }
 
 function click(e) {
+  if (sea.on) return;
   if (!user && !(auth && auth.currentUser)) return toast("🔒 Connecte-toi d'abord avec Google!");
   if (S.ph !== "b" && !battle.active) return;
   const i = getCell(e);
@@ -1599,7 +1635,7 @@ function click(e) {
 
   // Chance que le navire de ravitaillement soit coulé (Forge=5, Chantier naval=7, Canon=8, Palissade=9)
   const supplySensitive = [5, 7, 8, 9];
-  if (supplySensitive.includes(sel) && Math.random() < 0.24) {
+  if (supplySensitive.includes(sel) && Math.random() < 0.35) {
     triggerSupplyShipwreck(TY[sel][0]);
     save(); ui();
     return;
@@ -1935,6 +1971,146 @@ let dnLast = performance.now();
 })(performance.now());
 
 /* ===== 14. BOUCLE 3D ===== */
+/* ===== EAU RÉALISTE ===== */
+const waterNormal = (() => {
+  const n = 256, c = document.createElement("canvas"); c.width = c.height = n;
+  const x = c.getContext("2d"), img = x.createImageData(n, n);
+  const W = [[3, 1, 1], [-2, 5, 0.6], [7, 4, 0.35], [11, -9, 0.22], [17, 13, 0.14]];
+  for (let py = 0; py < n; py++) for (let px = 0; px < n; px++) {
+    let dx = 0, dy = 0;
+    W.forEach(([a, b, h]) => { const v = Math.cos(2 * Math.PI * (a * px + b * py) / n) * h / Math.hypot(a, b); dx += a * v; dy += b * v; });
+    const i = (py * n + px) * 4, l = Math.hypot(dx * 0.5, dy * 0.5, 1);
+    img.data.set([128 - dx * 63 / l, 128 - dy * 63 / l, 128 + 127 / l, 255], i);
+  }
+  x.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(14, 6);
+  return t;
+})();
+waterMat.normalMap = waterNormal; waterMat.metalness = 0.45; waterMat.needsUpdate = true;
+
+/* ===== NAVIGATION ET COMBAT EN MER ===== */
+const sea = { on: false, ship: null, a: 0, v: 0, enemies: [], balls: [], cool: 0, wait: 0, isle: null };
+const FAR_X = -48, rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const clampX = x => Math.max(-155, Math.min(-17, x)), clampZ = z => Math.max(-29, Math.min(29, z));
+
+function startSail() {
+  if (!user && !(auth && auth.currentUser)) return toast("🔒 Connecte-toi d'abord avec Google!");
+  if (battle.active) return toast("⚔️ Termine d'abord la bataille!");
+  if (SEASONS[S.sn % 4].ice) return toast("❄️ Le fleuve est gelé.");
+  if (!(S.warships > 0)) return toast("Achète d'abord un navire (⛵).", true);
+  if (fpv.active) toggleFPV(false);
+  sea.on = true; sea.a = -Math.PI / 2; sea.v = 0; sea.cool = 0; sea.wait = 0; cameraLookOverride = null;
+  sea.ship = createTallShip(1.6, 0x354f6b, 0xf5efe0); sea.ship.position.set(-18, -1.52, 3); sc.add(sea.ship);
+  document.body.classList.add("sea"); document.activeElement.blur();
+  toast("⛵ Vogue vers le large. Tire au canon et ne fonce JAMAIS dans un navire anglais!");
+}
+function stopSail() {
+  sea.enemies.forEach(e => sc.remove(e.mesh)); sea.balls.forEach(b => sc.remove(b.mesh));
+  if (sea.isle) sc.remove(sea.isle);
+  if (sea.ship) sc.remove(sea.ship);
+  sea.enemies = []; sea.balls = []; sea.isle = sea.ship = null; sea.on = false;
+  ["w", "a", "s", "d"].forEach(k => { keysPressed[k] = false; });
+  document.body.classList.remove("sea");
+}
+function spawnWave() {
+  const p = sea.ship.position, n = rnd(1, 3);
+  for (let i = 0; i < n; i++) {
+    const z = clampZ(p.z + (i - (n - 1) / 2) * 11 + rnd(-3, 3));
+    let x = clampX(p.x - 26 - i * 3);
+    if (p.x - x < 14) x = clampX(p.x + 26);
+    const mesh = createTallShip(1.6, 0x5a1f1a, 0xc0392b); mesh.position.set(x, -1.52, z); sc.add(mesh);
+    sea.enemies.push({ mesh, hp: 3 });
+  }
+  toast(`🏴 ${n} navire(s) anglais en vue!`, true);
+  if (!sea.isle && Math.random() < 0.05) spawnIsle();
+}
+function spawnIsle() {
+  const p = sea.ship.position, g = new THREE.Group();
+  g.add(cyl(2.4, 3.2, 0.7, 0xd9c38c, 0, 0, 0, 18), cyl(1.4, 2.2, 0.5, 0x4f8a3a, -0.3, 0.55, 0, 14), cone(0.7, 2, 0x2f6b30, -0.8, 1.7, -0.3, 8));
+  for (let i = 0; i < 14; i++) g.add(box(0.3, 0.16, 0.2, 0xffcc33, 1 + (i % 4) * 0.25, 0.45 + (i % 3) * 0.14, (i % 5) * 0.2 - 0.4));
+  g.position.set(clampX(p.x - 18), -1.45, p.z > 0 ? clampZ(p.z - 18) : clampZ(p.z + 18));
+  sc.add(g); sea.isle = g;
+  toast("🏝️ Une île mystérieuse apparaît! Va chercher son or!");
+}
+function seaFire() {
+  if (!sea.on || sea.cool > 0) return;
+  const p = sea.ship.position;
+  let best = null, d = 18;
+  sea.enemies.forEach(e => { const k = e.mesh.position.distanceTo(p); if (k < d) { d = k; best = e; } });
+  if (!best) return toast("Aucun ennemi à portée.");
+  sea.cool = 0.9;
+  const mesh = new THREE.Mesh(new THREE.SphereGeometry(0.2, 8, 8), mat(0x15171a, 0.4, 0.7));
+  mesh.position.set(p.x, -0.8, p.z); sc.add(mesh);
+  sea.balls.push({ mesh, from: mesh.position.clone(), target: best, t: 0 });
+}
+function sinkEnemy(e) {
+  sea.enemies.splice(sea.enemies.indexOf(e), 1);
+  sinkingShips.push({ mesh: e.mesh, t: 0, dur: 4, y0: -1.52 });
+  const pr = rnd(3, 10), w = rnd(3, 8), st = rnd(2, 6), v = rnd(4, 9), l = rnd(8, 20);
+  S.prisoners = (S.prisoners || 0) + pr; S.w += w; S.s += st; S.v += v; S.l += l;
+  toast(`💥 Coulé! +${pr} prisonniers, +${w}🪵 +${st}🪨 +${v}🌾 +${l}$`);
+  if (!sea.enemies.length) sea.wait = 8;
+  save(); ui();
+}
+function seaStep(dt) {
+  if (!sea.on) return;
+  const s = sea.ship, p = s.position, k = keysPressed;
+  sea.cool -= dt; sea.wait -= dt;
+  const gas = k.w || k.arrowup ? 6 : k.s || k.arrowdown ? -2 : 0;
+  sea.v += (gas - sea.v) * Math.min(1, dt * 1.2);
+  sea.a += ((k.a || k.arrowleft ? 1 : 0) - (k.d || k.arrowright ? 1 : 0)) * 1.5 * dt;
+  p.x = clampX(p.x + Math.sin(sea.a) * sea.v * dt); p.z = clampZ(p.z + Math.cos(sea.a) * sea.v * dt);
+  p.y = -1.52 + Math.sin(clock * 2) * 0.05;
+  s.rotation.set(Math.sin(clock * 1.7) * 0.025, sea.a, Math.sin(clock * 1.3) * 0.045, "YXZ");
+  if (p.x < FAR_X && !sea.enemies.length && sea.wait <= 0) spawnWave();
+  for (const e of sea.enemies) {
+    const q = e.mesh.position, dx = p.x - q.x, dz = p.z - q.z, d = Math.hypot(dx, dz);
+    if (d < 2.4) {
+      S.warships = Math.max(0, S.warships - 1);
+      stopSail(); syncPlayerFleetVisuals(); save(); ui();
+      return toast("☠️ Collision! Tu es mort et ton navire a coulé (-1 navire).", true);
+    }
+    q.x += dx / d * 1.5 * dt; q.z += dz / d * 1.5 * dt; e.mesh.rotation.y = Math.atan2(dx, dz);
+  }
+  for (let i = sea.balls.length - 1; i >= 0; i--) {
+    const b = sea.balls[i]; b.t += dt / 0.7;
+    const t = Math.min(1, b.t);
+    b.mesh.position.lerpVectors(b.from, b.target.mesh.position, t); b.mesh.position.y = -0.8 + Math.sin(t * Math.PI) * 2;
+    if (t >= 1) {
+      sc.remove(b.mesh); sea.balls.splice(i, 1);
+      if (sea.enemies.includes(b.target) && --b.target.hp <= 0) sinkEnemy(b.target);
+    }
+  }
+  if (sea.isle && Math.hypot(p.x - sea.isle.position.x, p.z - sea.isle.position.z) < 4.2) {
+    sc.remove(sea.isle); sea.isle = null; S.l += 150; save(); ui(); toast("🪙 Tu as trouvé de l'or sur l'île! +150$");
+  }
+  $("sea-info").textContent = p.x >= FAR_X ? `Avance au large : encore ${Math.ceil(p.x - FAR_X)} brasses`
+    : `🏴 Ennemis : ${sea.enemies.length}${sea.enemies.length ? " · PV " + sea.enemies.map(e => e.hp).join("/") : ""}${sea.isle ? " · 🏝️ île en vue" : ""}`;
+  cam.position.set(p.x - Math.sin(sea.a) * 11, 4.5, p.z - Math.cos(sea.a) * 11);
+  cam.lookAt(p.x + Math.sin(sea.a) * 4, -0.5, p.z + Math.cos(sea.a) * 4);
+}
+$("sail-btn").onclick = startSail;
+$("sea-fire").onclick = seaFire;
+$("sea-back").onclick = () => {
+  if (sea.ship.position.x < -32) return toast("Rapproche-toi du port pour accoster.");
+  stopSail(); save(); ui();
+};
+document.querySelectorAll("#sea-hud [data-k]").forEach(b => {
+  b.onpointerdown = () => { keysPressed[b.dataset.k] = true; };
+  b.onpointerup = b.onpointerleave = b.onpointercancel = () => { keysPressed[b.dataset.k] = false; };
+});
+addEventListener("keydown", e => { if (sea.on && e.key === " ") { e.preventDefault(); seaFire(); } });
+
+/* ===== RESET PROGRESSION ===== */
+$("reset-btn").onclick = () => {
+  if (!user && !(auth && auth.currentUser)) return toast("🔒 Connecte-toi d'abord avec Google!");
+  if (!confirm("Effacer TOUTE ta progression? Cette action est définitive.")) return;
+  const keep = { lastGlobalEventId: S.lastGlobalEventId, lastGiftId: S.lastGiftId };
+  S = Object.assign(fresh(), keep);
+  save();
+  setTimeout(() => location.reload(), 900);
+};
+
 let clock = 0, lastFrame = performance.now(), saveTimer = 0, popGrowTimer = 0, hudTimer = 0;
 (function loop(now) {
   requestAnimationFrame(loop);
@@ -1951,7 +2127,7 @@ let clock = 0, lastFrame = performance.now(), saveTimer = 0, popGrowTimer = 0, h
     const ss = sinkingShips[i];
     ss.t += dt;
     const k = Math.min(1, ss.t / ss.dur);
-    ss.mesh.position.y = ss.y0 - k * 1.45;
+    ss.mesh.position.y = ss.y0 - k * k * 1.8 * ss.mesh.scale.x;
     ss.mesh.rotation.z = k * 0.65;
     ss.mesh.rotation.x = Math.sin(k * Math.PI) * 0.35;
     if (k >= 1) {
@@ -1960,7 +2136,7 @@ let clock = 0, lastFrame = performance.now(), saveTimer = 0, popGrowTimer = 0, h
     }
   }
 
-  if (user && S.ph === "b" && !battle.active) {
+  if (user && S.ph === "b" && !battle.active && !sea.on) {
     S.playTime = (S.playTime || 0) + dt;
     saveTimer += dt;
     popGrowTimer += dt;
@@ -2097,7 +2273,10 @@ let clock = 0, lastFrame = performance.now(), saveTimer = 0, popGrowTimer = 0, h
   }
   smokes.forEach(s => { const p = (clock * 0.7 + s.phase) % 1; s.m.position.y = s.y0 + p * 0.45; s.m.scale.setScalar(0.6 + p * 1.1); s.m.material.opacity = (1 - p) * 0.6; });
   for (let i = animPops.length - 1; i >= 0; i--) { const m = animPops[i]; m.scale.lerp(new THREE.Vector3(1, 1, 1), Math.min(1, 14 * dt)); if (m.scale.x > 0.99) { m.scale.set(1, 1, 1); animPops.splice(i, 1); } }
-  cam_(); R.render(sc, cam);
+  cam_(); seaStep(dt);
+  waterNormal.offset.set(clock * 0.012, clock * 0.02);
+  waterMat.normalScale.setScalar(curS.ice ? 0.05 : 0.7);
+  R.render(sc, cam);
 })(performance.now());
 
 /* ===== INTERFACE UTILISATEUR ===== */
@@ -2157,7 +2336,8 @@ function ui() {
     ["🪨", S.s, "Pierre", false],
     ["🪶", S.a, "Alliés", false],
     ["⛵", `${S.warships}/${shipCap}`, "Flotte", false],
-    ["⚡", S.ap, "Actions", false]
+    ["⚡", S.ap, "Actions", false],
+    ["⛓️", S.prisoners || 0, "Prisonniers", false]
   ].map(a => `<div class="st ${a[3] ? "score" : ""}"><span class="ic">${a[0]}</span><div><b>${a[1]}</b><small> ${a[2]}</small></div></div>`).join("");
 
   const cur = T[Math.min(S.t, T.length - 1)];
@@ -2447,7 +2627,10 @@ function renderLeaderboard(players) {
   }
 }
 
-if (db) {
+let listening = false;
+if (db && auth) auth.onAuthStateChanged(u => {
+  if (!u || listening) return;
+  listening = true;
   db.collection("saves3d").onSnapshot(snap => {
     const arr = [];
     snap.forEach(doc => {
@@ -2497,7 +2680,7 @@ if (db) {
       toast(`🎁 Cadeau de l'Admin : +${amt} ${labels[g.resource] || g.resource}!`);
     }
   });
-}
+});
 
 /* ===== PANNEAU ADMIN AVEC DON DE RESSOURCES ===== */
 function renderAdminModal() {
